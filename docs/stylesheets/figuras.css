@@ -20,3 +20,21 @@
 .md-typeset .arithmatex { overflow-x: auto; overflow-y: hidden; max-width: 100%; }
 .md-typeset mjx-container[display="true"] { margin: 1em 0; }
 .md-typeset mjx-container svg { max-width: none; }
+
+/* Figuras SVG en línea: se adaptan al tema claro/oscuro (ver javascripts/figuras.js) */
+.md-typeset .sx-fig {
+  display: block;
+  max-width: 100%;
+  margin: 1.2rem auto;
+  background: #ffffff;
+  border: 1px solid var(--sx-card-line, #e4e4e4);
+  border-radius: 10px;
+  overflow: hidden;
+  cursor: zoom-in;
+}
+.md-typeset .sx-fig svg { display: block; width: 100%; height: auto; margin: 0 auto; }
+.md-typeset .sx-fig svg text, .md-typeset .sx-fig svg tspan,
+.sx-zoom__box svg text, .sx-zoom__box svg tspan { font-family: "Chakra Petch", sans-serif; }
+.md-typeset .sx-fig:focus-visible { outline: 2px solid var(--md-accent-fg-color, #5b14cc); outline-offset: 3px; }
+[data-md-color-scheme="slate"] .md-typeset .sx-fig { background: #1e1e1e; border-color: #444444; }
+[data-md-color-scheme="slate"] .sx-zoom__box { background: #1e1e1e; }
