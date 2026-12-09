@@ -19,6 +19,7 @@ extra_css = [
   "stylesheets/contraste.css",
   "stylesheets/figuras.css",
   "stylesheets/secopsmx-familia.css",
+  "stylesheets/portada-lab.css",
 ]
 
 extra_javascript = [
@@ -29,6 +30,7 @@ extra_javascript = [
   "javascripts/copyright.js",
   "javascripts/motion.js",
   "javascripts/figuras.js",
+  "javascripts/portada-lab-flow.js",
 ]
 
 dev_addr = "localhost:8000"
