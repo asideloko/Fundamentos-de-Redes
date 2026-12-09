@@ -1,0 +1,22 @@
+/* NETWORKING · Figuras y tablas (SVG con fondo claro propio) en tema claro y oscuro */
+.md-typeset img[src*="assets/figuras/"] {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 1.2rem auto;
+  background: #ffffff;
+  border: 1px solid var(--sx-card-line, #e4e4e4);
+  border-radius: 10px;
+  cursor: zoom-in;
+}
+.md-typeset img[src*="assets/figuras/"]:focus-visible { outline: 2px solid var(--md-accent-fg-color, #5b14cc); outline-offset: 3px; }
+.md-typeset .sx-hero img, .md-typeset .sx-hero__logo { background: transparent; border: 0; border-radius: 0; cursor: default; }
+
+/* Ampliación */
+.sx-zoom__box { background: #ffffff; }
+.sx-zoom__box img { display: block; width: 100%; height: auto; min-width: min(900px, 100%); max-width: none; margin: 0; border: 0; border-radius: 0; cursor: zoom-out; }
+
+/* Fórmulas (MathJax SVG): sin desbordar en pantallas angostas */
+.md-typeset .arithmatex { overflow-x: auto; overflow-y: hidden; max-width: 100%; }
+.md-typeset mjx-container[display="true"] { margin: 1em 0; }
+.md-typeset mjx-container svg { max-width: none; }

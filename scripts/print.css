@@ -1,0 +1,59 @@
+/* NETWORKING · Hoja de impresión para exportar el libro a PDF.
+   Se inyecta solo desde scripts/exportar_pdf.py; no afecta al sitio en línea.
+   Mantiene la tipografía, los colores y los componentes del sitio y quita la interfaz. */
+@page { size: Letter; margin: 18mm 17mm 20mm; }
+
+*, *::before, *::after {
+  -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;
+  animation: none !important; transition: none !important;
+}
+html { scroll-behavior: auto; }
+body, .md-main, .md-content { background: #ffffff !important; }
+
+/* Interfaz que no va en el libro */
+.md-header, .md-tabs, .md-sidebar, .md-footer, .md-top, .md-skip, .md-search, .md-dialog,
+.sx-progress, .sx-zoom, .md-content__button, .headerlink, .md-source-file, .md-feedback,
+.md-typeset .md-clipboard, .md-banner, .md-path, nav.md-path { display: none !important; }
+
+.md-container { display: block; }
+.md-main__inner { margin: 0 !important; }
+.md-content, .md-content__inner { margin: 0 !important; max-width: none !important; padding: 0 !important; }
+.md-content__inner::before, .md-content__inner::after { display: none; }
+.md-typeset { font-size: 10.5pt; line-height: 1.55; }
+
+/* Cada sección empieza en página nueva */
+.pdf-seccion { break-before: page; }
+.pdf-seccion:first-of-type { break-before: auto; }
+
+/* Cortes de página */
+.md-typeset h1, .md-typeset h2, .md-typeset h3, .md-typeset h4, .md-typeset h5, .md-typeset h6 { break-after: avoid; }
+.md-typeset img, .md-typeset pre, .md-typeset blockquote, .md-typeset tr, .md-typeset figure,
+.md-typeset mjx-container, .md-typeset .admonition { break-inside: avoid; }
+.md-typeset p, .md-typeset li { orphans: 3; widows: 3; }
+.md-typeset img[src*="assets/figuras/"] { max-height: 225mm; width: auto; max-width: 100%; margin: 0.9rem auto; }
+
+/* Tablas completas en el ancho de página (sin recorte lateral) */
+.md-typeset .md-typeset__scrollwrap, .md-typeset .md-typeset__table { display: block !important; overflow: visible !important; width: 100% !important; max-width: 100% !important; }
+.md-typeset table:not([class]) { display: table !important; width: 100% !important; max-width: 100% !important; table-layout: auto; font-size: 0.85em; }
+.md-typeset table:not([class]) th, .md-typeset table:not([class]) td { overflow-wrap: anywhere; min-width: 0 !important; }
+.md-typeset thead { display: table-header-group; }
+
+/* Código: sin desplazamiento horizontal, las líneas largas se ajustan */
+.md-typeset pre { overflow: visible; }
+.md-typeset pre code, .md-typeset code { white-space: pre-wrap !important; overflow-wrap: anywhere; word-break: normal; }
+.md-typeset pre > code { font-size: 0.78em; }
+
+/* Enlaces sin la URL añadida al final */
+.md-typeset a[href]::after, a[href]::after { content: none !important; }
+
+/* Portada */
+.pdf-portada { break-after: page; min-height: 235mm; display: flex; flex-direction: column; justify-content: center; padding: 0 6mm; }
+.pdf-portada .p-linea { width: 38mm; height: 3mm; background: #5b18cc; border-radius: 2mm; margin-bottom: 9mm; }
+.pdf-portada .p-titulo { font-size: 44pt; font-weight: 700; letter-spacing: .06em; color: #5b18cc; margin: 0 0 6mm; line-height: 1.05; }
+.pdf-portada .p-sub { font-size: 17pt; font-weight: 600; margin: 0 0 8mm; color: #2a1160; }
+.pdf-portada .p-desc { font-size: 12pt; line-height: 1.5; color: #333; margin: 0 0 14mm; max-width: 150mm; }
+.pdf-portada .p-ed { font-size: 11pt; color: #5b18cc; font-weight: 600; }
+
+/* Acrónimos: las dos primeras columnas (inicial y sigla) no se parten */
+.pdf-seccion[data-src$="acronimos.md"] table:not([class]) th:nth-child(-n+2),
+.pdf-seccion[data-src$="acronimos.md"] table:not([class]) td:nth-child(-n+2) { white-space: nowrap; overflow-wrap: normal; }

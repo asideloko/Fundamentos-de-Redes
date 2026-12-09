@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+
+{% block extrahead %}
+  <link rel="preload" href="{{ 'fonts/Chakra-Petch/ChakraPetch-Medium.ttf' | url }}" as="font" type="font/ttf" crossorigin>
+  <meta name="theme-color" content="#0b0822">
+  {{ super() }}
+{% endblock %}
+
+{% block announce %}
+  NETWORKING · Fundamentos, Arquitecturas y Despliegue Práctico · Edición 1, 2026
+  <a href="https://asideloko.github.io/Networking-Lab/" target="_blank" rel="noopener">Laboratorios</a>
+{% endblock %}
