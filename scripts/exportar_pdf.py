@@ -18,14 +18,17 @@ from playwright.sync_api import sync_playwright
 RAIZ = Path(__file__).resolve().parent.parent
 
 # Orden de aparición (referencia: PDF de la edición). Rutas relativas a docs/.
-ORDEN = (["03-ANEXOS/derechos-de-autor.md",
+ORDEN = (["00-PRELIMINARES/derechos-de-autor.md",
           "00-PRELIMINARES/laboratorio.md",
           "00-PRELIMINARES/apertura.md"]
          + [f"01-TEMAS/tema-{i:02d}.md" for i in range(1, 16)]
          + ["01-TEMAS/conclusion.md",
             "02-REFERENCIA/glosario.md",
             "03-ANEXOS/anexos.md",
-            "02-REFERENCIA/acronimos.md"])
+            "02-REFERENCIA/acronimos.md",
+            "03-ANEXOS/sistema-grafico.md",
+            "03-ANEXOS/derechos-de-autor.md",
+            "03-ANEXOS/referencias.md"])
 
 PORTADA = """<section class="pdf-portada md-typeset">
   <div class="p-linea"></div>

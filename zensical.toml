@@ -11,12 +11,14 @@ site_dir = "site"
 use_directory_urls = false
 
 extra_css = [
+  "stylesheets/secopsmx-tokens.css",
   "stylesheets/extra.css",
   "stylesheets/tipografia-local.css",
   "stylesheets/experience.css",
   "stylesheets/motion.css",
   "stylesheets/contraste.css",
   "stylesheets/figuras.css",
+  "stylesheets/secopsmx-familia.css",
 ]
 
 extra_javascript = [
@@ -33,6 +35,7 @@ dev_addr = "localhost:8000"
 
 nav = [
   { "INICIO" = "index.md" },
+  { "DERECHOS DE AUTOR" = "00-PRELIMINARES/derechos-de-autor.md" },
   { "LABORATORIO" = "00-PRELIMINARES/laboratorio.md" },
   { "APERTURA" = "00-PRELIMINARES/apertura.md" },
   { "TEMAS" = [
@@ -57,13 +60,14 @@ nav = [
       { "TEMA 14 · HERRAMIENTAS LINUX" = "01-TEMAS/tema-14.md" },
       { "TEMA 15 · IMPLEMENTACIÓN PRÁCTICA INTEGRAL" = "01-TEMAS/tema-15.md" },
     ] },
-    { "CONCLUSIÓN" = "01-TEMAS/conclusion.md" },
   ] },
+  { "CONCLUSIÓN" = "01-TEMAS/conclusion.md" },
   { "GLOSARIO" = "02-REFERENCIA/glosario.md" },
   { "ANEXOS" = "03-ANEXOS/anexos.md" },
   { "ACRÓNIMOS" = "02-REFERENCIA/acronimos.md" },
-  { "DERECHOS DE AUTOR" = "03-ANEXOS/derechos-de-autor.md" },
-  { "LABORATORIOS ↗" = "https://asideloko.github.io/Networking-Lab/" },
+  { "SISTEMA GRÁFICO" = "03-ANEXOS/sistema-grafico.md" },
+  { "DERECHOS DE AUTOR, LICENCIA Y AVISO LEGAL" = "03-ANEXOS/derechos-de-autor.md" },
+  { "REFERENCIAS BIBLIOGRÁFICAS" = "03-ANEXOS/referencias.md" },
 ]
 
 [project.extra]

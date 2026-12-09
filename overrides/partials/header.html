@@ -35,6 +35,12 @@
         </div>
       </div>
     </div>
+    {#- Enlace cruzado de la familia SecOpsMX. Mismo marcado y mismo lugar en el libro y en el laboratorio;
+        solo cambia cuál de los dos lleva aria-current="page". -#}
+    <nav class="so-switch" aria-label="Sitios de NETWORKING">
+      <a href="{{ config.extra.homepage | d(nav.homepage.url, true) | url }}" aria-current="page">Libro</a>
+      <a href="https://asideloko.github.io/Networking-Lab/">Laboratorios</a>
+    </nav>
     {% if config.theme.palette %}
       {% if not config.theme.palette is mapping %}
         {% include "partials/palette.html" %}

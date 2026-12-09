@@ -68,7 +68,7 @@ zensical build                    # el PDF se genera a partir del sitio construi
 python scripts/exportar_pdf.py    # produce NETWORKING.pdf
 ```
 
-El orden de las secciones sigue el de la edición impresa: portada, derechos de autor, laboratorio, apertura, los 15 temas, conclusión, glosario, anexos y acrónimos.
+El orden de las secciones sigue el de la edición impresa: portada, derechos de autor, laboratorio, apertura, los 15 temas, conclusión, glosario, anexos, acrónimos, sistema gráfico, derechos de autor, licencia y aviso legal, y referencias bibliográficas.
 Para cambiarlo, edita la lista `ORDEN` en `scripts/exportar_pdf.py`; los estilos de impresión están en `scripts/print.css`.
 
 ## Contribuir
