@@ -179,3 +179,22 @@
   .sx-stats b { font-size: 1.3rem; }
   .sx-stats span { font-size: .56rem; letter-spacing: .03em; }
 }
+
+
+/* CONTROL 07 · Corrección del canvas de fondo.
+   portada-lab-flow.js inserta #nl-flow como primer hijo de <body>.
+   Debe permanecer fijo detrás del sitio, no ocupar una fila de flujo
+   normal de 100vh que empuje el aviso, la navegación y la portada. */
+#nl-flow {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  z-index: 0 !important;
+  display: block !important;
+  pointer-events: none !important;
+}
+.md-container {
+  position: relative;
+  z-index: 1;
+}
