@@ -12,14 +12,13 @@ use_directory_urls = false
 
 extra_css = [
   "stylesheets/secopsmx-tokens.css",
-  "stylesheets/extra.css",
-  "stylesheets/tipografia-local.css",
-  "stylesheets/experience.css",
-  "stylesheets/motion.css",
-  "stylesheets/contraste.css",
-  "stylesheets/figuras.css",
+  "stylesheets/nl.css",
+  "stylesheets/nl-flow.css",
+  "stylesheets/nl-tablas.css",
   "stylesheets/secopsmx-familia.css",
-  "stylesheets/portada-lab.css",
+  "stylesheets/nl-familia.css",
+  "stylesheets/portada-fundamentos.css",
+  "stylesheets/figuras.css",
 ]
 
 extra_javascript = [
