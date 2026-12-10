@@ -34,13 +34,13 @@ Su contenido se presenta mediante una publicación web estructurada, con navegac
 
 La publicación comprende 15 temas organizados en tres bloques, además de secciones preliminares y material de consulta.
 
-| Bloque | Temas | Ámbito |
+| Bloque | Temas | Desarollo |
 |---|---|---|
-| I | 01–05 | Fundamentos de redes, transmisión de datos, componentes, direccionamiento IP, subredes, conmutación y segmentación. |
-| II | 06–10 | Enrutamiento, protocolos y servicios, seguridad, VPN, tunelización e infraestructura WAN y Core. |
-| III | 11–15 | Arquitectura empresarial, arquitecturas modernas, monitoreo, diagnóstico, herramientas Linux e implementación práctica integral. |
+| 1°| 01–05 | Fundamentos de redes, transmisión de datos, componentes, direccionamiento IP, subredes, conmutación y segmentación. |
+| 2°| 06–10 | Enrutamiento, protocolos y servicios, seguridad, VPN, tunelización e infraestructura WAN y Core. |
+| 3°| 11–15 | Arquitectura empresarial, arquitecturas modernas, monitoreo, diagnóstico, herramientas Linux e implementación práctica integral. |
 
-El contenido se complementa con:
+Se integran además secciones complementarias 
 
 - Conclusión.
 - Glosario técnico.
@@ -49,8 +49,6 @@ El contenido se complementa con:
 - Sistema gráfico.
 - Referencias bibliográficas.
 - Derechos de autor, licencia y aviso legal.
-
-La publicación utiliza Zensical para organizar y presentar el contenido como un sitio documental.
 
 ## Organización
 
