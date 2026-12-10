@@ -1,4 +1,4 @@
-// NETWORKING · Figuras y tablas (SVG): tema claro/oscuro automático y ampliación.
+// NETWORKING · Figuras y tablas (SVG): tema claro/oscuro automático, visor a pantalla completa y descarga PNG/SVG.
 // En tema oscuro se aplica la misma transformación que figuras claro/oscuro del libro:
 // fondos tenues, color solo en trazos, tinta clara y trazos más gruesos.
 (function () {
@@ -111,7 +111,9 @@
         var doc = new DOMParser().parseFromString(txt, "image/svg+xml");
         var svg = doc.documentElement;
         if (!svg || svg.localName !== "svg" || doc.querySelector("parsererror")) throw new Error("svg");
-        // La tipografía del sitio ya está cargada: se descartan las fuentes incrustadas
+        // Se conserva el texto original (con las fuentes incrustadas) para descargar SVG y PNG
+        svg._sxRaw = txt;
+        // En la página la tipografía del sitio ya está cargada: se descartan las fuentes incrustadas
         svg.querySelectorAll("style").forEach(function (s) { s.remove(); });
         return svg;
       });
@@ -134,57 +136,258 @@
     var original = caja._sxOriginal;
     if (!original) return;
     caja.replaceChildren(construir(original));
+    if (caja._sxTools) caja.appendChild(caja._sxTools);
   }
 
-  /* ---------- Ampliación ---------- */
-  function cerrar() {
-    var d = document.querySelector(".sx-zoom");
-    if (d) { d.remove(); document.body.classList.remove("sx-zoom-open"); }
-  }
-  function abrir(origen) {
-    cerrar();
-    var d = document.createElement("div");
-    d.className = "sx-zoom";
-    d.setAttribute("role", "dialog");
-    d.setAttribute("aria-modal", "true");
-    d.setAttribute("aria-label", "Figura ampliada");
-    var box = document.createElement("div");
-    box.className = "sx-zoom__box";
-    if (origen.tagName === "IMG") {
-      var c = document.createElement("img");
-      c.src = origen.currentSrc || origen.src;
-      c.alt = origen.alt || "";
-      box.appendChild(c);
-    } else {
-      var s = origen.querySelector("svg");
-      if (!s) return;
-      var copia = s.cloneNode(true);
-      copia.style.maxWidth = "none";
-      box.appendChild(copia);
-    }
-    var h = document.createElement("span");
-    h.className = "sx-zoom__hint";
-    h.textContent = "Toca fuera de la figura o pulsa Esc para cerrar";
-    d.appendChild(box); d.appendChild(h);
-    d.addEventListener("click", function (e) { if (e.target === d) cerrar(); });
-    document.body.appendChild(d);
-    document.body.classList.add("sx-zoom-open");
-    d.tabIndex = -1; d.focus();
+  /* ---------- Utilidades de interfaz ---------- */
+  var ICON = {
+    full: '<svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',
+    close: '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+    down: '<svg viewBox="0 0 24 24"><path d="M12 4v11m0 0l-4-4m4 4l4-4M5 20h14"/></svg>',
+    theme: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4v16"/></svg>'
+  };
+  function ce(tag, cls, html) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (html != null) e.innerHTML = html;
+    return e;
   }
 
-  function activar(el) {
-    el.tabIndex = 0;
-    el.setAttribute("role", "button");
-    el.addEventListener("click", function () { abrir(el); });
-    el.addEventListener("keydown", function (e) {
-      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); abrir(el); }
+  /* ---------- Descarga (SVG y PNG con las fuentes incrustadas) ---------- */
+  function descargar(blob, nombre) {
+    if (!blob || !blob.size) throw new Error("El archivo generado está vacío");
+    var url = URL.createObjectURL(blob), a = document.createElement("a");
+    a.href = url; a.download = nombre; a.rel = "noopener";
+    a.style.position = "fixed"; a.style.left = "-9999px";
+    document.body.appendChild(a);
+    try { a.click(); } finally { a.remove(); }
+    setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+  }
+
+  function fuenteSVG(original, oscuro) {
+    if (!original._sxRaw) throw new Error("La figura no tiene un SVG descargable");
+    var doc = new DOMParser().parseFromString(original._sxRaw, "image/svg+xml");
+    var svg = doc.documentElement;
+    if (!svg || svg.localName !== "svg" || doc.querySelector("parsererror")) throw new Error("No se pudo leer el SVG de la figura");
+    var vb = (svg.getAttribute("viewBox") || "").trim().split(/[\s,]+/).map(Number);
+    var ok = vb.length === 4 && vb[2] > 0 && vb[3] > 0;
+    var w = ok ? vb[2] : 1200, h = ok ? vb[3] : 800;
+    if (oscuro) aplicarOscuro(svg);
+    svg.setAttribute("width", w);
+    svg.setAttribute("height", h);
+    if (!svg.getAttribute("xmlns")) svg.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+    return { texto: new XMLSerializer().serializeToString(svg), w: w, h: h };
+  }
+
+  function aSVG(original, oscuro, nombre) {
+    return new Promise(function (resolve, reject) {
+      try {
+        var f = fuenteSVG(original, oscuro);
+        descargar(new Blob([f.texto], { type: "image/svg+xml;charset=utf-8" }), nombre);
+        resolve();
+      } catch (e) { reject(e); }
     });
   }
 
+  function aPNG(original, oscuro, nombre) {
+    return new Promise(function (resolve, reject) {
+      var f;
+      try { f = fuenteSVG(original, oscuro); } catch (e) { reject(e); return; }
+      var escala = Math.min(4, 12000 / Math.max(f.w, f.h), Math.sqrt(48000000 / (f.w * f.h)));
+      var W = Math.max(1, Math.round(f.w * escala)), H = Math.max(1, Math.round(f.h * escala));
+      var url = URL.createObjectURL(new Blob([f.texto], { type: "image/svg+xml;charset=utf-8" }));
+      var img = new Image();
+      img.onload = function () {
+        try {
+          var cv = document.createElement("canvas");
+          cv.width = W; cv.height = H;
+          var cx = cv.getContext("2d");
+          if (!cx) throw new Error("El navegador no permite crear el lienzo de descarga");
+          cx.fillStyle = oscuro ? LIENZO_OSCURO : "#ffffff";
+          cx.fillRect(0, 0, W, H);
+          cx.drawImage(img, 0, 0, W, H);
+          cv.toBlob(function (blob) {
+            URL.revokeObjectURL(url);
+            try { if (!blob) throw new Error("No se pudo codificar el PNG"); descargar(blob, nombre); resolve(); }
+            catch (e) { reject(e); }
+          }, "image/png");
+        } catch (e) { URL.revokeObjectURL(url); reject(e); }
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); reject(new Error("No se pudo representar la figura para descargarla")); };
+      img.src = url;
+    });
+  }
+
+  /* ---------- Visor a pantalla completa (zoom vectorial) ---------- */
+  function cerrarVisor() {
+    var v = document.querySelector(".nl-visor");
+    if (v && v._cerrar) v._cerrar();
+  }
+
+  function abrirVisor(origen, nombre) {
+    cerrarVisor();
+    var original = origen._sxOriginal || null;
+    var oscuro = esOscuro();
+    var v = ce("div", "nl-visor"), bar = ce("div", "nl-visor__bar"), st = ce("div", "nl-visor__stage");
+    var estado = ce("div", "nl-visor__status", "");
+    var el = null, base = null, S = 1, X = 0, Y = 0, pts = {}, d0 = 0, s0 = 1;
+    v.setAttribute("role", "dialog");
+    v.setAttribute("aria-modal", "true");
+    v.setAttribute("aria-label", "Figura ampliada");
+
+    function error(e) { estado.textContent = e && e.message ? e.message : "No se pudo completar la descarga"; estado.classList.add("is-error"); }
+    function boton(icono, etiqueta, fn) {
+      var b = ce("button", "nl-fig__btn", ICON[icono] + "<span>" + etiqueta + "</span>");
+      b.type = "button"; b.setAttribute("aria-label", etiqueta);
+      b.addEventListener("click", fn);
+      bar.appendChild(b);
+      return b;
+    }
+    function sufijo() { return oscuro ? "oscuro" : "claro"; }
+
+    function aplicar() {
+      if (!el) return;
+      if (!base) { el.style.transform = "translate(" + X + "px," + Y + "px) scale(" + S + ")"; return; }
+      var r = el.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      var k = Math.min(r.width / base[2], r.height / base[3]) * S;      // px de pantalla por unidad del dibujo
+      var vw = r.width / k, vh = r.height / k;
+      var cx = base[0] + base[2] / 2 - X / k, cy = base[1] + base[3] / 2 - Y / k;
+      el.setAttribute("viewBox", (cx - vw / 2) + " " + (cy - vh / 2) + " " + vw + " " + vh);
+    }
+
+    // El zoom cambia el viewBox: el navegador vuelve a dibujar el vector en cada nivel y no se pierde definición.
+    function montarSVG() {
+      st.textContent = "";
+      var svg = original.cloneNode(true);
+      svg.removeAttribute("width"); svg.removeAttribute("height");
+      if (oscuro) aplicarOscuro(svg);
+      svg.setAttribute("preserveAspectRatio", "xMidYMid meet");
+      svg.style.cssText += ";position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;display:block;overflow:hidden;will-change:auto;text-rendering:geometricPrecision;";
+      var n = (svg.getAttribute("viewBox") || "").trim().split(/[\s,]+/).map(Number);
+      base = (n.length === 4 && n[2] > 0 && n[3] > 0) ? n : null;
+      st.appendChild(svg);
+      el = svg; S = 1; X = Y = 0;
+    }
+
+    if (original) {
+      boton("down", "PNG", function () {
+        var b = this; b.disabled = true; estado.textContent = "Preparando PNG…"; estado.classList.remove("is-error");
+        aPNG(original, oscuro, nombre + "-" + sufijo() + ".png")
+          .then(function () { estado.textContent = "Descarga preparada"; }).catch(error)
+          .then(function () { b.disabled = false; });
+      });
+      boton("down", "SVG", function () {
+        estado.classList.remove("is-error");
+        aSVG(original, oscuro, nombre + "-" + sufijo() + ".svg")
+          .then(function () { estado.textContent = "Descarga preparada"; }).catch(error);
+      });
+      var tema = boton("theme", oscuro ? "Tema claro" : "Tema oscuro", function () {
+        oscuro = !oscuro;
+        tema.querySelector("span").textContent = oscuro ? "Tema claro" : "Tema oscuro";
+        estado.textContent = ""; estado.classList.remove("is-error");
+        montarSVG(); aplicar();
+      });
+      montarSVG();
+    } else {
+      el = new Image();
+      el.src = origen.currentSrc || origen.src;
+      el.alt = origen.alt || "";
+      st.appendChild(el);
+    }
+    var cerrarBtn = boton("close", "Cerrar", function () { v._cerrar(); });
+
+    v.appendChild(bar); v.appendChild(st); v.appendChild(estado);
+    v.appendChild(ce("div", "nl-visor__hint", "Pellizca o usa la rueda para ampliar · doble toque para restablecer · Esc para cerrar"));
+
+    var alRedimensionar = function () { aplicar(); };
+    window.addEventListener("resize", alRedimensionar);
+    st.addEventListener("wheel", function (e) {
+      e.preventDefault();
+      S = Math.min(8, Math.max(1, S * (e.deltaY < 0 ? 1.12 : 0.89)));
+      if (S === 1) X = Y = 0;
+      aplicar();
+    }, { passive: false });
+    st.addEventListener("dblclick", function () { S = 1; X = Y = 0; aplicar(); });
+    st.addEventListener("pointerdown", function (e) {
+      st.setPointerCapture(e.pointerId);
+      pts[e.pointerId] = { x: e.clientX, y: e.clientY };
+      var k = Object.keys(pts);
+      if (k.length === 2) { d0 = Math.hypot(pts[k[0]].x - pts[k[1]].x, pts[k[0]].y - pts[k[1]].y); s0 = S; }
+    });
+    st.addEventListener("pointermove", function (e) {
+      var p = pts[e.pointerId];
+      if (!p) return;
+      var k = Object.keys(pts);
+      if (k.length === 2) {
+        pts[e.pointerId] = { x: e.clientX, y: e.clientY };
+        var d = Math.hypot(pts[k[0]].x - pts[k[1]].x, pts[k[0]].y - pts[k[1]].y);
+        if (d0) S = Math.min(8, Math.max(1, s0 * d / d0));
+      } else if (S > 1) {
+        X += e.clientX - p.x; Y += e.clientY - p.y;
+        pts[e.pointerId] = { x: e.clientX, y: e.clientY };
+      }
+      if (S === 1) X = Y = 0;
+      aplicar();
+    });
+    function soltar(e) { delete pts[e.pointerId]; }
+    st.addEventListener("pointerup", soltar);
+    st.addEventListener("pointercancel", soltar);
+
+    v._cerrar = function () {
+      window.removeEventListener("resize", alRedimensionar);
+      v.remove();
+      document.documentElement.style.overflow = "";
+      if (origen.focus) { try { origen.focus({ preventScroll: true }); } catch (e) {} }
+    };
+    document.documentElement.style.overflow = "hidden";
+    document.body.appendChild(v);
+    aplicar();
+    cerrarBtn.focus();
+  }
+
+  /* ---------- Activación y barra de herramientas ---------- */
+  function activar(el) {
+    el.tabIndex = 0;
+    el.setAttribute("role", "button");
+    el.addEventListener("click", function (e) {
+      if (e.target.closest && e.target.closest(".nl-fig__tools")) return;
+      abrirVisor(el, el.dataset.sxNombre || "figura");
+    });
+    el.addEventListener("keydown", function (e) {
+      if (e.target !== el) return;
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); abrirVisor(el, el.dataset.sxNombre || "figura"); }
+    });
+  }
+
+  function barraHerramientas(caja, nombre) {
+    var tools = ce("div", "nl-fig__tools");
+    function tb(icono, etiqueta, fn) {
+      var b = ce("button", "nl-fig__btn", ICON[icono] + "<span>" + etiqueta + "</span>");
+      b.type = "button"; b.title = etiqueta; b.setAttribute("aria-label", etiqueta);
+      b.addEventListener("click", function (e) { e.stopPropagation(); fn(b); });
+      tools.appendChild(b);
+      return b;
+    }
+    tb("full", "Pantalla completa", function () { abrirVisor(caja, nombre); });
+    tb("down", "PNG", function (b) {
+      var osc = esOscuro();
+      b.disabled = true;
+      aPNG(caja._sxOriginal, osc, nombre + "-" + (osc ? "oscuro" : "claro") + ".png")
+        .catch(function (e) { window.alert(e && e.message ? e.message : "No se pudo descargar la figura"); })
+        .then(function () { b.disabled = false; });
+    });
+    return tools;
+  }
+
   function preparar() {
-    document.querySelectorAll('.md-typeset img[src*="assets/figuras/"]').forEach(function (img) {
+    var pagina = (location.pathname.split("/").pop() || "figura").replace(/\.html?$/i, "") || "figura";
+    var lista = document.querySelectorAll('.md-typeset img[src*="assets/figuras/"]');
+    Array.prototype.forEach.call(lista, function (img, i) {
       if (img.dataset.zoomReady) return;
       img.dataset.zoomReady = "true";
+      var nombre = pagina + "-imagen-" + (i < 9 ? "0" : "") + (i + 1);
+      img.dataset.sxNombre = nombre;
       img.classList.add("sx-figura");
       if (!img.alt) img.setAttribute("aria-label", "Ampliar figura");
       activar(img);
@@ -195,9 +398,11 @@
         var caja = document.createElement("div");
         caja.className = "sx-fig";
         caja._sxOriginal = original;
+        caja.dataset.sxNombre = nombre;
         var titulo = original.querySelector("title");
         caja.setAttribute("aria-label", img.alt || (titulo ? titulo.textContent : "Ampliar figura"));
         activar(caja);
+        caja._sxTools = barraHerramientas(caja, nombre);
         pintar(caja);
         img.replaceWith(caja);
       }).catch(function () { /* se conserva la imagen original */ });
@@ -206,11 +411,10 @@
 
   function repintar() {
     document.querySelectorAll(".sx-fig").forEach(pintar);
-    var z = document.querySelector(".sx-zoom__box svg");
-    if (z) cerrar();
+    cerrarVisor();
   }
 
-  document.addEventListener("keydown", function (e) { if (e.key === "Escape") cerrar(); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") cerrarVisor(); });
 
   function observarTema() {
     if (!document.body || observarTema.hecho) return;
