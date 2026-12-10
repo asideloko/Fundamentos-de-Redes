@@ -1,0 +1,173 @@
+# =============================================================================
+# ZENSICAL.TOML — NETWORKING · Fundamentos, Arquitecturas y Despliegue Práctico
+# =============================================================================
+
+[project]
+site_name        = "NETWORKING"
+site_description = "NETWORKING — Fundamentos, Arquitecturas y Despliegue Práctico. Edición 1, 2026 · Guillermo Castillo · SecOpsMX"
+site_author      = "Guillermo Castillo · SecOpsMX"
+docs_dir = "docs"
+site_dir = "site"
+use_directory_urls = false
+
+extra_css = [
+  "stylesheets/secopsmx-tokens.css",
+  "stylesheets/nl.css",
+  "stylesheets/nl-flow.css",
+  "stylesheets/nl-tablas.css",
+  "stylesheets/secopsmx-familia.css",
+  "stylesheets/nl-familia.css",
+  "stylesheets/portada-fundamentos.css",
+  "stylesheets/figuras.css",
+]
+
+extra_javascript = [
+  "javascripts/mathjax.js",
+  "javascripts/tex-svg.js",
+  "javascripts/custom.js",
+  "javascripts/experience.js",
+  "javascripts/copyright.js",
+  "javascripts/motion.js",
+  "javascripts/figuras.js",
+  "javascripts/portada-lab-flow.js",
+]
+
+dev_addr = "localhost:8000"
+
+nav = [
+  { "INICIO" = "index.md" },
+  { "DERECHOS DE AUTOR" = "00-PRELIMINARES/derechos-de-autor.md" },
+  { "LABORATORIO" = "00-PRELIMINARES/laboratorio.md" },
+  { "APERTURA" = "00-PRELIMINARES/apertura.md" },
+  { "TEMAS" = [
+    { "TEMAS 1–5" = [
+      { "TEMA 1 · FUNDAMENTOS DE REDES Y COMUNICACIÓN" = "01-TEMAS/tema-01.md" },
+      { "TEMA 2 · TRANSMISIÓN DE DATOS Y CAPA FÍSICA" = "01-TEMAS/tema-02.md" },
+      { "TEMA 3 · COMPONENTES DE UNA RED" = "01-TEMAS/tema-03.md" },
+      { "TEMA 4 · DIRECCIONAMIENTO IP Y SUBREDES" = "01-TEMAS/tema-04.md" },
+      { "TEMA 5 · CONMUTACIÓN Y SEGMENTACIÓN DE RED" = "01-TEMAS/tema-05.md" },
+    ] },
+    { "TEMAS 6–10" = [
+      { "TEMA 6 · ENRUTAMIENTO Y CONECTIVIDAD DE RED" = "01-TEMAS/tema-06.md" },
+      { "TEMA 7 · PROTOCOLOS Y SERVICIOS DE RED" = "01-TEMAS/tema-07.md" },
+      { "TEMA 8 · SEGURIDAD EN REDES" = "01-TEMAS/tema-08.md" },
+      { "TEMA 9 · VPN Y TUNELIZACIÓN" = "01-TEMAS/tema-09.md" },
+      { "TEMA 10 · INFRAESTRUCTURA WAN Y CORE" = "01-TEMAS/tema-10.md" },
+    ] },
+    { "TEMAS 11–15" = [
+      { "TEMA 11 · ARQUITECTURA DE RED EMPRESARIAL" = "01-TEMAS/tema-11.md" },
+      { "TEMA 12 · ARQUITECTURAS MODERNAS DE RED" = "01-TEMAS/tema-12.md" },
+      { "TEMA 13 · MONITOREO Y DIAGNÓSTICO DE REDES" = "01-TEMAS/tema-13.md" },
+      { "TEMA 14 · HERRAMIENTAS LINUX" = "01-TEMAS/tema-14.md" },
+      { "TEMA 15 · IMPLEMENTACIÓN PRÁCTICA INTEGRAL" = "01-TEMAS/tema-15.md" },
+    ] },
+  ] },
+  { "CONCLUSIÓN" = "01-TEMAS/conclusion.md" },
+  { "GLOSARIO" = "02-REFERENCIA/glosario.md" },
+  { "ANEXOS" = "03-ANEXOS/anexos.md" },
+  { "ACRÓNIMOS" = "02-REFERENCIA/acronimos.md" },
+  { "SISTEMA GRÁFICO" = "03-ANEXOS/sistema-grafico.md" },
+  { "DERECHOS DE AUTOR, LICENCIA Y AVISO LEGAL" = "03-ANEXOS/derechos-de-autor.md" },
+  { "REFERENCIAS BIBLIOGRÁFICAS" = "03-ANEXOS/referencias.md" },
+]
+
+[project.extra]
+social = [
+  { icon = "fontawesome/solid/book", link = "https://leanpub.com/networking-fundamentos", name = "Libro NETWORKING" },
+  { icon = "fontawesome/brands/github", link = "https://github.com/asideloko/Networking-Lab", name = "Laboratorios · asideloko/Networking-Lab" },
+]
+
+# =============================================================================
+# TEMA: APARIENCIA Y COMPORTAMIENTO
+# =============================================================================
+
+[project.theme]
+language   = "es"
+logo       = "assets/logo.png"
+favicon    = "assets/favicon.png"
+custom_dir = "overrides"
+font = false
+
+features = [
+  "announce.dismiss",
+  "header.autohide",
+  "content.code.annotate",
+  "content.code.copy",
+  "content.code.select",
+  "content.footnote.tooltips",
+  "content.tooltips",
+  "content.tabs.link",
+  "navigation.footer",
+  "navigation.instant",
+  "navigation.instant.prefetch",
+  "navigation.instant.progress",
+  "navigation.path",
+  "navigation.sections",
+  "navigation.expand",
+  "navigation.top",
+  "search.share",
+  "navigation.tracking",
+  "search.highlight",
+  "search.suggest",
+  "toc.follow",
+]
+
+# Selector de tema de tres posiciones: automático (según el sistema) · claro · oscuro
+
+[[project.theme.palette]]
+media  = "(prefers-color-scheme)"
+toggle.icon = "material/brightness-auto"
+toggle.name = "Tema automático (sistema)"
+
+[[project.theme.palette]]
+scheme = "default"
+media  = "(prefers-color-scheme: light)"
+toggle.icon = "material/brightness-7"
+toggle.name = "Tema claro"
+
+[[project.theme.palette]]
+scheme = "slate"
+media  = "(prefers-color-scheme: dark)"
+toggle.icon = "material/brightness-4"
+toggle.name = "Tema oscuro"
+
+# =============================================================================
+# EXTENSIONES DE MARKDOWN
+# =============================================================================
+
+[project.markdown_extensions]
+abbr       = {}
+admonition = {}
+attr_list  = {}
+def_list   = {}
+footnotes  = {}
+md_in_html = {}
+toc        = { permalink = true, toc_depth = 3 }
+
+pymdownx.highlight = { anchor_linenums = true, line_spans = "__span", pygments_lang_class = true }
+pymdownx.inlinehilite = {}
+pymdownx.snippets     = {}
+pymdownx.superfences = {}
+pymdownx.tabbed = { alternate_style = true }
+pymdownx.details = {}
+pymdownx.caret = {}
+pymdownx.tilde = {}
+pymdownx.mark  = {}
+pymdownx.keys  = {}
+pymdownx.arithmatex = { generic = true }
+pymdownx.emoji.emoji_generator = "zensical.extensions.emoji.to_svg"
+pymdownx.emoji.emoji_index     = "zensical.extensions.emoji.twemoji"
+
+# =============================================================================
+# PLUGINS (solo los que usa el sitio de laboratorios)
+# =============================================================================
+
+[project.plugins.search]
+enabled = true
+lang    = "es"
+
+[project.plugins.minify]
+enabled     = true
+minify_html = false
+minify_css  = true
+minify_js   = false
