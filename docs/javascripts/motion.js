@@ -179,6 +179,11 @@
         var d = Math.max(r.width, r.height) * 2.2;
         var o = document.createElement("span");
         o.className = "sx-ripple";
+        /* Fuera de flujo aunque la hoja de estilos no cargue: nunca debe ensanchar el botón. */
+        o.style.position = "absolute";
+        o.style.pointerEvents = "none";
+        btn.style.position = btn.style.position || "relative";
+        btn.style.overflow = "hidden";
         o.style.width = o.style.height = d + "px";
         o.style.left = (e.clientX - r.left - d / 2) + "px";
         o.style.top = (e.clientY - r.top - d / 2) + "px";

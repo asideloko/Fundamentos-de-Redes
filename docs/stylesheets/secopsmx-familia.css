@@ -2,7 +2,7 @@
    NETWORKING (libro) · Rasgos de familia con NETWORKING Lab
    Se carga al final: toma las variables de secopsmx-tokens.css y las aplica
    a la cabecera, el enlace cruzado, los botones, el pie y las paletas.
-   Rasgo propio del libro: el hero morado alineado a la izquierda (extra.css).
+   Rasgo propio del libro: el hero morado alineado a la izquierda.
    ========================================================================== */
 
 /* ---------- 1 · Las variables del libro (--sx-*) y de Material leen del bloque común ---------- */
@@ -73,7 +73,7 @@ body[data-md-color-scheme="default"] { background-color: var(--so-bg); }
 .md-search__icon { color: var(--so-soft); }
 .md-search__output { background: var(--so-panel); border: 1px solid var(--so-line); }
 
-/* Línea de luz fija (sustituye el barrido animado de motion.css) */
+/* Línea de luz fija */
 .md-header::after {
   content: ""; position: absolute; left: 0; bottom: -1px; width: 100%; height: 2px; pointer-events: none;
   background: linear-gradient(90deg, transparent, var(--so-accent), var(--so-accent-2), var(--so-accent), transparent);
@@ -155,7 +155,7 @@ body[data-md-color-scheme="default"] { background-color: var(--so-bg); }
 .md-header [data-md-component="palette"] .md-header__button,
 .md-header [data-md-component="palette"] .md-header__button svg { color: var(--so-text); fill: currentColor; }
 
-/* El hero deja de caer a negro (contraste.css lo forzaba): se queda en la familia del morado de marca.
+/* El hero no cae a negro: se queda en la familia del morado de marca.
    El texto blanco conserva contraste ≥ 8:1 en todo el degradado. */
 .md-typeset .sx-hero {
   background-color: #3d0f8c !important;
@@ -166,7 +166,7 @@ body[data-md-color-scheme="default"] { background-color: var(--so-bg); }
 .md-typeset .sx-hero__meta, .md-typeset .sx-hero__eyebrow { text-shadow: 0 1px 2px rgba(0, 0, 0, .35); }
 
 /* ---------- 8 · Tema oscuro: paneles, texto y encabezados con las variables comunes ---------- */
-/* contraste.css fijaba colores morados/negros propios; aquí se llevan a la paleta compartida. */
+/* Colores morados/negros llevados a la paleta compartida. */
 [data-md-color-scheme="slate"] .md-sidebar--primary .md-nav--primary,
 [data-md-color-scheme="slate"] .md-nav--primary .md-nav__title { background: transparent; color: var(--so-soft); }
 [data-md-color-scheme="slate"] .md-nav__link { color: var(--so-text); }

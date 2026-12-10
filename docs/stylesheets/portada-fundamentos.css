@@ -26,3 +26,14 @@
     text-align: left;
 }
 
+
+/* Botones: la onda táctil (la crea motion.js) no debe cambiar el tamaño del botón.
+   Va fuera de flujo y recortada por el propio botón. */
+.md-typeset .md-button { position: relative; overflow: hidden; }
+.md-typeset .md-button .sx-ripple {
+  position: absolute; border-radius: 50%; pointer-events: none;
+  background: rgba(139, 92, 246, .38);
+  transform: scale(0); animation: sx-ripple-out 650ms ease-out forwards;
+}
+@keyframes sx-ripple-out { to { transform: scale(1); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .md-typeset .md-button .sx-ripple { display: none; } }
