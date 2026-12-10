@@ -32,15 +32,13 @@
   overflow: hidden;
   cursor: zoom-in;
 }
-.md-typeset .sx-fig svg { display: block; width: 100%; height: auto; margin: 0 auto; }
+.md-typeset .sx-fig > svg { display: block; width: 100%; height: auto; margin: 0 auto; }
 .md-typeset .sx-fig svg text, .md-typeset .sx-fig svg tspan,
 .sx-zoom__box svg text, .sx-zoom__box svg tspan { font-family: "Chakra Petch", sans-serif; }
 .md-typeset .sx-fig:focus-visible { outline: 2px solid var(--md-accent-fg-color, #5b14cc); outline-offset: 3px; }
 [data-md-color-scheme="slate"] .md-typeset .sx-fig { background: #1e1e1e; border-color: #444444; }
 [data-md-color-scheme="slate"] .sx-zoom__box { background: #1e1e1e; }
 
-/* Barra de herramientas (Pantalla completa / PNG) y visor: reutilizan .nl-fig__* y .nl-visor* de nl.css */
-.md-typeset .sx-fig { position: relative; }
-.md-typeset .sx-fig .nl-fig__tools { top: .5rem; right: .5rem; }
+/* Visor (reutiliza .nl-visor* y .nl-fig__btn de nl.css); los botones PNG/SVG/Tema/Cerrar solo aparecen al ampliar */
 .nl-visor__stage svg text, .nl-visor__stage svg tspan { font-family: "Chakra Petch", sans-serif; }
 .nl-visor__bar .nl-fig__btn span { display: inline; }
