@@ -1,9 +1,24 @@
-# NETWORKING · Fundamentos, Arquitecturas y Despliegue Práctico
+<p align="center">
+  <img src="docs/assets/logo.png" alt="SecOpsMX" width="112">
+</p>
+
+<h1 align="center">NETWORKING</h1>
+
+<p align="center">
+  <strong>Fundamentos, Arquitecturas y Despliegue Práctico</strong>
+</p>
+
+<p align="center">
+  <a href="https://asideloko.github.io/Networking-Lab/">
+    Laboratorios prácticos
+  </a>
+</p>
+
+---
 
 Sitio web del libro **NETWORKING** (Edición 1, 2026), construido con [Zensical](https://zensical.org/).
 
 **Autor:** Guillermo Castillo · SecOpsMX
-**Laboratorios prácticos:** <https://asideloko.github.io/Networking-Lab/>
 
 ---
 
@@ -55,6 +70,7 @@ zensical build
 
 El sitio se publica en GitHub Pages de forma automática: el flujo
 `.github/workflows/docs.yml` se ejecuta al subir cambios a la rama `main`.
+
 El estado de cada despliegue se consulta en la pestaña **Actions** del repositorio.
 
 ## Exportar el libro a PDF
@@ -64,7 +80,8 @@ La exportación conserva el estilo del sitio: tipografía, colores, figuras SVG,
 ```bash
 python scripts/exportar_pdf.py
 ```
-La ejecución contempla todo lo necesario, solo realiza la descarga y descomprime, o clona este repositorio accede a la carpeta raíz y realiza la ejecución, el archivo exportar_pdf.py explica paso a paso y detalla su función paso a paso. 
+
+La ejecución contempla todo lo necesario, solo realiza la descarga y descomprime, o clona este repositorio accede a la carpeta raíz y realiza la ejecución, el archivo exportar_pdf.py explica paso a paso y detalla su función paso a paso.
 
 ## Contribuir
 
@@ -74,4 +91,5 @@ Los textos están en Markdown dentro de `docs/`. Antes de subir cambios, ejecuta
 
 Esta obra se distribuye bajo la licencia
 [Creative Commons Atribución-NoComercial-SinDerivadas 4.0 Internacional (CC BY-NC-ND 4.0)](https://creativecommons.org/licenses/by-nc-nd/4.0/deed.es).
+
 El aviso legal completo está en la sección **Derechos de autor** del sitio.
