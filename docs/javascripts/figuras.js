@@ -136,7 +136,6 @@
     var original = caja._sxOriginal;
     if (!original) return;
     caja.replaceChildren(construir(original));
-    if (caja._sxTools) caja.appendChild(caja._sxTools);
   }
 
   /* ---------- Utilidades de interfaz ---------- */
@@ -346,38 +345,17 @@
     cerrarBtn.focus();
   }
 
-  /* ---------- Activación y barra de herramientas ---------- */
+  /* ---------- Activación (clic o Enter sobre la figura abre el visor) ---------- */
   function activar(el) {
     el.tabIndex = 0;
     el.setAttribute("role", "button");
     el.addEventListener("click", function (e) {
-      if (e.target.closest && e.target.closest(".nl-fig__tools")) return;
       abrirVisor(el, el.dataset.sxNombre || "figura");
     });
     el.addEventListener("keydown", function (e) {
       if (e.target !== el) return;
       if (e.key === "Enter" || e.key === " ") { e.preventDefault(); abrirVisor(el, el.dataset.sxNombre || "figura"); }
     });
-  }
-
-  function barraHerramientas(caja, nombre) {
-    var tools = ce("div", "nl-fig__tools");
-    function tb(icono, etiqueta, fn) {
-      var b = ce("button", "nl-fig__btn", ICON[icono] + "<span>" + etiqueta + "</span>");
-      b.type = "button"; b.title = etiqueta; b.setAttribute("aria-label", etiqueta);
-      b.addEventListener("click", function (e) { e.stopPropagation(); fn(b); });
-      tools.appendChild(b);
-      return b;
-    }
-    tb("full", "Pantalla completa", function () { abrirVisor(caja, nombre); });
-    tb("down", "PNG", function (b) {
-      var osc = esOscuro();
-      b.disabled = true;
-      aPNG(caja._sxOriginal, osc, nombre + "-" + (osc ? "oscuro" : "claro") + ".png")
-        .catch(function (e) { window.alert(e && e.message ? e.message : "No se pudo descargar la figura"); })
-        .then(function () { b.disabled = false; });
-    });
-    return tools;
   }
 
   function preparar() {
@@ -402,7 +380,6 @@
         var titulo = original.querySelector("title");
         caja.setAttribute("aria-label", img.alt || (titulo ? titulo.textContent : "Ampliar figura"));
         activar(caja);
-        caja._sxTools = barraHerramientas(caja, nombre);
         pintar(caja);
         img.replaceWith(caja);
       }).catch(function () { /* se conserva la imagen original */ });
