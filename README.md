@@ -62,14 +62,9 @@ El estado de cada despliegue se consulta en la pestaña **Actions** del reposito
 La exportación conserva el estilo del sitio: tipografía, colores, figuras SVG, fórmulas, código y tablas.
 
 ```bash
-pip install -r requirements-pdf.txt
-playwright install chromium
-zensical build                    # el PDF se genera a partir del sitio construido
-python scripts/exportar_pdf.py    # produce NETWORKING.pdf
+python scripts/exportar_pdf.py
 ```
-
-El orden de las secciones sigue el de la edición impresa: portada, derechos de autor, laboratorio, apertura, los 15 temas, conclusión, glosario, anexos, acrónimos, sistema gráfico, derechos de autor, licencia y aviso legal, y referencias bibliográficas.
-Para cambiarlo, edita la lista `ORDEN` en `scripts/exportar_pdf.py`; los estilos de impresión están en `scripts/print.css`.
+La ejecución contempla todo lo necesario, solo realiza la descarga y descomprime, o clona este repositorio accede a la carpeta raíz y realiza la ejecución, el archivo exportar_pdf.py explica paso a paso y detalla su función paso a paso. 
 
 ## Contribuir
 
