@@ -1,15 +1,25 @@
-# NETWORKING · Fundamentos, Arquitecturas y Despliegue Práctico
+<p align="center">
+  <img src="docs/assets/logo.png" alt="SecOpsMX" width="112">
+</p>
+
+<h1 align="center">NETWORKING</h1>
+
+<h2 align="center">
+  <strong>Fundamentos, Arquitecturas y Despliegue Práctico</strong>
+</h2>
 
 <p align="center">
-  <img src="docs/assets/logo.png" alt="NETWORKING" width="180">
+  <em>Edición 1 · 2026</em>
 </p>
 
 <p align="center">
-  <strong>Fundamentos, Arquitecturas y Despliegue Práctico</strong>
-  <br>
-  Publicación técnica sobre redes de computadoras
-  <br>
-  Edición 1 · 2026
+  <a href="https://asideloko.github.io/Fundamentos-de-Redes/">
+    DOCUMENTACIÓN WEB
+  </a>
+  &nbsp;·&nbsp;
+  <a href="https://asideloko.github.io/Networking-Lab/">
+    LABORATORIOS PRÁCTICOS
+  </a>
 </p>
 
 ---
