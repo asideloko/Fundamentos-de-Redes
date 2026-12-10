@@ -1,5 +1,5 @@
 
-name: Validar y publicar documentación
+name: Validar 
 
 on:
   push:
@@ -46,6 +46,42 @@ jobs:
 
       - name: Comprobar artefacto generado
         run: test -s site/index.html
+        timeout-minutes: 1
+
+      - name: Validar sitemap XML
+        run: |
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          from pathlib import Path
+
+          sitemap = Path("site/sitemap.xml")
+
+          if not sitemap.exists():
+              raise SystemExit("ERROR: No se encontró site/sitemap.xml")
+
+          if sitemap.stat().st_size == 0:
+              raise SystemExit("ERROR: El sitemap está vacío")
+
+          root = ET.parse(sitemap).getroot()
+
+          namespace = {
+              "s": "http://www.sitemaps.org/schemas/sitemap/0.9"
+          }
+
+          urls = root.findall("s:url", namespace)
+
+          print(f"Sitemap encontrado: {len(urls)} URL(s)")
+
+          if not urls:
+              raise SystemExit("ERROR: El sitemap no contiene URL")
+
+          for url in urls:
+              loc = url.find("s:loc", namespace)
+              if loc is None or not loc.text:
+                  raise SystemExit("ERROR: URL sin dirección loc")
+
+          print("Sitemap XML validado correctamente.")
+          PY
         timeout-minutes: 1
 
       - name: Publicar artefacto de Pages
