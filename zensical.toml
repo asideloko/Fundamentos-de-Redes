@@ -2,12 +2,14 @@
 # ZENSICAL.TOML — NETWORKING · Fundamentos, Arquitecturas y Despliegue Práctico
 # =============================================================================
 
+
 [project]
-site_name        = "NETWORKING"
+site_name        = "Redes - NETWORKING"
+site_url         = "https://asideloko.github.io/Fundamentos-de-Redes/"
 site_description = "NETWORKING — Fundamentos, Arquitecturas y Despliegue Práctico. Edición 1, 2026 · Guillermo Castillo · SecOpsMX"
 site_author      = "Guillermo Castillo · SecOpsMX"
-docs_dir = "docs"
-site_dir = "site"
+docs_dir         = "docs"
+site_dir         = "site"
 use_directory_urls = false
 
 extra_css = [
