@@ -1,6 +1,6 @@
 ---
 title: "TEMA 10 · INFRAESTRUCTURA WAN Y CORE"
-description: "Tema 10 de NETWORKING — Infraestructura wan y core."
+description: "Infraestructura WAN y Core: redes de área extensa, backbone, MPLS, Segment Routing, SD-WAN, ingeniería de tráfico y peering entre operadores."
 ---
 
 <p class="tema-eyebrow">TEMA 10</p>

@@ -1,6 +1,6 @@
 ---
 title: "ANEXOS"
-description: "Anexos gráficos de NETWORKING."
+description: "Anexos técnicos y gráficos de redes: diagramas de arquitectura, escenarios de infraestructura, flujos de operación y ejemplos de diagnóstico complementarios a los 15 temas."
 ---
 
 <p class="tema-eyebrow">ANEXOS</p>

@@ -1,6 +1,6 @@
 ---
 title: "CONCLUSIÓN"
-description: "Conclusión de NETWORKING — Fundamentos, Arquitecturas y Despliegue Práctico."
+description: "Síntesis de los fundamentos de redes, protocolos, direccionamiento, seguridad, arquitecturas empresariales, tecnologías modernas, monitoreo e implementación práctica."
 ---
 
 <p class="tema-eyebrow">CIERRE</p>

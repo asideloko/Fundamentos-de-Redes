@@ -1,6 +1,6 @@
 ---
 title: "APERTURA"
-description: "Apertura de NETWORKING — Fundamentos, Arquitecturas y Despliegue Práctico."
+description: "Presentación de NETWORKING: fundamentos de redes de computadoras, modelos de comunicación, transmisión de datos, arquitecturas de red y objetivos de aprendizaje de la obra."
 ---
 
 <p class="tema-eyebrow">PRELIMINARES</p>

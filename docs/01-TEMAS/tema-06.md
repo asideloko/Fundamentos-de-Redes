@@ -1,6 +1,6 @@
 ---
 title: "TEMA 6 · ENRUTAMIENTO Y CONECTIVIDAD DE RED"
-description: "Tema 6 de NETWORKING — Enrutamiento y conectividad de red."
+description: "Enrutamiento y conectividad de red: routers, tablas de enrutamiento, rutas estáticas y dinámicas, gateway, RIB, FIB, protocolos de routing y túneles GRE."
 ---
 
 <p class="tema-eyebrow">TEMA 6</p>

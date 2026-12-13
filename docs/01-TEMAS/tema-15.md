@@ -1,6 +1,6 @@
 ---
 title: "TEMA 15 · IMPLEMENTACIÓN PRÁCTICA INTEGRAL"
-description: "Tema 15 de NETWORKING — Implementación práctica integral."
+description: "Implementación práctica integral: configuración de red Linux, direccionamiento IP, VLSM, VLAN, routing estático y OSPF, firewall nftables, DHCP, VRRP y troubleshooting."
 ---
 
 <p class="tema-eyebrow">TEMA 15</p>

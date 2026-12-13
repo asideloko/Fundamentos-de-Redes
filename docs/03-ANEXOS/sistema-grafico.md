@@ -1,6 +1,6 @@
 ---
 title: "SISTEMA GRÁFICO"
-description: "Sistema gráfico de NETWORKING."
+description: "Sistema gráfico de NETWORKING: criterios de diseño, consistencia visual, jerarquía, diferenciación y legibilidad de diagramas técnicos de redes."
 ---
 
 <p class="tema-eyebrow">REFERENCIA</p>

@@ -1,6 +1,6 @@
 ---
 title: "REFERENCIAS BIBLIOGRÁFICAS"
-description: "Referencias bibliográficas de NETWORKING."
+description: "Referencias bibliográficas y fuentes técnicas de redes: libros especializados, estándares, documentación oficial, proyectos, herramientas y publicaciones académicas."
 ---
 
 <p class="tema-eyebrow">REFERENCIAS</p>

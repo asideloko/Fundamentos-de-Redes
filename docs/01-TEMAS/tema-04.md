@@ -1,6 +1,6 @@
 ---
 title: "TEMA 4 · DIRECCIONAMIENTO IP Y SUBREDES"
-description: "Tema 4 de NETWORKING — Direccionamiento ip y subredes."
+description: "Direccionamiento IP y subredes: IPv4, IPv6, representación binaria y hexadecimal, máscaras, prefijos, subnetting y autoconfiguración."
 ---
 
 <p class="tema-eyebrow">TEMA 4</p>

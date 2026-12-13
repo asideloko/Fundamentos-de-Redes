@@ -1,6 +1,6 @@
 ---
 title: "DERECHOS DE AUTOR"
-description: "Licencia y derechos de autor de NETWORKING."
+description: "Derechos de autor y licencia Creative Commons CC BY-NC-ND 4.0 de NETWORKING: condiciones de uso, atribución, distribución y restricciones de modificación."
 ---
 
 <p class="tema-eyebrow">AVISO LEGAL</p>

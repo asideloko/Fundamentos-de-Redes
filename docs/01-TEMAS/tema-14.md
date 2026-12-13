@@ -1,6 +1,6 @@
 ---
 title: "TEMA 14 · HERRAMIENTAS LINUX"
-description: "Tema 14 de NETWORKING — Herramientas linux."
+description: "Herramientas Linux: iproute2, ss, netstat, routing, IP forwarding, NAT, nftables, iptables, diagnóstico de red, GNS3 y EVE-NG."
 ---
 
 <p class="tema-eyebrow">TEMA 14</p>

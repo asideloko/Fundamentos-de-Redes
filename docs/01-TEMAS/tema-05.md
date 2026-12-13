@@ -1,6 +1,6 @@
 ---
 title: "TEMA 5 · CONMUTACIÓN Y SEGMENTACIÓN DE RED"
-description: "Tema 5 de NETWORKING — Conmutación y segmentación de red."
+description: "Conmutación y segmentación de red: switching, direcciones MAC, VLAN, trunking IEEE 802.1Q, STP, RSTP y dominios de broadcast."
 ---
 
 <p class="tema-eyebrow">TEMA 5</p>

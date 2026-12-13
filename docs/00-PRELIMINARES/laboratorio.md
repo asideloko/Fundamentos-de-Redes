@@ -1,6 +1,6 @@
 ---
 title: "LABORATORIO"
-description: "Laboratorios prácticos de NETWORKING y acceso al repositorio."
+description: "Laboratorios de redes de computadoras: ejercicios complementarios, prácticas en Linux y Windows y acceso al repositorio Networking-Lab."
 ---
 
 <p class="tema-eyebrow">PRELIMINARES</p>

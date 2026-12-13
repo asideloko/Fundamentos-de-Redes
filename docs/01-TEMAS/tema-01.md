@@ -1,6 +1,6 @@
 ---
 title: "TEMA 1 · FUNDAMENTOS DE REDES Y COMUNICACIÓN"
-description: "Tema 1 de NETWORKING — Fundamentos de redes y comunicación."
+description: "Fundamentos de redes y comunicación: redes de computadoras, evolución de Internet, arquitecturas cliente-servidor y distribuidas, flujo de datos y encapsulación."
 ---
 
 <p class="tema-eyebrow">TEMA 1</p>

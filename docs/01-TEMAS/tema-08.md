@@ -1,6 +1,6 @@
 ---
 title: "TEMA 8 · SEGURIDAD EN REDES"
-description: "Tema 8 de NETWORKING — Seguridad en redes."
+description: "Seguridad en redes: confidencialidad, integridad y disponibilidad (CIA), firewalls, DMZ, ACL, criptografía, TLS, SSH, IPsec, amenazas y defensa en profundidad."
 ---
 
 <p class="tema-eyebrow">TEMA 8</p>

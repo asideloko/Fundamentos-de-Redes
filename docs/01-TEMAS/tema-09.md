@@ -1,6 +1,6 @@
 ---
 title: "TEMA 9 · VPN Y TUNELIZACIÓN"
-description: "Tema 9 de NETWORKING — Vpn y tunelización."
+description: "VPN y tunelización: GRE, IPsec, SSL VPN, OpenVPN, WireGuard, conexiones sitio a sitio y acceso remoto seguro."
 ---
 
 <p class="tema-eyebrow">TEMA 9</p>

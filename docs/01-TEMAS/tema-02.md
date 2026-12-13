@@ -1,6 +1,6 @@
 ---
 title: "TEMA 2 · TRANSMISIÓN DE DATOS Y CAPA FÍSICA"
-description: "Tema 2 de NETWORKING — Transmisión de datos y capa física."
+description: "Transmisión de datos y capa física: bits, señales digitales y analógicas, codificación, modulación, ruido, ancho de banda, medios guiados y no guiados, espectro electromagnético y tiempos de transmisión."
 ---
 
 <p class="tema-eyebrow">TEMA 2</p>

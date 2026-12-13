@@ -1,6 +1,6 @@
 ---
 title: "TEMA 12 · ARQUITECTURAS MODERNAS DE RED"
-description: "Tema 12 de NETWORKING — Arquitecturas modernas de red."
+description: "Arquitecturas modernas de red: Cloud Networking, Zero Trust, ZTNA, SASE, microsegmentación, SDN, automatización, programabilidad, IaC y NFV."
 ---
 
 <p class="tema-eyebrow">TEMA 12</p>

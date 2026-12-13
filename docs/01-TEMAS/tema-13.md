@@ -1,6 +1,6 @@
 ---
 title: "TEMA 13 · MONITOREO Y DIAGNÓSTICO DE REDES"
-description: "Tema 13 de NETWORKING — Monitoreo y diagnóstico de redes."
+description: "Monitoreo y diagnóstico de redes: supervisión activa y pasiva, métricas, análisis de tráfico, detección de anomalías, rendimiento, disponibilidad y troubleshooting."
 ---
 
 <p class="tema-eyebrow">TEMA 13</p>

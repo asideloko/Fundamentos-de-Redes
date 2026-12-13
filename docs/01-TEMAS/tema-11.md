@@ -1,6 +1,6 @@
 ---
 title: "TEMA 11 · ARQUITECTURA DE RED EMPRESARIAL"
-description: "Tema 11 de NETWORKING — Arquitectura de red empresarial."
+description: "Arquitectura de red empresarial: topologías, diagramas de red, modelos jerárquicos, capas de acceso, distribución y core, alta disponibilidad, redundancia, segmentación y DMZ."
 ---
 
 <p class="tema-eyebrow">TEMA 11</p>

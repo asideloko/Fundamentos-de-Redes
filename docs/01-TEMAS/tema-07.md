@@ -1,6 +1,6 @@
 ---
 title: "TEMA 7 · PROTOCOLOS Y SERVICIOS DE RED"
-description: "Tema 7 de NETWORKING — Protocolos y servicios de red."
+description: "Protocolos y servicios de red: TCP, UDP, DNS, DHCP, HTTP, correo electrónico, NAT y multicast."
 ---
 
 <p class="tema-eyebrow">TEMA 7</p>

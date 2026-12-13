@@ -1,6 +1,6 @@
 ---
 title: "ACRÓNIMOS"
-description: "Acrónimos de NETWORKING con su expansión en inglés y traducción al español."
+description: "Acrónimos y terminología de redes: siglas técnicas, expansión en inglés y traducción al español de protocolos, estándares, tecnologías y herramientas."
 ---
 
 <p class="tema-eyebrow">REFERENCIA</p>

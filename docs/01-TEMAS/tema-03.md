@@ -1,6 +1,6 @@
 ---
 title: "TEMA 3 · COMPONENTES DE UNA RED"
-description: "Tema 3 de NETWORKING — Componentes de una red."
+description: "Componentes de una red: dispositivos finales e intermedios, interfaces de red (NIC), MTU, infraestructura física e interacción entre componentes."
 ---
 
 <p class="tema-eyebrow">TEMA 3</p>

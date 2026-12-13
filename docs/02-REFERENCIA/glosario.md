@@ -1,6 +1,6 @@
 ---
 title: "GLOSARIO"
-description: "Glosario de NETWORKING."
+description: "Glosario técnico de redes de computadoras: definiciones de conceptos, protocolos, tecnologías, componentes, seguridad e infraestructura de comunicaciones."
 ---
 
 <p class="tema-eyebrow">REFERENCIA</p>
