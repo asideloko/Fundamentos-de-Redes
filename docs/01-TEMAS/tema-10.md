@@ -1,13 +1,8 @@
----
-title: "TEMA 10 · INFRAESTRUCTURA WAN Y CORE"
-description: "Infraestructura WAN y Core: redes de área extensa, backbone, MPLS, Segment Routing, SD-WAN, ingeniería de tráfico y peering entre operadores."
----
+[← Anterior](12_tema_09.md) · [Mapa de conocimientos](00_mapa_conocimientos.md) · [Siguiente →](14_tema_11.md)
 
-<p class="tema-eyebrow">TEMA 10</p>
+# <a id="tema-10"></a>TEMA 10
 
-# INFRAESTRUCTURA WAN Y CORE
-
-<p class="tema-meta"><span>6 secciones</span><span>8 figuras</span><span>9 tablas</span></p>
+## <a id="infraestructura-wan-y-core"></a>INFRAESTRUCTURA WAN Y CORE
 
 La infraestructura de red de área extensa (WAN, *Wide Area Network*) y la red troncal (*core* o *backbone*) constituyen la base de las comunicaciones entre ubicaciones geográficas distantes. Se utilizan tanto en organizaciones con múltiples sedes como en proveedores de servicios de Internet (ISP).
 
@@ -15,7 +10,7 @@ Estas infraestructuras deben proporcionar capacidad suficiente, disponibilidad, 
 
 Las VPN estudiadas en el Tema 9 permiten conectar sedes a través de redes que la organización no controla. La infraestructura WAN proporciona los medios de transporte sobre los que pueden establecerse esas conexiones, mientras que el *core* concentra y distribuye grandes volúmenes de tráfico entre los distintos segmentos de la red.
 
-![](../assets/figuras/1000B67700005F8B000021A1E1D9F3E4.svg)
+![Figura 10.1](../../../assets/figuras/figura-10-01.svg)
 
 En términos generales, una WAN interconecta redes ubicadas en distintas áreas geográficas. El *core* es la parte central de alta capacidad que transporta el tráfico agregado entre redes de acceso, distribución, centros de datos y otros puntos de interconexión.
 
@@ -31,7 +26,7 @@ El acceso a la WAN puede basarse en distintos medios: líneas dedicadas o arrend
 
 Este tema comienza con MPLS y SD-WAN, compara ambas tecnologías, describe la infraestructura *backbone* y los acuerdos de *peering*, y termina con las estrategias de migración desde redes MPLS hacia arquitecturas SD-WAN. La Figura 10.1 presenta el mapa general del tema.
 
-## 10.1 MPLS
+### <a id="mpls"></a>10.1 MPLS
 
 MPLS (*Multiprotocol Label Switching*) es una tecnología de transporte que utiliza etiquetas (*labels*) para dirigir el reenvío de paquetes dentro de un dominio MPLS.
 
@@ -59,21 +54,21 @@ Cada entrada de la pila MPLS ocupa 32 bits: una etiqueta de 20 bits, el campo TC
 
 En los servicios L3VPN, cada cliente se aísla en una VRF dentro del router PE. El *Route Distinguisher* (RD) vuelve únicos los prefijos que se solapan entre clientes y los *Route Targets* (RT) controlan qué rutas se importan y exportan entre VRF; MP-BGP transporta esta información entre los PE.
 
-### Componentes principales
+#### <a id="componentes-principales-2"></a>Componentes principales
 
-#### Ingress LSR
+##### <a id="ingress-lsr"></a>Ingress LSR
 
 Es el *router* de entrada al dominio MPLS.
 
 Clasifica el tráfico recibido, lo asocia a una FEC y añade las etiquetas correspondientes de acuerdo con las políticas de reenvío y el servicio utilizado.
 
-#### LSR
+##### <a id="lsr"></a>LSR
 
 Son los dispositivos intermedios que participan en la conmutación de etiquetas.
 
 Procesan la etiqueta superior de la pila y realizan la operación correspondiente para enviar el paquete al siguiente salto.
 
-#### Egress LSR
+##### <a id="egress-lsr"></a>Egress LSR
 
 Es el dispositivo de salida del dominio MPLS.
 
@@ -81,45 +76,45 @@ Retira la encapsulación MPLS que corresponda y entrega el tráfico al siguiente
 
 En determinadas arquitecturas, la última etiqueta se elimina antes de que el paquete llegue al Egress LSR. Este mecanismo se conoce como *Penultimate Hop Popping* (PHP) y consiste en que el penúltimo salto retira la etiqueta antes de entregar el paquete al extremo de salida.
 
-![](../assets/figuras/1000C7710000607A00001ABAD60D59B8.svg)
+![Figura 10.2](../../../assets/figuras/figura-10-02.svg)
 
 > **Plano de control y de reenvío.** La distribución de etiquetas (plano de control) es independiente de la operación de reenvío (plano de datos), que consulta únicamente la etiqueta.
 
-### Operaciones básicas
+#### <a id="operaciones-básicas"></a>Operaciones básicas
 
 Véase la Tabla 10.1.
 
-![](../assets/figuras/1000DD160000465000000EFE3696D24E.svg)
+![Tabla 10.1. Operaciones de etiquetas en MPLS.](../../../assets/figuras/tabla-10-01.svg)
 
-#### Push
+##### <a id="push"></a>Push
 
 Añade una etiqueta a la pila MPLS.
 
 Se utiliza, por ejemplo, cuando un paquete ingresa al dominio MPLS y debe asociarse a una FEC.
 
-#### Swap
+##### <a id="swap"></a>Swap
 
 Sustituye la etiqueta superior por otra etiqueta.
 
 Es la operación habitual de los LSR intermedios para reenviar el paquete hacia el siguiente salto.
 
-#### Pop
+##### <a id="pop"></a>Pop
 
 Retira la etiqueta superior de la pila. Puede realizarla el dispositivo de salida o el penúltimo salto, según la configuración y el mecanismo de distribución de etiquetas.
 
-### Protocolos asociados
+#### <a id="protocolos-asociados"></a>Protocolos asociados
 
 MPLS utiliza distintos protocolos y mecanismos para distribuir etiquetas, establecer trayectorias y transportar información de encaminamiento de los servicios.
 
-#### LDP
+##### <a id="ldp"></a>LDP
 
 LDP (*Label Distribution Protocol*) distribuye asociaciones entre etiquetas y FEC entre LSR que establecen una relación de adyacencia. En las implementaciones convencionales, permite construir LSP siguiendo normalmente las rutas calculadas por el protocolo de enrutamiento IGP, como OSPF o IS-IS.
 
 Por tanto, LDP distribuye las etiquetas necesarias para el reenvío, pero no está diseñado por sí mismo para establecer trayectorias explícitas con restricciones de ingeniería de tráfico.
 
-![](../assets/figuras/1000ECAC0000465000001B4C6EE824C4.svg)
+![Tabla 10.2. Protocolos asociados a MPLS.](../../../assets/figuras/tabla-10-02.svg)
 
-#### RSVP-TE
+##### <a id="rsvp-te"></a>RSVP-TE
 
 RSVP-TE (*Resource Reservation Protocol - Traffic Engineering*) extiende RSVP para establecer LSP mediante señalización y permitir la definición de trayectorias explícitas.
 
@@ -132,7 +127,7 @@ Puede utilizar restricciones como:
 
 La señalización y reserva de recursos permiten controlar mejor la utilización de la red. Sin embargo, no debe interpretarse que RSVP-TE garantiza automáticamente un retardo máximo: las garantías de latencia dependen del diseño, los mecanismos de control, la disponibilidad de recursos y la implementación.
 
-#### MP-BGP
+##### <a id="mp-bgp"></a>MP-BGP
 
 MP-BGP (*Multiprotocol BGP*) amplía BGP para transportar información de encaminamiento de distintas familias de direcciones y servicios.
 
@@ -142,7 +137,7 @@ También participa en arquitecturas L2VPN y EVPN, según el modelo de implementa
 
 La Tabla 10.2 resume los principales protocolos asociados a MPLS.
 
-### Servicios, ventajas y limitaciones
+#### <a id="servicios-ventajas-y-limitaciones"></a>Servicios, ventajas y limitaciones
 
 Entre los servicios habituales que utilizan MPLS se encuentran:
 
@@ -174,7 +169,7 @@ Entre sus limitaciones se encuentran:
 
 MPLS ha sido una tecnología ampliamente utilizada durante décadas en las WAN empresariales y en los *backbones* de operadores. Aunque actualmente comparte espacio con arquitecturas SD-WAN y otras tecnologías de transporte, continúa siendo relevante para infraestructuras que requieren conectividad administrada, ingeniería de tráfico y acuerdos de servicio definidos.
 
-## 10.2 SD-WAN
+### <a id="sd-wan"></a>10.2 SD-WAN
 
 SD-WAN (*Software-Defined Wide Area Network*) es una arquitectura que aplica principios de las redes definidas por *software* (SDN) a las comunicaciones WAN.
 
@@ -195,11 +190,11 @@ Entre los transportes que puede utilizar una arquitectura SD-WAN se encuentran:
 - 5G.
 - Enlaces satelitales.
 
-### Características principales
+#### <a id="características-principales-1"></a>Características principales
 
 La Tabla 10.3 relaciona las características de SD-WAN con sus aplicaciones prácticas.
 
-#### Orquestación y gestión centralizadas
+##### <a id="orquestación-y-gestión-centralizadas"></a>Orquestación y gestión centralizadas
 
 La configuración, supervisión y aplicación de políticas se administran desde plataformas centralizadas.
 
@@ -207,7 +202,7 @@ Estas herramientas permiten gestionar múltiples dispositivos, distribuir config
 
 Debe distinguirse la gestión centralizada del control de la red: no todos los fabricantes agrupan estas funciones de la misma manera.
 
-#### Enrutamiento basado en aplicaciones
+##### <a id="enrutamiento-basado-en-aplicaciones"></a>Enrutamiento basado en aplicaciones
 
 Las decisiones de tráfico pueden basarse en criterios como:
 
@@ -220,23 +215,23 @@ Las decisiones de tráfico pueden basarse en criterios como:
 
 La identificación de aplicaciones puede utilizar información de los flujos, puertos, protocolos y mecanismos de inspección compatibles con la solución.
 
-#### Cifrado integrado
+##### <a id="cifrado-integrado"></a>Cifrado integrado
 
 Muchas implementaciones SD-WAN establecen túneles cifrados entre dispositivos de borde mediante IPsec u otros mecanismos criptográficos.
 
 La protección efectiva depende del producto y de la configuración desplegada. No debe suponerse que todos los flujos quedan cifrados automáticamente ni que el cifrado es necesariamente de extremo a extremo hasta la aplicación final.
 
-![](../assets/figuras/1000F8DE000046500000234282068BCE.svg)
+![Tabla 10.3. Características principales de SD-WAN.](../../../assets/figuras/tabla-10-03.svg)
 
 > **Nota:** el cifrado depende de la solución y de la configuración desplegada. Deben verificarse los túneles activos, los algoritmos, la autenticación y los segmentos de tráfico protegidos.
 
-#### Zero-Touch Provisioning
+##### <a id="zero-touch-provisioning"></a>Zero-Touch Provisioning
 
 El aprovisionamiento sin intervención (*Zero-Touch Provisioning*, ZTP) permite incorporar dispositivos nuevos con una configuración manual reducida.
 
 El dispositivo obtiene parámetros desde un servicio de aprovisionamiento u orquestación y se incorpora a la infraestructura después de completar los mecanismos de autenticación y validación correspondientes.
 
-#### Selección dinámica de rutas
+##### <a id="selección-dinámica-de-rutas"></a>Selección dinámica de rutas
 
 Los dispositivos supervisan métricas como:
 
@@ -250,21 +245,21 @@ La plataforma puede utilizar estas mediciones para seleccionar rutas de acuerdo 
 
 La ruta elegida no tiene por qué ser siempre la de menor latencia: puede depender de la prioridad de la aplicación, el costo del enlace, los umbrales de calidad y las reglas de la organización.
 
-### Componentes de una arquitectura SD-WAN
+#### <a id="componentes-de-una-arquitectura-sd-wan"></a>Componentes de una arquitectura SD-WAN
 
 Una arquitectura SD-WAN puede separar funciones de gestión, orquestación, control y reenvío de datos.
 
 La Figura 10.3 muestra una distribución funcional simplificada. La división exacta de responsabilidades y la denominación de los componentes dependen del fabricante.
 
-![](../assets/figuras/1000BDF000005F8200002F612F0CB558.svg)
+![Figura 10.3](../../../assets/figuras/figura-10-03.svg)
 
-#### Controlador
+##### <a id="controlador"></a>Controlador
 
 Participa en el plano de control y mantiene información sobre la topología, la conectividad y las rutas de la red.
 
 Según la solución, puede distribuir información de encaminamiento, políticas y parámetros de conexión a los dispositivos de borde.
 
-#### Orquestador
+##### <a id="orquestador"></a>Orquestador
 
 Gestiona funciones como:
 
@@ -276,17 +271,17 @@ Gestiona funciones como:
 
 En algunas arquitecturas, las funciones de orquestación se integran con la plataforma de gestión.
 
-![](../assets/figuras/1000DF580000465000001218C8B678CF.svg)
+![Tabla 10.4. Componentes de una arquitectura SD-WAN.](../../../assets/figuras/tabla-10-04.svg)
 
 > **Nota.** Los nombres y la división de funciones varían entre proveedores; no son componentes idénticos en todas las soluciones.
 
-#### Plataforma de gestión
+##### <a id="plataforma-de-gestión"></a>Plataforma de gestión
 
 Proporciona herramientas para configurar, supervisar y administrar los dispositivos y servicios SD-WAN.
 
 Puede incorporar interfaces gráficas, plantillas de configuración, control de versiones, monitoreo y herramientas de diagnóstico.
 
-#### Dispositivos de borde
+##### <a id="dispositivos-de-borde"></a>Dispositivos de borde
 
 Se ubican en sucursales, centros de datos o nubes públicas.
 
@@ -311,7 +306,7 @@ Entre sus limitaciones se encuentran:
 
 SD-WAN es uno de los enfoques utilizados en las arquitecturas WAN modernas y suele integrarse con modelos SASE (*Secure Access Service Edge*), políticas *Zero Trust* (Tema 12) y conectividad multinube. Véase la Tabla 10.4.
 
-## 10.3 MPLS Y SD-WAN
+### <a id="mpls-y-sd-wan"></a>10.3 MPLS Y SD-WAN
 
 MPLS y SD-WAN son dos enfoques diferentes para construir y operar una WAN.
 
@@ -323,7 +318,7 @@ Por tanto, no son tecnologías estrictamente equivalentes ni mutuamente excluyen
 
 La Tabla 10.5 resume sus principales diferencias.
 
-### Modelo operativo
+#### <a id="modelo-operativo"></a>Modelo operativo
 
 MPLS utiliza una infraestructura de transporte basada en etiquetas. En los servicios de operador, la red es administrada total o parcialmente por el proveedor, mientras que el cliente define los requisitos de conectividad y las políticas correspondientes.
 
@@ -331,7 +326,7 @@ SD-WAN añade una capa de gestión y control basada en *software*, capaz de util
 
 SD-WAN no sustituye necesariamente al transporte MPLS: puede utilizarlo como uno de los enlaces disponibles.
 
-### Transporte
+#### <a id="transporte"></a>Transporte
 
 MPLS suele contratarse como un servicio de conectividad administrado por un operador.
 
@@ -345,7 +340,7 @@ SD-WAN puede combinar distintos medios:
 
 La elección depende de la disponibilidad, capacidad, costo y rendimiento de cada alternativa.
 
-### Calidad de servicio
+#### <a id="calidad-de-servicio"></a>Calidad de servicio
 
 Los servicios MPLS pueden incorporar acuerdos de nivel de servicio (SLA) con parámetros como disponibilidad, latencia, pérdida de paquetes y, cuando corresponda, variación del retardo (*jitter*).
 
@@ -355,17 +350,15 @@ SD-WAN supervisa los enlaces disponibles y puede seleccionar rutas según umbral
 
 Estos mecanismos pueden mejorar la experiencia de las aplicaciones, pero no convierten un enlace de Internet en un transporte con garantías equivalentes a las de un servicio administrado con SLA específicos. La capacidad y calidad del medio subyacente siguen siendo determinantes.
 
-![](../assets/figuras/1001010A000046500000309998413910.svg)
+![Tabla 10.5. Comparación entre MPLS y SD-WAN.](../../../assets/figuras/tabla-10-05.svg)
 
-### Disponibilidad y mantenimiento
+#### <a id="disponibilidad-y-mantenimiento"></a>Disponibilidad y mantenimiento
 
 La disponibilidad de un servicio puede analizarse mediante distintos indicadores.
 
 En un sistema reparable, y bajo condiciones de operación relativamente estables, una aproximación de la disponibilidad inherente es:
 
-$$
-A_{i}=\frac{\text{MTBF}}{\text{MTBF}+\text{MTTR}}\times 100\text{ \%}
-$$
+![Fórmula](../../../assets/figuras/1000396B000013A00000040D604F6909.svg)
 
 Donde:
 
@@ -376,7 +369,7 @@ Esta fórmula es una aproximación para sistemas reparables y no sustituye la di
 
 La disponibilidad efectiva de una WAN también depende de la diversidad física de los enlaces, la independencia de los equipos, la detección de fallos y los mecanismos de recuperación.
 
-### Seguridad
+#### <a id="seguridad-1"></a>Seguridad
 
 MPLS proporciona aislamiento lógico del tráfico mediante la arquitectura de transporte y los servicios VPN que se implementen, pero no incorpora cifrado de forma nativa.
 
@@ -384,7 +377,7 @@ SD-WAN suele proteger las comunicaciones entre dispositivos de borde mediante IP
 
 En ambos casos se necesitan autenticación, segmentación, políticas de acceso y monitoreo.
 
-### Costos
+#### <a id="costos"></a>Costos
 
 Los circuitos MPLS pueden tener costos superiores debido a los servicios administrados, la capacidad contratada y los acuerdos de nivel de servicio.
 
@@ -392,13 +385,13 @@ SD-WAN puede reducir los gastos de conectividad al combinar enlaces de Internet 
 
 Por tanto, la reducción total de costos depende del diseño y del modelo comercial de la solución.
 
-### Visibilidad y gestión
+#### <a id="visibilidad-y-gestión"></a>Visibilidad y gestión
 
 Las plataformas SD-WAN suelen ofrecer monitoreo por aplicación, usuario, enlace y ubicación, además de administración centralizada de políticas y configuraciones.
 
 Las redes MPLS tradicionales dependen en mayor medida de las herramientas de gestión y visibilidad que proporciona el operador, aunque pueden complementarse con sistemas de supervisión propios de la organización.
 
-#### Casos de uso
+##### <a id="casos-de-uso"></a>Casos de uso
 
 MPLS continúa siendo adecuado para entornos que requieren conectividad administrada, clases de servicio y acuerdos de nivel de servicio específicos, como determinadas infraestructuras financieras, industriales o de operadores.
 
@@ -406,7 +399,7 @@ SD-WAN destaca en organizaciones distribuidas, conectividad *cloud*, estrategias
 
 Una arquitectura híbrida permite combinar ambas tecnologías: MPLS puede transportar las aplicaciones críticas y SD-WAN puede gestionar la selección de rutas entre todos los enlaces disponibles.
 
-## 10.4 BACKBONE DE RED
+### <a id="backbone-de-red"></a>10.4 BACKBONE DE RED
 
 El *backbone* es la infraestructura central que transporta el tráfico agregado de una red de gran escala.
 
@@ -424,7 +417,7 @@ La infraestructura debe transportar grandes volúmenes de tráfico sin convertir
 
 El término *core* suele utilizarse para designar la parte central de alta capacidad, mientras que *backbone* describe la infraestructura troncal que interconecta distintos segmentos o regiones. En muchas arquitecturas ambos términos se utilizan de forma cercana, aunque su alcance puede variar según el diseño.
 
-### Topologías habituales
+#### <a id="topologías-habituales"></a>Topologías habituales
 
 Un *backbone* puede organizarse mediante distintas topologías, entre ellas:
 
@@ -434,7 +427,7 @@ Un *backbone* puede organizarse mediante distintas topologías, entre ellas:
 - Jerarquía de tres niveles: núcleo, distribución y acceso.
 - Arquitecturas *spine-leaf*, frecuentes en centros de datos.
 
-![](../assets/figuras/1000D58C0000608600001E1F5A7421B1.svg)
+![Figura 10.4](../../../assets/figuras/figura-10-04.svg)
 
 La Figura 10.4 muestra algunas de estas alternativas.
 
@@ -446,19 +439,19 @@ Conviene distinguir la topología del modo de redundancia. Una red *spine-leaf* 
 
 El modo activo-activo o activo-pasivo depende del diseño de los equipos, enlaces, clústeres y mecanismos de balanceo o recuperación. Véase la Tabla 10.6.
 
-![](../assets/figuras/1000DF4000004650000012186AF61C32.svg)
+![Tabla 10.6. Criterios para comparar topologías de backbone.](../../../assets/figuras/tabla-10-06.svg)
 
 La arquitectura empresarial asociada se trata en el Tema 11.
 
-### Características principales
+#### <a id="características-principales-2"></a>Características principales
 
-#### Alta capacidad
+##### <a id="alta-capacidad"></a>Alta capacidad
 
 Los enlaces troncales utilizan tecnologías de alta velocidad capaces de transportar grandes volúmenes de tráfico.
 
 En las redes modernas pueden emplearse interfaces Ethernet de decenas, cientos o más gigabits por segundo, dependiendo de la infraestructura y de los requisitos de capacidad.
 
-#### Redundancia
+##### <a id="redundancia"></a>Redundancia
 
 Los elementos críticos se implementan de forma redundante para reducir los puntos únicos de fallo. Pueden utilizarse:
 
@@ -469,11 +462,11 @@ Los elementos críticos se implementan de forma redundante para reducir los punt
 - Caminos de transporte alternativos.
 - Mecanismos de recuperación ante fallos.
 
-#### Escalabilidad
+##### <a id="escalabilidad"></a>Escalabilidad
 
 La arquitectura debe permitir ampliar la capacidad y agregar nodos, enlaces y servicios sin requerir rediseños importantes en cada etapa.
 
-#### Convergencia rápida
+##### <a id="convergencia-rápida"></a>Convergencia rápida
 
 Los mecanismos de recuperación ante fallos deben reducir el tiempo durante el cual una ruta o servicio permanece interrumpido.
 
@@ -481,21 +474,21 @@ La redundancia busca reducir o eliminar puntos únicos de fallo mediante compone
 
 Es uno de los pilares de la alta disponibilidad, aunque su sola presencia no garantiza continuidad. También deben considerarse los dominios de fallo comunes, la configuración, la detección de interrupciones, la transferencia de servicio y las pruebas periódicas.
 
-### Componentes del backbone
+#### <a id="componentes-del-backbone"></a>Componentes del backbone
 
-#### Core Routers
+##### <a id="core-routers"></a>Core Routers
 
 Son dispositivos de alta capacidad diseñados para procesar y reenviar grandes volúmenes de tráfico.
 
 Participan en el transporte entre regiones, centros de datos, redes de acceso y puntos de interconexión.
 
-#### Puntos de presencia (PoP)
+##### <a id="puntos-de-presencia-pop"></a>Puntos de presencia (PoP)
 
 Los puntos de presencia (*Points of Presence*, PoP) son ubicaciones físicas donde una red troncal se conecta con redes de acceso, clientes, centros de datos y otros operadores.
 
 Pueden alojar *routers*, equipos de transporte óptico y sistemas de interconexión.
 
-#### Sistemas de transporte óptico
+##### <a id="sistemas-de-transporte-óptico"></a>Sistemas de transporte óptico
 
 Son infraestructuras que permiten transportar grandes volúmenes de información entre nodos troncales.
 
@@ -503,9 +496,9 @@ Pueden incorporar multiplexación por longitud de onda, amplificación óptica, 
 
 Estos objetivos requieren dimensionamiento, redundancia, supervisión, diversidad de rutas y pruebas periódicas. La topología por sí sola no garantiza el cumplimiento de los requisitos.
 
-![](../assets/figuras/1000C2EA000060650000249890BBCFDC.svg)
+![Figura 10.5](../../../assets/figuras/figura-10-05.svg)
 
-### Tecnologías utilizadas
+#### <a id="tecnologías-utilizadas"></a>Tecnologías utilizadas
 
 Entre las tecnologías y protocolos utilizados en redes troncales se encuentran:
 
@@ -517,9 +510,9 @@ Entre las tecnologías y protocolos utilizados en redes troncales se encuentran:
 
 La Figura 10.5 representa una arquitectura DWDM.
 
-![](../assets/figuras/1001030200004650000037A17375A157.svg)
+![Tabla 10.7. Tecnologías de un backbone.](../../../assets/figuras/tabla-10-07.svg)
 
-#### Tecnologías de transporte y servicios
+##### <a id="tecnologías-de-transporte-y-servicios"></a>Tecnologías de transporte y servicios
 
 Además de los mecanismos de enrutamiento, las redes *backbone* pueden utilizar distintas tecnologías de transporte y de prestación de servicios. Entre ellas se encuentran MPLS, Segment Routing MPLS (SR-MPLS), EVPN, VXLAN y Carrier Ethernet. La Tabla 10.7 resume sus funciones principales.
 
@@ -535,7 +528,7 @@ EVPN y VXLAN pueden trabajar conjuntamente: EVPN puede actuar como plano de cont
 
 *Segment Routing* simplifica el plano de control: el router de entrada codifica la ruta como una lista ordenada de segmentos (identificadores de nodos o enlaces) dentro del propio paquete, de modo que los routers intermedios no mantienen estado por flujo. SR-MPLS representa los segmentos como etiquetas MPLS y SRv6 como direcciones IPv6 en un encabezado de extensión (SRH).
 
-### DWDM y capacidad óptica
+#### <a id="dwdm-y-capacidad-óptica"></a>DWDM y capacidad óptica
 
 DWDM permite utilizar distintas longitudes de onda sobre una misma fibra óptica.
 
@@ -553,7 +546,7 @@ La capacidad total depende de factores como:
 
 Por tanto, la capacidad agregada puede alcanzar varios terabits por segundo en determinadas infraestructuras, pero no es un valor universal de toda implementación DWDM.
 
-## 10.5 PEERING
+### <a id="peering"></a>10.5 PEERING
 
 El *peering* es un acuerdo de interconexión mediante el cual dos sistemas autónomos (AS) intercambian tráfico directamente entre sus redes. El objetivo es permitir que el tráfico destinado a la red de la otra parte se intercambie directamente, sin utilizar necesariamente un proveedor de tránsito IP para esa comunicación.
 
@@ -563,11 +556,11 @@ El intercambio de información de encaminamiento suele realizarse mediante BGP, 
 
 No debe interpretarse que todo *peering* es gratuito. Pueden existir costos de instalación, puertos, enlaces, transporte y acuerdos comerciales. La modalidad económica depende del acuerdo entre los participantes.
 
-![](../assets/figuras/1000B91A0000607F00002650BE8C9CF7.svg)
+![Figura 10.6](../../../assets/figuras/figura-10-06.svg)
 
-### Tipos de peering
+#### <a id="tipos-de-peering"></a>Tipos de peering
 
-#### Peering público
+##### <a id="peering-público"></a>Peering público
 
 Se establece en un *Internet Exchange Point* (IXP), donde varias redes se conectan a una infraestructura compartida para intercambiar tráfico. El IXP proporciona la infraestructura de interconexión, que normalmente incluye una plataforma de conmutación Ethernet y los servicios necesarios para que los participantes establezcan sesiones BGP.
 
@@ -577,13 +570,13 @@ La Figura 10.6 representa un ejemplo de interconexión en un IXP. En un IXP, los
 
 El servidor de rutas distribuye información de encaminamiento entre los participantes, pero normalmente no transporta el tráfico de datos entre sus redes.
 
-#### Peering privado
+##### <a id="peering-privado"></a>Peering privado
 
 Se establece mediante una interconexión directa entre dos organizaciones, por ejemplo, mediante un enlace dedicado o una conexión dentro de una instalación de *colocation*.
 
 Suele utilizarse cuando el volumen de tráfico o los requisitos de conectividad justifican una interconexión exclusiva.
 
-### Modalidades comerciales
+#### <a id="modalidades-comerciales"></a>Modalidades comerciales
 
 Además de la clasificación por infraestructura, los acuerdos de *peering* pueden distinguirse por sus condiciones comerciales:
 
@@ -592,7 +585,7 @@ Además de la clasificación por infraestructura, los acuerdos de *peering* pued
 
 Estas modalidades comerciales son independientes de que la interconexión sea pública o privada.
 
-#### Ventajas potenciales del peering
+##### <a id="ventajas-potenciales-del-peering"></a>Ventajas potenciales del peering
 
 El *peering* puede ofrecer varias ventajas:
 
@@ -606,7 +599,7 @@ Estas ventajas no están garantizadas por el simple hecho de establecer una rela
 
 Las relaciones entre sistemas autónomos suelen ser de tipo cliente-proveedor (el cliente paga tránsito) o entre pares. Las rutas aprendidas de un cliente se anuncian a todos, mientras que las de un par o un proveedor solo se anuncian a los clientes, para evitar que un AS actúe como tránsito gratuito. BGP no valida por sí mismo quién es el origen legítimo de un prefijo, por lo que un anuncio erróneo o malicioso puede desviar tráfico (secuestro de prefijos o *route leak*). Como mitigación se usan filtros basados en IRR, la validación de origen con RPKI y ROA, y las prácticas de la iniciativa MANRS.
 
-#### Requisitos habituales
+##### <a id="requisitos-habituales"></a>Requisitos habituales
 
 Entre los requisitos habituales se encuentran:
 
@@ -621,19 +614,19 @@ Entre los requisitos habituales se encuentran:
 
 En muchos casos, los participantes evalúan el volumen de tráfico, la distribución geográfica, la capacidad de red y el beneficio mutuo antes de establecer una relación de *peering*.
 
-![](../assets/figuras/1000E9680000465000001606B6FC12A1.svg)
+![Tabla 10.8. Peering público, peering privado y tránsito.](../../../assets/figuras/tabla-10-08.svg)
 
 El crecimiento de los IXP y de las grandes plataformas de contenido ha convertido al *peering* en un elemento estratégico para mejorar la interconexión entre redes, distribuir tráfico y reducir la dependencia de rutas de tránsito indirectas.
 
 > **Nota.** El peering no garantiza por sí solo rutas óptimas ni un rendimiento determinado.
 
-### Relación entre peering y tránsito
+#### <a id="relación-entre-peering-y-tránsito"></a>Relación entre peering y tránsito
 
 El *peering* permite intercambiar tráfico entre redes específicas, mientras que el tránsito IP proporciona acceso a otras redes y destinos de Internet que no están cubiertos por acuerdos directos de interconexión. Un operador que contrata tránsito recibe conectividad hacia una parte amplia de Internet mediante un proveedor que puede anunciar rutas completas o proporcionar una ruta por defecto, de acuerdo con el servicio contratado.
 
 En la práctica, muchos operadores mantienen simultáneamente relaciones de *peering* y contratos de tránsito. La Tabla 10.8 compara las tres modalidades principales.
 
-## 10.6 MIGRACIÓN DE MPLS HACIA SD-WAN
+### <a id="migración-de-mpls-hacia-sd-wan"></a>10.6 MIGRACIÓN DE MPLS HACIA SD-WAN
 
 La migración desde una WAN basada exclusivamente en MPLS hacia una arquitectura SD-WAN es una transformación relevante en las redes empresariales. Sus objetivos habituales son:
 
@@ -647,7 +640,7 @@ La migración desde una WAN basada exclusivamente en MPLS hacia una arquitectura
 
 Esta transición rara vez implica reemplazar MPLS de inmediato. Muchas organizaciones adoptan arquitecturas híbridas en las que ambas tecnologías coexisten durante un periodo prolongado, mientras se validan el rendimiento, la disponibilidad, la seguridad y los requisitos operativos. La estrategia debe considerar tanto los aspectos técnicos como los operativos, de modo que se minimice el impacto sobre las aplicaciones críticas y se preserve la continuidad del negocio. La Figura 10.7 representa las fases generales del proceso de migración.
 
-### Objetivos habituales de la migración
+#### <a id="objetivos-habituales-de-la-migración"></a>Objetivos habituales de la migración
 
 Entre los objetivos habituales se encuentran:
 
@@ -662,9 +655,9 @@ Entre los objetivos habituales se encuentran:
 
 Los objetivos deben convertirse en indicadores verificables. Por ejemplo, pueden establecerse criterios de latencia, pérdida, disponibilidad, tiempo de recuperación, costo por sede y experiencia de usuario.
 
-![](../assets/figuras/1000BA880000606A00001B76C4E8EDF1.svg)
+![Figura 10.7](../../../assets/figuras/figura-10-07.svg)
 
-#### Fase 1. Evaluación y planificación
+##### <a id="fase-1.-evaluación-y-planificación"></a>Fase 1. Evaluación y planificación
 
 El proceso comienza con un análisis detallado de la infraestructura existente.
 
@@ -685,7 +678,7 @@ También deben identificarse las aplicaciones que dependen de direcciones, rutas
 
 Durante esta fase se definen los criterios de éxito, las sedes que pueden migrarse primero y los requisitos de reversión en caso de que el nuevo esquema no cumpla las condiciones establecidas.
 
-#### Fase 2. Implementación híbrida
+##### <a id="fase-2.-implementación-híbrida"></a>Fase 2. Implementación híbrida
 
 Una de las estrategias más comunes consiste en incorporar SD-WAN manteniendo la infraestructura MPLS existente.
 
@@ -702,7 +695,7 @@ Durante este periodo:
 
 Este enfoque permite comparar el comportamiento de las aplicaciones sobre distintos transportes y reduce el riesgo de interrumpir los servicios existentes.
 
-#### Fase 3. Pruebas piloto y migración gradual de aplicaciones
+##### <a id="fase-3.-pruebas-piloto-y-migración-gradual-de-aplicaciones"></a>Fase 3. Pruebas piloto y migración gradual de aplicaciones
 
 Antes de migrar todas las sedes, es recomendable seleccionar un conjunto limitado de ubicaciones y aplicaciones para realizar pruebas piloto.
 
@@ -726,7 +719,7 @@ Normalmente se priorizan el correo electrónico, la navegación web, las aplicac
 
 El monitoreo continuo permite verificar el cumplimiento de los objetivos de servicio y ajustar las políticas cuando sea necesario.
 
-#### Fase 4. Optimización y consolidación
+##### <a id="fase-4.-optimización-y-consolidación"></a>Fase 4. Optimización y consolidación
 
 A medida que aumenta la confianza en la plataforma SD-WAN, parte de los circuitos MPLS puede reducirse o eliminarse.
 
@@ -746,7 +739,7 @@ La retirada de un circuito MPLS debe efectuarse únicamente después de comproba
 
 También deben conservarse procedimientos de reversión mientras existan dependencias que puedan afectar la continuidad del negocio.
 
-#### Fase 5. Operación continua
+##### <a id="fase-5.-operación-continua"></a>Fase 5. Operación continua
 
 Una vez completada la migración, la plataforma SD-WAN proporciona capacidades de supervisión y automatización.
 
@@ -774,9 +767,9 @@ La operación continua debe incluir revisiones periódicas de seguridad, capacid
 - [ ] **Monitoreo:** métricas y alertas activas en la nueva operación.
 - [ ] **Documentación:** diagramas, configuraciones y procedimientos actualizados.
 
-### Desafíos habituales
+#### <a id="desafíos-habituales"></a>Desafíos habituales
 
-#### Calidad variable de Internet
+##### <a id="calidad-variable-de-internet"></a>Calidad variable de Internet
 
 A diferencia de los servicios MPLS administrados con SLA específicos, los enlaces públicos pueden experimentar fluctuaciones de rendimiento, congestión, pérdida de paquetes y cambios de latencia.
 
@@ -791,7 +784,7 @@ Para mitigarlos, las plataformas SD-WAN pueden incorporar mecanismos como:
 
 La eficacia de estos mecanismos depende de la solución, la configuración y la capacidad de los enlaces disponibles. No pueden compensar indefinidamente una infraestructura subyacente insuficiente.
 
-#### Direccionamiento y enrutamiento
+##### <a id="direccionamiento-y-enrutamiento"></a>Direccionamiento y enrutamiento
 
 La coexistencia temporal de varias tecnologías puede requerir ajustes en:
 
@@ -805,7 +798,7 @@ La coexistencia temporal de varias tecnologías puede requerir ajustes en:
 
 Estos aspectos deben planificarse antes de la migración para evitar conflictos entre la infraestructura heredada y el nuevo *overlay*.
 
-#### Seguridad
+##### <a id="seguridad-2"></a>Seguridad
 
 MPLS proporciona aislamiento lógico del tráfico, mientras que SD-WAN puede utilizar túneles IPsec u otros mecanismos criptográficos para proteger las comunicaciones sobre redes públicas.
 
@@ -821,7 +814,7 @@ Es necesario verificar:
 
 La protección del *overlay* no sustituye la seguridad de los dispositivos finales ni la de los servicios internos.
 
-#### Capacitación operativa
+##### <a id="capacitación-operativa"></a>Capacitación operativa
 
 Administrar una plataforma SD-WAN exige conocimientos de automatización, orquestación centralizada, políticas de tráfico y análisis de aplicaciones.
 
@@ -829,9 +822,9 @@ Estas competencias pueden diferir considerablemente de las utilizadas en entorno
 
 Es recomendable capacitar a los equipos de operación, documentar los nuevos procedimientos y definir responsabilidades para la gestión de fallos, cambios y actualizaciones. La Tabla 10.9 resume los desafíos habituales y las acciones recomendadas.
 
-![](../assets/figuras/1000F7E600004650000023423C1052E0.svg)
+![Tabla 10.9. Desafíos habituales de la migración a SD-WAN.](../../../assets/figuras/tabla-10-09.svg)
 
-### Arquitectura híbrida de referencia
+#### <a id="arquitectura-híbrida-de-referencia"></a>Arquitectura híbrida de referencia
 
 Un modelo habitual combina:
 
@@ -847,8 +840,12 @@ La Figura 10.8 representa una arquitectura híbrida de referencia.
 
 Este enfoque permite aprovechar simultáneamente la conectividad administrada de MPLS y la flexibilidad de SD-WAN.
 
-![](../assets/figuras/1000B7430000606A00001C89104AD4C3.svg)
+![Figura 10.8](../../../assets/figuras/figura-10-08.svg)
 
 La evolución de las WAN empresariales no implica necesariamente la desaparición inmediata de MPLS. En muchos escenarios, SD-WAN actúa como una capa de gestión, control y automatización que coordina distintos medios de transporte, mientras MPLS continúa formando parte de la infraestructura disponible.
 
 El resultado buscado es una red más flexible, con mayor visibilidad y capacidad de adaptación, sin comprometer los niveles de disponibilidad y rendimiento que requiere el negocio.
+
+---
+
+[← Anterior](12_tema_09.md) · [Mapa de conocimientos](00_mapa_conocimientos.md) · [Siguiente →](14_tema_11.md)

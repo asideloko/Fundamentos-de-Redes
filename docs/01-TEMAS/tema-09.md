@@ -1,13 +1,8 @@
----
-title: "TEMA 9 · VPN Y TUNELIZACIÓN"
-description: "VPN y tunelización: GRE, IPsec, SSL VPN, OpenVPN, WireGuard, conexiones sitio a sitio y acceso remoto seguro."
----
+[← Anterior](11_tema_08.md) · [Mapa de conocimientos](00_mapa_conocimientos.md) · [Siguiente →](13_tema_10.md)
 
-<p class="tema-eyebrow">TEMA 9</p>
+# <a id="tema-9"></a>TEMA 9
 
-# VPN Y TUNELIZACIÓN
-
-<p class="tema-meta"><span>8 secciones</span><span>9 figuras</span><span>5 tablas</span></p>
+## <a id="vpn-y-tunelización"></a>VPN Y TUNELIZACIÓN
 
 Una VPN (*Virtual Private Network* o red privada virtual) permite establecer una conexión protegida entre dispositivos o redes que se comunican a través de una infraestructura pública o no confiable, normalmente Internet.
 
@@ -15,7 +10,7 @@ Para conseguirlo, combina mecanismos de tunelización, encapsulación y protecci
 
 Para extender una red a través de otra, una VPN puede combinar los mecanismos de encapsulación estudiados en el Tema 1, el enrutamiento del Tema 6 y los controles criptográficos del Tema 8.
 
-![](../assets/figuras/1000BF3200005F8B000021A1DE5F7E69.svg)
+![Figura 9.1](../../../assets/figuras/figura-9-01.svg)
 
 Las VPN se utilizan principalmente en tres escenarios:
 
@@ -25,7 +20,7 @@ Las VPN se utilizan principalmente en tres escenarios:
 
 Este tema presenta las principales tecnologías que permiten construir estas conexiones. El recorrido comienza con GRE en el contexto de una VPN y con IPsec; continúa con SSL VPN, OpenVPN y WireGuard; después aborda los escenarios de sitio a sitio y acceso remoto, y finaliza con una comparación entre IPsec y SSL VPN para facilitar la selección de una solución de acuerdo con sus características y necesidades de uso. La Figura 9.1 presenta el mapa general del tema.
 
-## 9.1 GRE EN CONTEXTO VPN
+### <a id="gre-en-contexto-vpn"></a>9.1 GRE EN CONTEXTO VPN
 
 En la sección 6.8 se presentó GRE (*Generic Routing Encapsulation*) como un mecanismo de encapsulación que permite transportar distintos protocolos de capa de red sobre una infraestructura IP.
 
@@ -45,14 +40,14 @@ En implementaciones convencionales de IPsec basadas en asociaciones de seguridad
 
 Por ello, protocolos como OSPF o EIGRP pueden funcionar sobre una interfaz GRE cuando la configuración de la red y de los extremos lo permite.
 
-### Encapsulación GRE sobre IPsec
+#### <a id="encapsulación-gre-sobre-ipsec"></a>Encapsulación GRE sobre IPsec
 
 El proceso de encapsulación se realiza en dos pasos:
 
 - **Encapsulación GRE:** el paquete original se introduce dentro de un encabezado GRE y se genera un paquete IP exterior dirigido al extremo remoto del túnel.
 - **Protección IPsec:** IPsec aplica ESP al paquete GRE para protegerlo durante su tránsito por la infraestructura pública.
 
-![](../assets/figuras/1000B7D30000608400001D4CD1480933.svg)
+![Figura 9.2](../../../assets/figuras/figura-9-02.svg)
 
 En el caso habitual de GRE protegido mediante IPsec en modo transporte, la estructura lógica, de afuera hacia adentro, es la siguiente:
 
@@ -72,7 +67,7 @@ Cuando el paquete llega al extremo remoto ocurre el proceso inverso:
 
 La Figura 9.2 representa el orden de los encabezados y la sobrecarga que introduce la combinación GRE sobre IPsec.
 
-### Sobrecarga y MTU
+#### <a id="sobrecarga-y-mtu"></a>Sobrecarga y MTU
 
 La combinación de GRE e IPsec introduce encabezados adicionales que incrementan el tamaño de los paquetes transmitidos.
 
@@ -98,19 +93,19 @@ En una infraestructura Ethernet con MTU de 1500 bytes puede ser necesario reduci
 
 Valores como 1400, 1430 o 1436 bytes pueden servir como puntos de partida en determinados escenarios, pero no son valores universales. La MTU debe calcularse o comprobarse teniendo en cuenta la sobrecarga real del túnel y la MTU del trayecto.
 
-#### Ejemplo básico en Linux: túnel GRE protegido con IPsec
+##### <a id="ejemplo-básico-en-linux-túnel-gre-protegido-con-ipsec"></a>Ejemplo básico en Linux: túnel GRE protegido con IPsec
 
 La creación de la interfaz GRE es similar a la presentada en la sección 6.8. A continuación se muestra la configuración del extremo local y, posteriormente, su protección con IPsec.
 
 Los siguientes comandos utilizan direcciones reservadas para documentación y ejemplos. Deben sustituirse por las direcciones reales de los extremos en un laboratorio o despliegue.
 
-##### Crear el túnel
+###### <a id="crear-el-túnel"></a>Crear el túnel
 
 ```bash
 Networking@SecOpsMX:~$ sudo ip tunnel add gre1 mode gre local 203.0.113.1 remote 198.51.100.1 ttl 255
 ```
 
-##### Asignar dirección IP
+###### <a id="asignar-dirección-ip"></a>Asignar dirección IP
 
 ```bash
 Networking@SecOpsMX:~$ sudo ip addr add 10.100.0.1/30 dev gre1
@@ -118,13 +113,13 @@ Networking@SecOpsMX:~$ sudo ip addr add 10.100.0.1/30 dev gre1
 
 En el extremo remoto debe configurarse una dirección de la misma subred, por ejemplo, *10.100.0.2/30*.
 
-##### Activar la interfaz
+###### <a id="activar-la-interfaz"></a>Activar la interfaz
 
 ```bash
 Networking@SecOpsMX:~$ sudo ip link set gre1 up
 ```
 
-##### Ajustar la MTU del túnel
+###### <a id="ajustar-la-mtu-del-túnel"></a>Ajustar la MTU del túnel
 
 ```bash
 Networking@SecOpsMX:~$ sudo ip link set gre1 mtu 1436
@@ -136,23 +131,17 @@ Una MTU incorrecta puede producir fragmentación, pérdida de paquetes o problem
 
 Nota: el número 1436 también aparece en el Tema 6 como MSS de un túnel GRE básico (1476 − 40). Aquí se usa solo como valor de MTU de ejemplo; la MTU real del túnel y el MSS correspondiente (MTU − 40 para TCP sobre IPv4) deben calcularse con la sobrecarga de GRE e IPsec.
 
-##### Verificar el túnel
+###### <a id="verificar-el-túnel"></a>Verificar el túnel
 
 ```bash
 Networking@SecOpsMX:~$ ip tunnel show gre1
-```
-
-```
 gre1: gre/ip remote 198.51.100.1 local 203.0.113.1 ttl 255
 ```
 
-##### Comprobar conectividad
+###### <a id="comprobar-conectividad"></a>Comprobar conectividad
 
 ```bash
 Networking@SecOpsMX:~$ ping -c 4 10.100.0.2
-```
-
-```
 PING 10.100.0.2 (10.100.0.2) 56(84) bytes of data.
 64 bytes from 10.100.0.2: icmp_seq=1 ttl=64 time=1.23 ms
 64 bytes from 10.100.0.2: icmp_seq=2 ttl=64 time=1.18 ms
@@ -168,7 +157,7 @@ La respuesta permite comprobar la conectividad entre las direcciones internas de
 
 El valor TTL que aparece en la salida de *ping* corresponde al paquete recibido y no permite determinar por sí solo el número exacto de saltos recorridos.
 
-##### Agregar una ruta remota
+###### <a id="agregar-una-ruta-remota"></a>Agregar una ruta remota
 
 ```bash
 Networking@SecOpsMX:~$ sudo ip route add 10.0.0.0/24 via 10.100.0.2 dev gre1
@@ -178,7 +167,7 @@ Esta ruta indica que la red remota *10.0.0.0/24* se alcanza a través del extrem
 
 En el otro extremo debe configurarse la ruta correspondiente hacia las redes locales. También deben habilitarse el reenvío de paquetes y las políticas de filtrado necesarias.
 
-#### Proteger el tráfico GRE con IPsec
+##### <a id="proteger-el-tráfico-gre-con-ipsec"></a>Proteger el tráfico GRE con IPsec
 
 El tráfico GRE utiliza el protocolo IP número 47.
 
@@ -188,7 +177,7 @@ La siguiente configuración utiliza strongSwan y el formato *swanctl.conf*.
 
 Se presenta como un ejemplo de laboratorio: la clave precompartida debe sustituirse por una clave aleatoria de alta entropía o por un mecanismo de autenticación basado en certificados para un despliegue real.
 
-```
+```text
 # /etc/swanctl/conf.d/gre-ipsec.conf
 
 connections {
@@ -244,7 +233,7 @@ Consideraciones de seguridad y conectividad:
 - Las políticas de filtrado deben permitir el tráfico IKE y ESP necesario. IKE utiliza normalmente UDP 500 y, cuando se detecta NAT, puede utilizar UDP 4500. ESP sin encapsulación UDP utiliza el protocolo IP número 50.
 - Deben comprobarse las rutas, el reenvío de paquetes y la MTU de todo el trayecto.
 
-##### Cargar la configuración y verificar la asociación de seguridad
+###### <a id="cargar-la-configuración-y-verificar-la-asociación-de-seguridad"></a>Cargar la configuración y verificar la asociación de seguridad
 
 ```bash
 Networking@SecOpsMX:~$ sudo swanctl --load-all
@@ -257,7 +246,7 @@ El segundo permite comprobar el estado de las asociaciones de seguridad negociad
 
 La aparición de una asociación activa confirma que se ha establecido la negociación correspondiente, pero también deben comprobarse el tráfico GRE, las rutas y la comunicación entre las redes internas.
 
-## 9.2 IPSEC
+### <a id="ipsec-1"></a>9.2 IPSEC
 
 IPsec (*Internet Protocol Security*) es un conjunto de protocolos y mecanismos desarrollados por la IETF para proporcionar seguridad en la capa de red.
 
@@ -276,9 +265,9 @@ Sus objetivos principales son:
 
 Para conseguirlo, IPsec se apoya principalmente en AH, ESP e IKE.
 
-### Componentes de IPsec
+#### <a id="componentes-de-ipsec-1"></a>Componentes de IPsec
 
-#### AH (Authentication Header)
+##### <a id="ah-authentication-header-1"></a>AH (Authentication Header)
 
 AH proporciona integridad y autenticación del origen para los paquetes IP. También puede proporcionar protección contra la repetición cuando se habilita.
 
@@ -288,9 +277,9 @@ AH no cifra el contenido, por lo que no proporciona confidencialidad.
 
 Actualmente se utiliza mucho menos que ESP. Una de sus limitaciones prácticas es su incompatibilidad con las modificaciones de determinados campos de la cabecera IP que pueden producirse durante la traducción de direcciones mediante NAT.
 
-![](../assets/figuras/1000B8B40000606C000020BAAE479CC6.svg)
+![Figura 9.3](../../../assets/figuras/figura-9-03.svg)
 
-#### ESP (Encapsulating Security Payload)
+##### <a id="esp-encapsulating-security-payload-1"></a>ESP (Encapsulating Security Payload)
 
 ESP es el componente más utilizado de IPsec para proteger el tráfico de usuario. Puede proporcionar:
 
@@ -303,7 +292,7 @@ Las funciones disponibles dependen de los algoritmos y parámetros negociados. E
 
 Cuando se utiliza un algoritmo AEAD, la autenticación y la integridad se integran en el mecanismo de cifrado.
 
-#### IKE (Internet Key Exchange)
+##### <a id="ike-internet-key-exchange-1"></a>IKE (Internet Key Exchange)
 
 IKE es el protocolo encargado de negociar los parámetros criptográficos, autenticar los extremos y establecer las asociaciones de seguridad (SA) que protegen las comunicaciones. La versión moderna es IKEv2, definida en el RFC 7296.
 
@@ -313,13 +302,13 @@ Las asociaciones de seguridad IPsec son unidireccionales. Por ello, una comunica
 
 La Figura 9.3 sitúa AH, ESP e IKE dentro de la arquitectura IPsec: IKE negocia los parámetros y AH o ESP protegen el tráfico. La Tabla 9.1 detalla la función de cada componente.
 
-![](../assets/figuras/1000EE830000465000001D0E217A41E3.svg)
+![Tabla 9.1. Componentes de IPsec.](../../../assets/figuras/tabla-9-01.svg)
 
-### Modos de funcionamiento de IPsec
+#### <a id="modos-de-funcionamiento-de-ipsec"></a>Modos de funcionamiento de IPsec
 
 IPsec puede operar en dos modos principales: transporte y túnel.
 
-#### Modo transporte
+##### <a id="modo-transporte"></a>Modo transporte
 
 Protege la carga útil del paquete IP original, mientras que la cabecera IP original permanece visible.
 
@@ -327,7 +316,7 @@ El encabezado ESP se inserta después de la cabecera IP y protege el contenido t
 
 Este modo se utiliza principalmente en comunicaciones *host* a *host*. También puede emplearse para proteger protocolos de tunelización como GRE, como se explicó en la sección 9.1.
 
-#### Modo túnel
+##### <a id="modo-túnel"></a>Modo túnel
 
 Encapsula el paquete IP original completo dentro de un nuevo paquete IP.
 
@@ -335,7 +324,7 @@ El paquete original queda protegido por ESP y se añade una nueva cabecera IP ex
 
 Es el modo más habitual en las VPN sitio a sitio, donde los *gateways* protegen el tráfico intercambiado entre dos redes.
 
-### Establecimiento de una conexión IPsec mediante IKEv2
+#### <a id="establecimiento-de-una-conexión-ipsec-mediante-ikev2"></a>Establecimiento de una conexión IPsec mediante IKEv2
 
 Para proteger el tráfico, IPsec utiliza asociaciones de seguridad (*Security Associations*, SA), que contienen los parámetros necesarios para procesar los paquetes.
 
@@ -343,7 +332,7 @@ IKEv2 negocia los algoritmos, autentica los extremos, intercambia material cript
 
 El proceso se desarrolla mediante los siguientes intercambios:
 
-#### IKE_SA_INIT
+##### <a id="ike_sa_init-1"></a>IKE_SA_INIT
 
 El iniciador y el respondedor negocian los parámetros criptográficos de la IKE SA.
 
@@ -354,7 +343,7 @@ Durante este intercambio:
 - Se intercambian los valores necesarios para el acuerdo de claves Diffie-Hellman.
 - Los extremos obtienen el material criptográfico inicial para proteger los siguientes mensajes IKE.
 
-#### IKE_AUTH
+##### <a id="ike_auth-1"></a>IKE_AUTH
 
 Una vez establecido el material criptográfico inicial, los extremos realizan la autenticación correspondiente. Durante este intercambio:
 
@@ -365,7 +354,7 @@ Una vez establecido el material criptográfico inicial, los extremos realizan la
 
 La primera Child SA queda establecida como parte del intercambio IKE_AUTH.
 
-#### CREATE_CHILD_SA
+##### <a id="create_child_sa"></a>CREATE_CHILD_SA
 
 El intercambio *CREATE_CHILD_SA* permite establecer asociaciones de seguridad adicionales y renovar las asociaciones existentes. Puede utilizarse para:
 
@@ -378,7 +367,7 @@ Los selectores de tráfico permiten definir las redes, direcciones y protocolos 
 
 **Nota:** los modos principal (*Main Mode*) y agresivo (*Aggressive Mode*) pertenecen a IKEv1. No deben confundirse con los intercambios de IKEv2.
 
-### NAT Traversal
+#### <a id="nat-traversal"></a>NAT Traversal
 
 ESP utiliza el protocolo IP número 50 y no dispone de puertos TCP o UDP propios.
 
@@ -390,7 +379,7 @@ IKEv2 utiliza inicialmente UDP 500 y puede pasar a UDP 4500 cuando se detecta un
 
 La encapsulación UDP permite que los paquetes ESP atraviesen dispositivos que realizan traducción de direcciones y puertos.
 
-#### Ventajas de IPsec
+##### <a id="ventajas-de-ipsec"></a>Ventajas de IPsec
 
 Entre las principales ventajas de IPsec se encuentran:
 
@@ -406,7 +395,7 @@ La elección de IPsec debe considerar la arquitectura de la red, los mecanismos 
 
 IPsec puede configurarse de dos formas. En las VPN basadas en políticas, los selectores de tráfico (listas de control de acceso) definen qué paquetes se protegen; es sencilla, pero no admite enrutamiento dinámico. En las VPN basadas en rutas, el túnel es una interfaz virtual (VTI, o GRE protegido con IPsec) y se cifra el tráfico que el enrutamiento dirige por esa interfaz, lo que permite ejecutar OSPF o BGP sobre el túnel. IPsec incluye además mecanismos de robustez: PFS (*Perfect Forward Secrecy*) repite el intercambio Diffie-Hellman al renovar las claves para que el compromiso de una clave no exponga el tráfico anterior, y DPD (*Dead Peer Detection*) detecta que el extremo remoto dejó de responder. En acceso remoto se usó L2TP/IPsec, hoy poco recomendado frente a IKEv2, y en redes con muchas sedes DMVPN combina túneles mGRE, NHRP e IPsec para crear túneles dinámicos entre sucursales.
 
-## 9.3 SSL VPN
+### <a id="ssl-vpn"></a>9.3 SSL VPN
 
 Las llamadas SSL VPN utilizan TLS (*Transport Layer Security*) para establecer comunicaciones seguras entre usuarios remotos y recursos corporativos a través de Internet. El nombre es histórico: las implementaciones actuales utilizan TLS, sucesor de SSL. Las versiones de SSL están obsoletas y no deben utilizarse para nuevas implementaciones.
 
@@ -420,7 +409,7 @@ Su objetivo es proporcionar acceso seguro a los recursos corporativos sin necesi
 
 Existen dos modalidades principales de funcionamiento, representadas en la Figura 9.4.
 
-### Portal SSL VPN
+#### <a id="portal-ssl-vpn"></a>Portal SSL VPN
 
 El usuario accede desde un navegador web a una dirección HTTPS publicada por la organización. Después de autenticarse, el sistema presenta un portal que puede ofrecer acceso a:
 
@@ -434,7 +423,7 @@ En esta modalidad, el navegador establece una conexión protegida mediante TLS c
 
 El acceso a los servicios corporativos puede realizarse mediante mecanismos de *proxy* o intermediación. Por tanto, no debe interpretarse que el navegador siempre establece un túnel IP completo hacia la red interna.
 
-### Túnel SSL VPN
+#### <a id="túnel-ssl-vpn"></a>Túnel SSL VPN
 
 En esta modalidad se utiliza un cliente ligero o una aplicación específica que establece un túnel cifrado entre el dispositivo remoto y la infraestructura corporativa.
 
@@ -444,7 +433,7 @@ Dependiendo de la plataforma, el túnel puede utilizar TLS sobre TCP o DTLS sobr
 
 Muchas soluciones empresariales combinan las modalidades de portal y túnel para atender distintos perfiles de usuario y necesidades de acceso.
 
-### Características técnicas
+#### <a id="características-técnicas-1"></a>Características técnicas
 
 Las VPN basadas en TLS utilizan mecanismos criptográficos para proteger la comunicación y verificar la identidad de los extremos.
 
@@ -462,7 +451,7 @@ El uso del puerto TCP 443 ofrece una ventaja operativa porque suele estar permit
 
 Sin embargo, no garantiza que todas las redes permitan estas conexiones: las políticas de salida, los *proxies* y los mecanismos de inspección pueden restringirlas.
 
-![](../assets/figuras/1000BAEE00006086000021C09C7B8A81.svg)
+![Figura 9.4](../../../assets/figuras/figura-9-04.svg)
 
 > **Nomenclatura.** «SSL VPN» es un término comercial e histórico. El protocolo actual es TLS; las versiones antiguas de SSL están obsoletas y no deben considerarse una base recomendada para nuevos despliegues.
 
@@ -478,7 +467,7 @@ Entre los mecanismos de autenticación habituales se encuentran:
 
 Por estas características, las SSL VPN son adecuadas para el teletrabajo, el acceso de terceros y proveedores externos, y los usuarios que necesitan conectarse a aplicaciones corporativas desde ubicaciones no confiables.
 
-#### Limitaciones
+##### <a id="limitaciones"></a>Limitaciones
 
 Entre sus principales limitaciones se encuentran:
 
@@ -494,7 +483,7 @@ Este problema no es inherente a todas las SSL VPN: depende de que el transporte 
 
 La escalabilidad también depende del *hardware*, la arquitectura, la capacidad de la pasarela VPN y el número de usuarios concurrentes.
 
-#### Ventajas
+##### <a id="ventajas"></a>Ventajas
 
 Entre las principales ventajas se encuentran:
 
@@ -508,7 +497,7 @@ Entre las principales ventajas se encuentran:
 
 Las VPN basadas en TLS siguen siendo habituales para acceso remoto y pueden formar parte de arquitecturas de seguridad basadas en *Zero Trust* y ZTNA.
 
-## 9.4 OPENVPN
+### <a id="openvpn"></a>9.4 OPENVPN
 
 OpenVPN es una solución VPN de código abierto utilizada en entornos corporativos, académicos y domésticos.
 
@@ -531,17 +520,17 @@ OpenVPN permite crear redes privadas virtuales sobre Internet utilizando UDP o T
 - Mecanismos de autenticación multifactor.
 - Integración con directorios y servicios de identidad corporativos, como LDAP o Active Directory.
 
-### Modos de operación
+#### <a id="modos-de-operación"></a>Modos de operación
 
 OpenVPN puede trabajar en dos modos principales, que se distinguen por la capa de red que transportan. La Figura 9.5 representa ambos modos.
 
-#### Modo TUN
+##### <a id="modo-tun"></a>Modo TUN
 
 Opera en la capa 3 y transporta paquetes IP. Se utiliza ampliamente en conexiones VPN porque permite enrutar tráfico entre redes y dispositivos sin necesidad de extender directamente un segmento Ethernet.
 
 Generalmente presenta menor sobrecarga que el modo TAP cuando solo se necesita transportar tráfico IP.
 
-#### Modo TAP
+##### <a id="modo-tap"></a>Modo TAP
 
 Opera en la capa 2 y transporta tramas Ethernet completas.
 
@@ -549,11 +538,11 @@ Permite extender determinados segmentos de red y transportar tráfico de capa 2,
 
 Puede introducir mayor sobrecarga y generar más tráfico de difusión, por lo que debe utilizarse cuando exista una necesidad concreta de conectividad de capa 2.
 
-![](../assets/figuras/1000B6B20000606A00001DB1557C0EC7.svg)
+![Figura 9.5](../../../assets/figuras/figura-9-05.svg)
 
-### Protocolos de transporte
+#### <a id="protocolos-de-transporte"></a>Protocolos de transporte
 
-#### UDP
+##### <a id="udp-1"></a>UDP
 
 UDP es la opción recomendada en la mayoría de los escenarios de OpenVPN. Sus principales ventajas son:
 
@@ -564,7 +553,7 @@ UDP es la opción recomendada en la mayoría de los escenarios de OpenVPN. Sus p
 
 Sin embargo, la pérdida de paquetes puede afectar a la comunicación, por lo que deben configurarse adecuadamente los mecanismos de control, retransmisión y protección de los datos.
 
-#### TCP
+##### <a id="tcp-1"></a>TCP
 
 TCP puede utilizarse cuando las políticas de red impiden el tráfico UDP o cuando se requiere compatibilidad con redes restrictivas.
 
@@ -572,11 +561,11 @@ En determinadas configuraciones puede utilizarse TCP 443 para facilitar el trán
 
 Por esta razón, UDP suele ofrecer un comportamiento más eficiente para el transporte de tráfico IP en una VPN. Véase la Tabla 9.2.
 
-![](../assets/figuras/1000E37700004650000012186907ACA8.svg)
+![Tabla 9.2. Modos y transportes de OpenVPN.](../../../assets/figuras/tabla-9-02.svg)
 
 La elección depende del escenario y no constituye una recomendación universal.
 
-### Algoritmos y mecanismos criptográficos
+#### <a id="algoritmos-y-mecanismos-criptográficos"></a>Algoritmos y mecanismos criptográficos
 
 OpenVPN admite diferentes mecanismos criptográficos, cuya disponibilidad depende de la versión, la biblioteca utilizada y la configuración de la conexión. Entre los algoritmos modernos que pueden utilizarse en el canal de datos se encuentran:
 
@@ -590,7 +579,7 @@ También pueden utilizarse mecanismos basados en SHA-2 y HMAC en configuraciones
 
 La autenticación mediante certificados y la negociación criptográfica del canal de control TLS constituyen elementos centrales de la arquitectura.
 
-#### Ventajas
+##### <a id="ventajas-1"></a>Ventajas
 
 Entre las principales ventajas de OpenVPN se encuentran:
 
@@ -603,7 +592,7 @@ Entre las principales ventajas de OpenVPN se encuentran:
 - Admite configuraciones de túnel en capa 2 y capa 3.
 - Puede integrarse con servicios de identidad corporativos.
 
-#### Limitaciones
+##### <a id="limitaciones-1"></a>Limitaciones
 
 Entre sus principales limitaciones se encuentran:
 
@@ -615,13 +604,13 @@ Entre sus principales limitaciones se encuentran:
 
 En algunas implementaciones WireGuard puede alcanzar un mayor rendimiento que OpenVPN, aunque la comparación depende del *hardware*, la configuración y el entorno de prueba. Aun con estas consideraciones, OpenVPN sigue siendo una solución madura, flexible y ampliamente utilizada.
 
-## 9.5 WIREGUARD
+### <a id="wireguard"></a>9.5 WIREGUARD
 
 WireGuard representa una generación moderna de tecnologías VPN, orientada a la simplicidad operativa, el rendimiento y el uso de mecanismos criptográficos contemporáneos. Su diseño busca reducir la complejidad que tradicionalmente acompaña a tecnologías como IPsec y OpenVPN, mediante una arquitectura más pequeña y un conjunto reducido de opciones criptográficas.
 
 Su base de código es considerablemente menor que la de algunas soluciones VPN tradicionales. Esto facilita su revisión y reduce la cantidad de componentes que deben mantenerse, aunque una implementación pequeña no constituye por sí sola una garantía de seguridad. WireGuard opera mediante interfaces virtuales de capa 3 y encapsula paquetes IP sobre UDP.
 
-![](../assets/figuras/1000B4C10000608600001A68C0CFB242.svg)
+![Figura 9.6](../../../assets/figuras/figura-9-06.svg)
 
 Utiliza un conjunto fijo de algoritmos criptográficos, entre los que destacan:
 
@@ -634,7 +623,7 @@ Utiliza un conjunto fijo de algoritmos criptográficos, entre los que destacan:
 
 En WireGuard, cada dispositivo se identifica mediante una clave pública. La Figura 9.6 representa el intercambio de claves entre pares (*peers*) y la Tabla 9.3 resume los algoritmos utilizados.
 
-### Identificación de pares y Cryptokey Routing
+#### <a id="identificación-de-pares-y-cryptokey-routing"></a>Identificación de pares y Cryptokey Routing
 
 Uno de los principios fundamentales de WireGuard es la asociación entre las claves públicas de los pares y las direcciones IP que tienen permitido utilizar dentro del túnel.
 
@@ -651,7 +640,7 @@ Por tanto, *AllowedIPs* funciona de manera similar a una tabla de enrutamiento p
 
 La asignación de direcciones IP a las interfaces y la configuración de las rutas del sistema operativo se realizan mediante las herramientas habituales de administración de red. WireGuard no sustituye por sí mismo esos mecanismos ni incorpora un servicio general de distribución automática de configuraciones.
 
-#### Características técnicas
+##### <a id="características-técnicas-2"></a>Características técnicas
 
 WireGuard destaca por las siguientes características:
 
@@ -667,7 +656,7 @@ Utiliza un intercambio de claves basado en el protocolo *Noise_IK* y establece c
 
 Las claves de sesión se renuevan periódicamente para limitar la exposición del material criptográfico utilizado durante una comunicación.
 
-### Roaming
+#### <a id="roaming"></a>Roaming
 
 Una característica destacada de WireGuard es su soporte para *roaming*.
 
@@ -685,9 +674,9 @@ Esto resulta especialmente útil en:
 
 La actualización del *endpoint* se basa en paquetes autenticados; no consiste en aceptar arbitrariamente una nueva dirección de origen.
 
-![](../assets/figuras/1000EEFE0000465000001DFC3EB292FE.svg)
+![Tabla 9.3. Algoritmos criptográficos de WireGuard.](../../../assets/figuras/tabla-9-03.svg)
 
-### Verificar el estado de WireGuard
+#### <a id="verificar-el-estado-de-wireguard"></a>Verificar el estado de WireGuard
 
 El comando *wg show* permite consultar el estado detallado de las interfaces WireGuard activas:
 
@@ -697,7 +686,7 @@ Networking@SecOpsMX:~$ sudo wg show
 
 Una salida ilustrativa puede ser la siguiente:
 
-```
+```text
 interface: wg0
 public key: 8PvX9yZ5...=
 private key: (hidden)
@@ -726,7 +715,7 @@ En la salida se observa:
 
 Esta información permite verificar el estado de la conexión y comprobar si existe intercambio reciente de tráfico.
 
-#### Ventajas
+##### <a id="ventajas-2"></a>Ventajas
 
 Entre sus principales ventajas se encuentran:
 
@@ -741,7 +730,7 @@ Entre sus principales ventajas se encuentran:
 
 El rendimiento real depende del *hardware*, del sistema operativo, de la implementación y de las condiciones de red. No debe asumirse que WireGuard será siempre más rápido que IPsec u OpenVPN en cualquier entorno.
 
-#### Limitaciones
+##### <a id="limitaciones-2"></a>Limitaciones
 
 Entre sus principales limitaciones se encuentran:
 
@@ -754,7 +743,7 @@ Entre sus principales limitaciones se encuentran:
 
 Aun con estas limitaciones, WireGuard ha alcanzado un alto grado de adopción y constituye una alternativa relevante para conexiones entre redes y acceso remoto.
 
-## 9.6 VPN SITIO A SITIO
+### <a id="vpn-sitio-a-sitio"></a>9.6 VPN SITIO A SITIO
 
 Una VPN sitio a sitio establece una conexión protegida entre dos o más redes privadas a través de una infraestructura pública, normalmente Internet. Los extremos del túnel son dispositivos de red, como *routers*, *firewalls* o *gateways* VPN, que actúan en representación de los equipos de cada ubicación.
 
@@ -776,7 +765,7 @@ Cuando además se necesita utilizar protocolos de enrutamiento dinámico o trans
 
 También pueden utilizarse OpenVPN o WireGuard para interconectar redes completas, aunque IPsec sigue siendo una tecnología ampliamente utilizada en infraestructuras empresariales tradicionales.
 
-### Componentes principales
+#### <a id="componentes-principales"></a>Componentes principales
 
 Una VPN sitio a sitio se apoya en los siguientes componentes:
 
@@ -792,15 +781,15 @@ Los *gateways* establecen el túnel y enrutan el tráfico entre ambas redes, de 
 
 También debe planificarse el direccionamiento para evitar conflictos entre las redes conectadas. Si dos sedes utilizan las mismas subredes, puede ser necesario renumerar, traducir direcciones o utilizar mecanismos específicos de coexistencia.
 
-### NAT Traversal
+#### <a id="nat-traversal-1"></a>NAT Traversal
 
 Si existen dispositivos NAT en el trayecto, puede utilizarse NAT Traversal (NAT-T). Este mecanismo encapsula los paquetes ESP dentro de datagramas UDP, normalmente mediante el puerto 4500, lo que permite que el tráfico IPsec atraviese dispositivos que realizan traducción de direcciones y puertos.
 
 IKE utiliza normalmente UDP 500 para iniciar la negociación y puede utilizar UDP 4500 cuando se detecta NAT. La configuración también debe permitir el tráfico necesario en los *firewalls* de ambos extremos.
 
-![](../assets/figuras/1000BABA0000606A000016BAECCBE933.svg)
+![Figura 9.7](../../../assets/figuras/figura-9-07.svg)
 
-#### Ejemplo de conexión entre sedes
+##### <a id="ejemplo-de-conexión-entre-sedes"></a>Ejemplo de conexión entre sedes
 
 En el ejemplo de la Figura 9.7:
 
@@ -811,7 +800,7 @@ Ambas sedes se interconectan mediante sus respectivos *gateways* VPN.
 
 Las direcciones públicas mostradas están reservadas para documentación y ejemplos; no representan direcciones de uso público en Internet.
 
-#### Ventajas
+##### <a id="ventajas-3"></a>Ventajas
 
 Entre las principales ventajas se encuentran:
 
@@ -822,7 +811,7 @@ Entre las principales ventajas se encuentran:
 - Adecuación para conexiones permanentes entre sucursales y centros de datos.
 - Compatibilidad con arquitecturas híbridas y multinube.
 
-#### Limitaciones
+##### <a id="limitaciones-3"></a>Limitaciones
 
 Entre sus principales limitaciones se encuentran:
 
@@ -837,7 +826,7 @@ En redes corporativas más complejas, tecnologías como SD-WAN, que se estudian 
 
 Aun así, las VPN sitio a sitio continúan siendo uno de los mecanismos fundamentales para interconectar redes corporativas de forma segura.
 
-## 9.7 VPN DE ACCESO REMOTO
+### <a id="vpn-de-acceso-remoto"></a>9.7 VPN DE ACCESO REMOTO
 
 Una VPN de acceso remoto permite que usuarios individuales se conecten de forma segura a los recursos corporativos desde ubicaciones externas.
 
@@ -856,9 +845,9 @@ Una vez establecida la conexión, el dispositivo remoto obtiene acceso a los rec
 
 El tráfico que atraviesa el túnel depende de las rutas, los selectores y las políticas configuradas. Por ello, no debe suponerse que todas las comunicaciones del dispositivo quedan protegidas por la VPN: esto depende de que se utilice túnel completo o túnel dividido.
 
-### Componentes principales
+#### <a id="componentes-principales-1"></a>Componentes principales
 
-#### Cliente VPN
+##### <a id="cliente-vpn"></a>Cliente VPN
 
 Es la aplicación instalada en el dispositivo del usuario o la funcionalidad integrada en el sistema operativo.
 
@@ -869,7 +858,7 @@ Algunos ejemplos son:
 - Cisco Secure Client, anteriormente conocido como AnyConnect.
 - Clientes nativos de IKEv2.
 
-#### Concentrador VPN
+##### <a id="concentrador-vpn"></a>Concentrador VPN
 
 Es el dispositivo o servidor que administra las conexiones de los usuarios remotos.
 
@@ -882,7 +871,7 @@ Entre sus funciones se encuentran:
 - Enrutar el tráfico hacia los recursos corporativos.
 - Supervisar el estado de las conexiones.
 
-#### Sistema de autenticación
+##### <a id="sistema-de-autenticación"></a>Sistema de autenticación
 
 Permite verificar la identidad de los usuarios y, cuando corresponde, de los dispositivos que intentan conectarse.
 
@@ -897,7 +886,7 @@ Puede utilizar:
 
 La Figura 9.8 presenta las etapas habituales de establecimiento de una VPN de acceso remoto.
 
-![](../assets/figuras/1000C5650000608600001CF9E15401FB.svg)
+![Figura 9.8](../../../assets/figuras/figura-9-08.svg)
 
 El proceso general puede resumirse en cinco etapas:
 
@@ -907,11 +896,11 @@ El proceso general puede resumirse en cinco etapas:
 - **Asignación de dirección IP virtual:** se proporciona una dirección interna cuando la tecnología y la configuración lo requieren.
 - **Acceso a los recursos autorizados:** se habilita la comunicación de acuerdo con las rutas y políticas establecidas.
 
-### Control del flujo de tráfico
+#### <a id="control-del-flujo-de-tráfico"></a>Control del flujo de tráfico
 
 Las VPN de acceso remoto permiten decidir, mediante políticas de enrutamiento, qué tráfico del usuario atraviesa el túnel. La Figura 9.9 representa las dos modalidades principales.
 
-#### Túnel completo
+##### <a id="túnel-completo"></a>Túnel completo
 
 En un esquema de túnel completo (*Full Tunnel*), todo el tráfico IP del usuario se dirige a través de la VPN, incluido el tráfico destinado a Internet.
 
@@ -926,9 +915,9 @@ Entre sus ventajas se encuentran:
 
 Como contrapartida, aumenta el consumo de ancho de banda de la infraestructura corporativa y puede incrementar la latencia, ya que el tráfico de Internet debe pasar primero por la organización.
 
-![](../assets/figuras/1000BD280000608400002118C99F1E8C.svg)
+![Figura 9.9](../../../assets/figuras/figura-9-09.svg)
 
-#### Túnel dividido
+##### <a id="túnel-dividido"></a>Túnel dividido
 
 En un esquema de túnel dividido (*Split Tunnel*), solo el tráfico destinado a recursos corporativos utiliza la VPN.
 
@@ -945,9 +934,9 @@ Sin embargo, añade consideraciones de seguridad. Parte del tráfico no pasa por
 
 La elección entre túnel completo y dividido depende de los requisitos de seguridad, rendimiento, administración y acceso de cada organización.
 
-![](../assets/figuras/100106C900004650000031F187A4A6C6.svg)
+![Tabla 9.4. VPN sitio a sitio y VPN de acceso remoto.](../../../assets/figuras/tabla-9-04.svg)
 
-#### Ventajas
+##### <a id="ventajas-4"></a>Ventajas
 
 Entre las principales ventajas de las VPN de acceso remoto se encuentran:
 
@@ -957,7 +946,7 @@ Entre las principales ventajas de las VPN de acceso remoto se encuentran:
 - Posibilidad de controlar el acceso a recursos específicos.
 - Compatibilidad con modelos de trabajo distribuido y movilidad empresarial.
 
-#### Limitaciones
+##### <a id="limitaciones-4"></a>Limitaciones
 
 Entre sus principales limitaciones se encuentran:
 
@@ -970,7 +959,7 @@ Entre sus principales limitaciones se encuentran:
 
 La Tabla 9.4 contrasta ambas modalidades y permite distinguir su alcance y aplicación. Aunque las VPN de acceso remoto siguen siendo una herramienta central para el trabajo distribuido, muchas organizaciones evolucionan hacia arquitecturas *Zero Trust* y ZTNA, donde el acceso se concede de forma más granular y se basa en la identidad, el contexto y las políticas de seguridad.
 
-## 9.8 COMPARACIÓN IPSEC / SSL VPN
+### <a id="comparación-ipsec-ssl-vpn"></a>9.8 COMPARACIÓN IPSEC / SSL VPN
 
 IPsec y SSL VPN son dos tecnologías ampliamente utilizadas para establecer conexiones seguras sobre redes públicas. Ambas pueden proporcionar cifrado, autenticación e integridad, pero difieren en su arquitectura, alcance operativo, administración y casos de uso. La elección depende de factores como:
 
@@ -984,7 +973,7 @@ IPsec y SSL VPN son dos tecnologías ampliamente utilizadas para establecer cone
 
 La Tabla 9.5 resume las diferencias principales.
 
-### Capa de operación
+#### <a id="capa-de-operación"></a>Capa de operación
 
 IPsec funciona en la capa de red y protege directamente paquetes IP. Por ello, puede asegurar diferentes aplicaciones y protocolos sin necesidad de modificarlos, siempre que el tráfico coincida con las políticas y los selectores establecidos.
 
@@ -992,9 +981,9 @@ Las VPN basadas en TLS utilizan mecanismos de protección de nivel superior. Seg
 
 La diferencia principal no consiste únicamente en la capa en la que opera cada tecnología, sino también en el alcance de la conexión y en la forma en que se aplica el control de acceso.
 
-![](../assets/figuras/1000FBD800004650000029FB8002026D.svg)
+![Tabla 9.5. Comparación entre IPsec y SSL VPN.](../../../assets/figuras/tabla-9-05.svg)
 
-#### Facilidad de despliegue
+##### <a id="facilidad-de-despliegue"></a>Facilidad de despliegue
 
 Las VPN basadas en TLS suelen simplificar el acceso para los usuarios finales. Algunas permiten conectarse mediante un navegador, sin necesidad de configurar manualmente una interfaz de red o una asociación Ipsec.
 
@@ -1002,12 +991,12 @@ También pueden atravesar determinadas políticas de red con mayor facilidad cua
 
 La complejidad real depende del producto, de la arquitectura y de la experiencia de administración disponible.
 
-#### Casos de uso habituales
+##### <a id="casos-de-uso-habituales"></a>Casos de uso habituales
 
 - **IPsec:** se emplea habitualmente en VPN sitio a sitio, interconexión de centros de datos, conectividad entre sucursales, infraestructuras empresariales permanentes e integración con *routers* y *firewalls* corporativos.
 - **SSL VPN:** se utiliza habitualmente en teletrabajo, acceso remoto de terceros, entornos BYOD, acceso seguro a aplicaciones específicas y conexión de usuarios externos.
 
-### Rendimiento
+#### <a id="rendimiento-1"></a>Rendimiento
 
 Ninguna tecnología ofrece siempre el mejor rendimiento en todos los escenarios.
 
@@ -1024,7 +1013,7 @@ El resultado depende de factores como:
 
 IPsec se utiliza con frecuencia en túneles permanentes de alto volumen y en conexiones entre sedes. Las soluciones basadas en TLS suelen priorizar la flexibilidad del acceso remoto y pueden proporcionar acceso a aplicaciones concretas o a redes completas, según el producto y la modalidad configurada.
 
-### Seguridad
+#### <a id="seguridad"></a>Seguridad
 
 Ambas tecnologías pueden proporcionar mecanismos criptográficos sólidos cuando se implementan correctamente.
 
@@ -1043,7 +1032,7 @@ El hecho de utilizar IPsec o TLS no garantiza automáticamente que una red sea s
 
 > **Nota final.** IPsec y SSL VPN no son productos ni protocolos equivalentes. La seguridad real de cualquier solución depende de su configuración, su implementación, su actualización y la política de acceso aplicada.
 
-#### Comparación general
+##### <a id="comparación-general"></a>Comparación general
 
 IPsec destaca por su integración con la infraestructura de red, su soporte para conexiones permanentes, su capacidad de proteger diferentes protocolos IP y su amplia adopción empresarial.
 
@@ -1057,3 +1046,7 @@ Muchas organizaciones utilizan ambas tecnologías de forma complementaria:
 WireGuard y OpenVPN también pueden desempeñar funciones en ambos escenarios, dependiendo de los requisitos de la arquitectura.
 
 La decisión final debe apoyarse en los requisitos operativos, el modelo de seguridad de la organización, la infraestructura existente y la capacidad de administración disponible.
+
+---
+
+[← Anterior](11_tema_08.md) · [Mapa de conocimientos](00_mapa_conocimientos.md) · [Siguiente →](13_tema_10.md)

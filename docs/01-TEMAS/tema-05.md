@@ -1,13 +1,8 @@
----
-title: "TEMA 5 · CONMUTACIÓN Y SEGMENTACIÓN DE RED"
-description: "Conmutación y segmentación de red: switching, direcciones MAC, VLAN, trunking IEEE 802.1Q, STP, RSTP y dominios de broadcast."
----
+[← Anterior](07_tema_04.md) · [Mapa de conocimientos](00_mapa_conocimientos.md) · [Siguiente →](09_tema_06.md)
 
-<p class="tema-eyebrow">TEMA 5</p>
+# <a id="tema-5"></a>TEMA 5
 
-# CONMUTACIÓN Y SEGMENTACIÓN DE RED
-
-<p class="tema-meta"><span>5 secciones</span><span>8 figuras</span><span>7 tablas</span></p>
+## <a id="conmutación-y-segmentación-de-red"></a>CONMUTACIÓN Y SEGMENTACIÓN DE RED
 
 La eficiencia de la comunicación dentro de una red local depende de la forma en que los datos se distribuyen entre los dispositivos conectados. El direccionamiento estudiado en el Tema 4 permite identificar los dispositivos y las redes a las que pertenecen.
 
@@ -15,15 +10,15 @@ La conmutación y las VLAN determinan cómo se transporta el tráfico dentro de 
 
 Para conseguirlo, se utilizan mecanismos de conmutación y segmentación que permiten aprovechar mejor los enlaces, delimitar el alcance del tráfico de difusión y aplicar políticas de administración y seguridad más precisas.
 
-![](../assets/figuras/1000B78200005F8B000020D1CAB0F552.svg)
+![Figura 5.1](../../../assets/figuras/figura-5-01.svg)
 
 La **conmutación** permite reenviar tramas de manera selectiva a partir de las direcciones MAC. La **segmentación mediante VLAN** divide lógicamente una red en dominios de difusión independientes, lo que permite organizar el tráfico y controlar su alcance.
 
 En este tema se estudian el funcionamiento de los *switches*, las direcciones MAC, las VLAN, los enlaces troncales IEEE 802.1Q, los protocolos Spanning Tree y los dominios de *broadcast* y de colisión. La Figura 5.1 presenta el mapa de las secciones del tema.
 
-## 5.1 SWITCHING Y DIRECCIONES MAC
+### <a id="switching-y-direcciones-mac"></a>5.1 SWITCHING Y DIRECCIONES MAC
 
-### Direcciones MAC
+#### <a id="direcciones-mac"></a>Direcciones MAC
 
 Una dirección MAC (*Media Access Control*) identifica una interfaz de red en el ámbito de la capa de enlace de datos.
 
@@ -31,7 +26,7 @@ En Ethernet se utiliza habitualmente el formato de 48 bits, representado mediant
 
 Por ejemplo:
 
-```
+```text
 00:1a:2b:3c:4d:5e
 ```
 
@@ -41,7 +36,7 @@ Sin embargo, IEEE administra distintos tamaños de bloques de asignación. Por e
 
 Además, las direcciones administradas localmente no permiten inferir de manera confiable el fabricante. La Figura 5.2 muestra la estructura general de una dirección MAC y los dos bits especiales del primer octeto.
 
-![](../assets/figuras/1000B39B00005F4D00001F9DFCA09629.svg)
+![Figura 5.2](../../../assets/figuras/figura-5-02.svg)
 
 Los dos bits de interés del primer octeto son:
 
@@ -52,7 +47,7 @@ Los *switches* Ethernet toman sus decisiones de reenvío en la capa de enlace de
 
 El OUI puede proporcionar información sobre el bloque de asignación de una dirección, pero no es el campo que utiliza el *switch* para decidir por dónde reenviar una trama.
 
-### Conmutación (switching)
+#### <a id="conmutación-switching"></a>Conmutación (switching)
 
 La conmutación (*switching*) es el proceso mediante el cual un *switch* reenvía, filtra o inunda tramas Ethernet de acuerdo con la dirección MAC de destino, su tabla de direcciones MAC y las reglas de la VLAN a la que pertenece el tráfico.
 
@@ -67,17 +62,17 @@ A diferencia de los concentradores (*hubs*), que replican las señales recibidas
 
 Esta información se almacena en una tabla de conmutación denominada *MAC Address Table* o tabla MAC. A partir de ella, el dispositivo puede reenviar las tramas de manera selectiva, en lugar de distribuirlas indiscriminadamente por todos los puertos.
 
-### Características técnicas del switching
+#### <a id="características-técnicas-del-switching"></a>Características técnicas del switching
 
 La Figura 5.3 muestra el funcionamiento general de la conmutación y sus principales ventajas.
 
-#### Reducción de dominios de colisión
+##### <a id="reducción-de-dominios-de-colisión"></a>Reducción de dominios de colisión
 
 En Ethernet conmutada, cada puerto constituye un segmento independiente de capa 2 y, conceptualmente, un dominio de colisión separado.
 
 En enlaces *full-duplex* no se producen colisiones, porque la transmisión y la recepción se realizan simultáneamente mediante canales independientes. Las colisiones se asocian principalmente con medios compartidos o enlaces *half-duplex*, como los utilizados con *hubs*.
 
-#### Propagación selectiva del tráfico
+##### <a id="propagación-selectiva-del-tráfico"></a>Propagación selectiva del tráfico
 
 En un *switch*, las tramas *unicast* conocidas se reenvían por el puerto asociado a la dirección MAC de destino. Las tramas *unicast* desconocidas se inundan por los puertos de la VLAN, excepto por el puerto de entrada.
 
@@ -85,21 +80,21 @@ Las tramas *broadcast* se distribuyen dentro de la misma VLAN. El tráfico *mult
 
 Este comportamiento reduce el tráfico innecesario en comparación con los *hubs*, aunque mantiene la difusión requerida por protocolos como ARP y DHCP.
 
-#### Comunicación punto a punto eficiente
+##### <a id="comunicación-punto-a-punto-eficiente"></a>Comunicación punto a punto eficiente
 
 Un *switch* permite que varios pares de dispositivos se comuniquen simultáneamente mediante puertos diferentes.
 
 A diferencia de un medio compartido, cada enlace conmutado puede disponer de capacidad de transmisión independiente, siempre que la arquitectura del dispositivo y los enlaces de interconexión puedan gestionar el tráfico generado.
 
-![](../assets/figuras/1000B55100005F6D000023512C6D6C95.svg)
+![Figura 5.3](../../../assets/figuras/figura-5-03.svg)
 
-#### Soporte de comunicación full-duplex
+##### <a id="soporte-de-comunicación-full-duplex"></a>Soporte de comunicación full-duplex
 
 Los puertos de un *switch* pueden operar en modo *full-duplex*, transmitiendo y recibiendo datos de forma simultánea.
 
 Por ejemplo, un enlace de 1 Gb/s en modo *full-duplex* puede transmitir hasta 1 Gb/s en cada dirección al mismo tiempo. Por tanto, el tráfico agregado bidireccional puede alcanzar hasta 2 Gb/s, pero la velocidad nominal en una sola dirección no se duplica.
 
-### Proceso de conmutación
+#### <a id="proceso-de-conmutación"></a>Proceso de conmutación
 
 El funcionamiento básico de un *switch* puede describirse mediante los siguientes pasos:
 
@@ -114,13 +109,13 @@ El funcionamiento básico de un *switch* puede describirse mediante los siguient
 
 La tabla MAC se construye dinámicamente mediante el aprendizaje de las direcciones de origen de las tramas recibidas.
 
-![](../assets/figuras/1000E3800000465000000EFED1EF6EFC.svg)
+![Tabla 5.1. Ejemplo de tabla de direcciones MAC.](../../../assets/figuras/tabla-5-01.svg)
 
-Las entradas dinámicas caducan después de un intervalo configurable, que depende del fabricante y de la configuración del dispositivo.
+Las entradas dinámicas caducan después de un intervalo configurable, que depende del fabricante y de la configuración del dispositivo. Si una dirección MAC de origen aparece por un puerto distinto, el switch puede actualizar la asociación de esa dirección con el nuevo puerto. Cuando la misma MAC alterna repetidamente entre puertos —por ejemplo, por un bucle, una conexión redundante mal configurada o una movilidad frecuente— puede observarse *MAC flapping*. Este fenómeno puede provocar aprendizaje inestable y pérdida o inundación de tráfico; debe investigarse la topología, los enlaces redundantes, STP y la posible existencia de direcciones duplicadas.
 
 Un tiempo de 300 segundos es habitual en muchos equipos, pero no constituye un requisito universal. La Tabla 5.1 presenta un ejemplo de una tabla de direcciones MAC.
 
-##### Consulta de la tabla de vecinos desde Linux
+###### <a id="consulta-de-la-tabla-de-vecinos-desde-linux"></a>Consulta de la tabla de vecinos desde Linux
 
 En Linux, la caché de vecinos del sistema operativo relaciona direcciones de capa de red con direcciones de capa de enlace cuando corresponde.
 
@@ -132,9 +127,6 @@ Puede consultarse mediante el siguiente comando:
 
 ```bash
 Networking@SecOpsMX:~$ ip neigh show
-```
-
-```
 192.168.1.1 dev eth0 lladdr 00:25:9c:5f:3a:01 REACHABLE
 192.168.1.20 dev eth0 lladdr a0:b1:c2:d3:e4:f5 STALE
 fe80::1 dev eth0 lladdr 00:25:9c:5f:3a:01 router STALE
@@ -151,9 +143,6 @@ También puede utilizarse el comando tradicional para consultar entradas ARP de 
 
 ```bash
 Networking@SecOpsMX:~$ arp -n
-```
-
-```
 Address         HWtype  HWaddress           Flags Mask  Iface
 192.168.1.1     ether   00:25:9c:5f:3a:01   C           eth0
 192.168.1.20    ether   a0:b1:c2:d3:e4:f5   C           eth0
@@ -169,7 +158,7 @@ Networking@SecOpsMX:~$ bridge fdb show br br0
 
 El comando muestra las entradas de la base de datos de reenvío (*Forwarding Database*, FDB) asociadas al puente *br0*.
 
-## 5.2 VLAN
+### <a id="vlan"></a>5.2 VLAN
 
 En una red conmutada sin segmentación mediante VLAN, los dispositivos conectados al mismo *switch* o a varios *switches* interconectados suelen pertenecer a un único dominio de *broadcast*.
 
@@ -179,23 +168,23 @@ A medida que la red crece, el tráfico de difusión puede consumir ancho de band
 
 Una VLAN permite segmentar lógicamente una red física y agrupar dispositivos en dominios de *broadcast* independientes, sin importar que se encuentren conectados a diferentes *switches*, siempre que la infraestructura esté configurada para transportar esa VLAN. La Figura 5.4 muestra un *switch* dividido lógicamente mediante VLAN.
 
-![](../assets/figuras/1000BE2900005F4D00002240274664E7.svg)
+![Figura 5.4](../../../assets/figuras/figura-5-04.svg)
 
-### Características de las VLAN
+#### <a id="características-de-las-vlan"></a>Características de las VLAN
 
-#### Aislamiento del tráfico
+##### <a id="aislamiento-del-tráfico"></a>Aislamiento del tráfico
 
 Cada VLAN constituye un dominio de *broadcast* independiente. El tráfico de difusión y las tramas *unicast* desconocidas quedan restringidos a la VLAN correspondiente.
 
 El tráfico *multicast* también puede limitarse mediante mecanismos de administración específicos. La comunicación entre dispositivos de VLAN diferentes requiere normalmente un mecanismo de enrutamiento de capa 3.
 
-#### Flexibilidad en la organización
+##### <a id="flexibilidad-en-la-organización"></a>Flexibilidad en la organización
 
 Los miembros de una misma VLAN pueden estar distribuidos en diferentes *switches*, siempre que estos tengan configurada la VLAN correspondiente y utilicen enlaces capaces de transportar ese tráfico.
 
 Los enlaces troncales (*trunks*) permiten transportar varias VLAN a través de un mismo enlace físico. Este mecanismo se aborda en la sección 5.3.
 
-#### Identificación mediante VLAN ID
+##### <a id="identificación-mediante-vlan-id"></a>Identificación mediante VLAN ID
 
 Cada VLAN se identifica mediante un número denominado VLAN ID.
 
@@ -205,9 +194,9 @@ La clasificación de rangos utilizada por Cisco se resume en la Tabla 5.2. La cl
 
 Otros fabricantes pueden utilizar criterios de administración distintos.
 
-![](../assets/figuras/1000E85600004650000017C8C5753012.svg)
+![Tabla 5.2. Rangos de VLAN ID y clasificación utilizada por Cisco.](../../../assets/figuras/tabla-5-02.svg)
 
-#### Mejora de la seguridad
+##### <a id="mejora-de-la-seguridad"></a>Mejora de la seguridad
 
 La segmentación mediante VLAN permite separar lógicamente los dispositivos y restringir la comunicación directa entre segmentos de capa 2.
 
@@ -217,29 +206,29 @@ En ese punto pueden aplicarse políticas de control, listas de control de acceso
 
 Existen ataques como *VLAN hopping*, además de errores de configuración que pueden permitir comunicaciones no deseadas. Por ello, deben complementarse con ACL, *firewalls*, controles de acceso y una configuración segura de los puertos de acceso y troncales.
 
-#### Reducción del tráfico broadcast
+##### <a id="reducción-del-tráfico-broadcast"></a>Reducción del tráfico broadcast
 
 Cada VLAN define un dominio de *broadcast* independiente. Al dividir una red extensa en varias VLAN, se reduce el alcance de las tramas de difusión y se limita la cantidad de dispositivos que deben procesarlas.
 
 Esto puede mejorar el rendimiento y facilitar la administración del tráfico.
 
-### Tipos de VLAN según su propósito
+#### <a id="tipos-de-vlan-según-su-propósito"></a>Tipos de VLAN según su propósito
 
 Las VLAN pueden clasificarse de acuerdo con la función que desempeñan dentro de la red. Los tipos de VLAN no son excluyentes entre sí, ya que clasifican el propósito del segmento y no una tecnología diferente de implementación. Véase la Tabla 5.3.
 
-![](../assets/figuras/1000F04C0000465000001E66943CA42F.svg)
+![Tabla 5.3. Tipos de VLAN según su propósito.](../../../assets/figuras/tabla-5-03.svg)
 
-#### VLAN de datos
+##### <a id="vlan-de-datos"></a>VLAN de datos
 
 Transporta el tráfico generado por los dispositivos finales de los usuarios, como computadoras, impresoras y otros equipos de la red. Puede utilizarse para separar departamentos, funciones o grupos de dispositivos.
 
-#### VLAN de voz
+##### <a id="vlan-de-voz"></a>VLAN de voz
 
 Se utiliza para separar el tráfico generado por los teléfonos IP y otros dispositivos de comunicación de voz.
 
 Esta separación facilita la aplicación de políticas de calidad de servicio (QoS), marcado y priorización del tráfico. Sin embargo, la VLAN de voz no proporciona prioridad por sí misma: es necesario configurar los mecanismos de QoS correspondientes.
 
-#### VLAN nativa
+##### <a id="vlan-nativa"></a>VLAN nativa
 
 En un enlace troncal IEEE 802.1Q, la VLAN nativa es la VLAN asociada a las tramas que se transmiten sin etiqueta, de acuerdo con la configuración habitual del equipo. La posibilidad de etiquetar también el tráfico de la VLAN nativa depende del fabricante y de la configuración. La VLAN nativa debe configurarse de manera coherente en ambos extremos del enlace troncal.
 
@@ -247,29 +236,29 @@ Una discrepancia puede producir problemas de comunicación y errores de segmenta
 
 Como medida de administración y seguridad, se recomienda no utilizar la VLAN predeterminada para el tráfico de usuario y asignar una VLAN nativa específica que no se utilice para dispositivos finales.
 
-#### VLAN de administración
+##### <a id="vlan-de-administración"></a>VLAN de administración
 
 Se utiliza para transportar el tráfico de gestión de *switches*, *routers* y otros dispositivos de infraestructura. Debe mantenerse separada del tráfico de usuario y protegerse mediante mecanismos de autenticación, control de acceso y administración segura.
 
-### Implementación de VLAN en Linux
+#### <a id="implementación-de-vlan-en-linux"></a>Implementación de VLAN en Linux
 
 En sistemas Linux, las interfaces VLAN pueden crearse mediante el comando *ip* del paquete *iproute2*.
 
 Para utilizar el etiquetado 802.1Q, el módulo correspondiente del *kernel* debe estar disponible y cargado.
 
-##### Verificar si el módulo está cargado
+###### <a id="verificar-si-el-módulo-está-cargado"></a>Verificar si el módulo está cargado
 
 ```bash
 Networking@SecOpsMX:~$ lsmod | grep 8021q
 ```
 
-##### Cargar el módulo si es necesario
+###### <a id="cargar-el-módulo-si-es-necesario"></a>Cargar el módulo si es necesario
 
 ```bash
 Networking@SecOpsMX:~$ sudo modprobe 8021q
 ```
 
-##### Crear una interfaz VLAN
+###### <a id="crear-una-interfaz-vlan"></a>Crear una interfaz VLAN
 
 Para crear una interfaz VLAN con ID 10 sobre la interfaz física *eth0*:
 
@@ -277,7 +266,7 @@ Para crear una interfaz VLAN con ID 10 sobre la interfaz física *eth0*:
 Networking@SecOpsMX:~$ sudo ip link add link eth0 name eth0.10 type vlan id 10
 ```
 
-##### Asignar una dirección IP a la interfaz VLAN
+###### <a id="asignar-una-dirección-ip-a-la-interfaz-vlan"></a>Asignar una dirección IP a la interfaz VLAN
 
 ```bash
 Networking@SecOpsMX:~$ sudo ip addr add 192.168.10.1/24 dev eth0.10
@@ -287,7 +276,7 @@ Networking@SecOpsMX:~$ sudo ip addr add 192.168.10.1/24 dev eth0.10
 
 En una red real debe seleccionarse una dirección compatible con el plan de direccionamiento y evitar conflictos con otros dispositivos.
 
-##### Activar la interfaz VLAN
+###### <a id="activar-la-interfaz-vlan"></a>Activar la interfaz VLAN
 
 ```bash
 Networking@SecOpsMX:~$ sudo ip link set dev eth0.10 up
@@ -301,15 +290,12 @@ Los comandos anteriores crean una configuración operativa en el sistema.
 
 Para conservarla después de reiniciar, debe establecerse mediante el gestor de red o el mecanismo de configuración persistente utilizado por la distribución Linux.
 
-##### Consultar las interfaces VLAN desde la terminal
+###### <a id="consultar-las-interfaces-vlan-desde-la-terminal"></a>Consultar las interfaces VLAN desde la terminal
 
 Para verificar las interfaces VLAN creadas:
 
 ```bash
 Networking@SecOpsMX:~$ ip -d link show type vlan
-```
-
-```
 4: eth0.10@eth0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc noqueue state UP mode DEFAULT group default qlen 1000
     link/ether 00:1a:2b:3c:4d:5e brd ff:ff:ff:ff:ff:ff
     vlan protocol 802.1Q id 10 <REORDER_HDR> addrgenmode eui64 numtxqueues 1 numrxqueues 1 gso_max_size 65536 gso_max_segs 65535
@@ -319,9 +305,6 @@ También puede consultarse información específica en el sistema de archivos */
 
 ```bash
 Networking@SecOpsMX:~$ cat /proc/net/vlan/config
-```
-
-```
 VLAN Dev name | VLAN ID
 Name-Type: VLAN_NAME_TYPE_RAW_PLUS_VID_NO_PAD
 eth0.10 | 10 | eth0
@@ -331,7 +314,7 @@ Los dispositivos de una misma VLAN comparten el dominio de *broadcast* y pueden 
 
 Para comunicarse con dispositivos de otra VLAN se requiere enrutamiento mediante un *router* o un *switch* de capa 3. La diferencia entre una red segmentada y una no segmentada se observa en el **Anexo III**.
 
-## 5.3 TRUNKING IEEE 802.1Q
+### <a id="trunking-ieee-802.1q"></a>5.3 TRUNKING IEEE 802.1Q
 
 Cuando varias VLAN deben viajar por un mismo enlace físico entre dos *switches*, o entre un *switch* y un *router*, el dispositivo receptor necesita identificar a qué VLAN pertenece cada trama. IEEE 802.1Q define el etiquetado de VLAN y el funcionamiento de los puentes virtuales.
 
@@ -341,17 +324,17 @@ El *trunking* permite transportar tráfico de distintas VLAN por un mismo enlace
 
 De esta manera, se facilita la expansión de redes segmentadas y se reduce la complejidad de la infraestructura. La estructura de la trama Ethernet etiquetada y el funcionamiento del enlace troncal se muestran en la Figura 5.5.
 
-![](../assets/figuras/1000B5BD00005F680000194DE17C05B0.svg)
+![Figura 5.5](../../../assets/figuras/figura-5-05.svg)
 
-### Estructura de la etiqueta 802.1Q
+#### <a id="estructura-de-la-etiqueta-802.1q"></a>Estructura de la etiqueta 802.1Q
 
 La etiqueta 802.1Q tiene una longitud de 32 bits y se divide en dos campos principales: TPID y TCI.
 
-#### TPID (Tag Protocol Identifier)
+##### <a id="tpid-tag-protocol-identifier"></a>TPID (Tag Protocol Identifier)
 
 Es un campo de 16 bits que identifica el tipo de etiqueta. En el etiquetado habitual de VLAN de cliente (C-tag), el valor es *0x8100*. En contextos de proveedor, como IEEE 802.1ad, puede utilizarse *0x88A8* para la etiqueta S-tag.
 
-#### TCI (Tag Control Information)
+##### <a id="tci-tag-control-information"></a>TCI (Tag Control Information)
 
 Es un campo de 16 bits que se subdivide en tres componentes:
 
@@ -361,11 +344,11 @@ Es un campo de 16 bits que se subdivide en tres componentes:
 
 Cuando una trama etiquetada llega al *switch* receptor, este procesa el identificador de VLAN y aplica la configuración del puerto de salida.
 
-En un puerto de acceso configurado para esa VLAN, normalmente se envía la trama sin etiqueta. En un enlace troncal, la etiqueta suele mantenerse para que el siguiente dispositivo pueda identificar la VLAN de pertenencia.
+En un puerto de acceso configurado para esa VLAN, normalmente se envía la trama sin etiqueta. En un enlace troncal, la etiqueta suele mantenerse para que el siguiente dispositivo pueda identificar la VLAN de pertenencia. La excepción habitual es la VLAN nativa de un troncal 802.1Q, cuyo tráfico puede transmitirse sin etiqueta según la configuración de ambos extremos. El tratamiento de tramas sin etiqueta y de etiquetas inesperadas depende de la plataforma y de la configuración; ambos extremos deben coincidir en la VLAN nativa para evitar clasificación incorrecta del tráfico.
 
 Algunas tarjetas de red (NIC) y sistemas operativos también pueden interpretar etiquetas VLAN. Por tanto, el etiquetado no es necesariamente invisible para los dispositivos finales.
 
-### VLAN pruning
+#### <a id="vlan-pruning"></a>VLAN pruning
 
 En un enlace troncal entre dos *switches* no siempre es necesario transportar todas las VLAN definidas en ambos dispositivos.
 
@@ -375,19 +358,19 @@ Por ejemplo, si el *switch* A solo necesita transportar las VLAN 10, 20 y 30 hac
 
 En equipos Cisco también existe VTP *pruning*, un mecanismo dinámico que permite controlar la propagación de determinadas VLAN de acuerdo con la información de membresía y la configuración del protocolo VTP.
 
-### Configuración típica de trunking
+#### <a id="configuración-típica-de-trunking"></a>Configuración típica de trunking
 
 En los equipos Cisco que admiten la selección de encapsulación, puede ser necesario establecer primero IEEE 802.1Q. Este comando depende de la plataforma y no está disponible en todos los modelos.
 
-##### En los dispositivos que lo admiten:
+###### <a id="en-los-dispositivos-que-lo-admiten"></a>En los dispositivos que lo admiten:
 
-```
+```text
 switchport trunk encapsulation dot1q
 ```
 
 Después, dentro de la interfaz correspondiente, por ejemplo *GigabitEthernet0/1*, se configura el modo troncal:
 
-```
+```text
 switchport mode trunk
 ```
 
@@ -395,44 +378,46 @@ El otro extremo del enlace también debe estar configurado de manera compatible.
 
 Algunos equipos permiten negociar el modo mediante DTP (*Dynamic Trunking Protocol*), pero no debe suponerse que todos los fabricantes o modelos admiten ese mecanismo. Para una configuración estática, ambos extremos deben estar preparados para operar como enlaces troncales y utilizar parámetros compatibles.
 
-DTP y VTP son protocolos propietarios de Cisco que automatizan la negociación de enlaces troncales y la distribución de VLAN. En la práctica se recomienda desactivarlos y configurar los puertos de forma estática (modo acceso o modo troncal), porque un puerto que negocia dinámicamente permite el ataque de *switch spoofing*, en el que un equipo simula ser un *switch* para obtener un troncal con todas las VLAN. El otro vector clásico de *VLAN hopping* es el *double tagging*: la trama lleva dos etiquetas 802.1Q y aprovecha la VLAN nativa para saltar a otra VLAN. Se mitiga usando una VLAN nativa sin uso y sin asignar puertos de acceso a ella.
+**DTP y VTP cumplen funciones diferentes.** DTP negocia dinámicamente el establecimiento de un enlace troncal entre dispositivos compatibles; no distribuye la base de datos de VLAN. VTP (*VLAN Trunking Protocol*) distribuye información de configuración de VLAN entre switches que pertenecen al mismo dominio VTP y utilizan versiones y parámetros compatibles; no negocia por sí mismo el modo troncal del puerto. La poda VTP, cuando está disponible y habilitada, limita la propagación de determinadas VLAN, pero no sustituye la lista de VLAN permitidas configurada en el troncal.
+
+En la práctica, cuando no se necesita negociación, se recomienda configurar los puertos de forma estática (modo acceso o modo troncal), deshabilitar DTP cuando la plataforma lo permita y limitar explícitamente las VLAN permitidas. Un puerto que negocia dinámicamente puede facilitar el ataque de *switch spoofing*, en el que un equipo simula ser un *switch* para obtener un troncal. Otro vector clásico de *VLAN hopping* es el *double tagging*: una trama lleva dos etiquetas 802.1Q y puede aprovechar determinadas condiciones de VLAN nativa y configuración para alcanzar otra VLAN. La mitigación requiere, entre otras medidas, configurar de forma coherente la VLAN nativa, no utilizarla para usuarios, limitar las VLAN permitidas y evitar que puertos de acceso negocien troncales.
 
 Como las VLAN aíslan el tráfico en la capa 2, la comunicación entre ellas requiere un dispositivo de capa 3. Existen dos formas habituales: el *router-on-a-stick*, en el que un único enlace troncal conecta el *switch* con un router que define una subinterfaz por VLAN, y las interfaces virtuales conmutadas (SVI) de un *switch* multicapa, que enrutan internamente y ofrecen mayor rendimiento. Para limitar el abuso de puertos de acceso se emplea la seguridad de puerto (*port security*), que restringe cuántas y cuáles direcciones MAC puede aprender cada puerto, y el control de acceso 802.1X, que autentica al dispositivo antes de habilitar el puerto.
 
-#### Configurar puertos de acceso
+##### <a id="configurar-puertos-de-acceso"></a>Configurar puertos de acceso
 
 Los puertos de acceso conectan habitualmente dispositivos finales y pertenecen a una sola VLAN.
 
-##### Para configurar un puerto de acceso y asignarlo a una VLAN determinada:
+###### <a id="para-configurar-un-puerto-de-acceso-y-asignarlo-a-una-vlan-determinada"></a>Para configurar un puerto de acceso y asignarlo a una VLAN determinada:
 
-```
+```text
 switchport mode access
 switchport access vlan X
 ```
 
 Donde *X* representa el identificador de la VLAN a la que pertenecerá el dispositivo conectado.
 
-##### Especificar las VLAN permitidas en un enlace troncal
+###### <a id="especificar-las-vlan-permitidas-en-un-enlace-troncal"></a>Especificar las VLAN permitidas en un enlace troncal
 
 Para permitir únicamente las VLAN 10, 20 y 30:
 
-```
+```text
 switchport trunk allowed vlan 10,20,30
 ```
 
 La siguiente instrucción permite todas las VLAN admitidas por la plataforma:
 
-```
+```text
 switchport trunk allowed vlan all
 ```
 
 Estas instrucciones representan alternativas de configuración. La lista permitida debe ajustarse a las necesidades de comunicación entre los dispositivos conectados.
 
-##### Definir la VLAN nativa
+###### <a id="definir-la-vlan-nativa"></a>Definir la VLAN nativa
 
 Para establecer la VLAN 999 como nativa:
 
-```
+```text
 switchport trunk native vlan 999
 ```
 
@@ -440,11 +425,11 @@ La VLAN nativa debe existir y estar configurada de manera coherente en ambos ext
 
 Como medida de administración, se recomienda utilizar una VLAN distinta de la predeterminada y evitar que se emplee para conectar dispositivos finales.
 
-##### Verificación de enlaces troncales desde Cisco
+###### <a id="verificación-de-enlaces-troncales-desde-cisco"></a>Verificación de enlaces troncales desde Cisco
 
 Para consultar el estado de los enlaces troncales:
 
-```
+```text
 show interfaces trunk
 Port Mode Encapsulation Status Native vlan
 Gi0/1 on 802.1q trunking 999
@@ -456,9 +441,11 @@ Port Vlans in spanning tree forwarding state and not pruned
 Gi0/1 10,20,30
 ```
 
-##### Para consultar las VLAN configuradas y los puertos asociados:
+###### 
 
-```
+###### <a id="para-consultar-las-vlan-configuradas-y-los-puertos-asociados"></a>Para consultar las VLAN configuradas y los puertos asociados:
+
+```text
 show vlan brief
 VLAN Name                 Status    Ports
 ---- -------------------- --------- ----------------
@@ -475,7 +462,7 @@ VLAN Name                 Status    Ports
 
 Los nombres y estados mostrados pueden variar según el modelo del equipo y la versión del sistema operativo.
 
-##### Verificación de trunking 802.1Q con tcpdump
+###### <a id="verificación-de-trunking-802.1q-con-tcpdump"></a>Verificación de trunking 802.1Q con tcpdump
 
 En sistemas Linux, puede capturarse tráfico de una interfaz troncal para verificar las etiquetas VLAN.
 
@@ -485,7 +472,7 @@ Networking@SecOpsMX:~$ sudo tcpdump -i eth0 -e vlan -c 10
 
 Ejemplo de salida:
 
-```
+```text
 12:34:56.789012 a0:b1:c2:d3:e4:f5 > ff:ff:ff:ff:ff:ff, ethertype 802.1Q (0x8100), length 46: vlan 10, p 0, ethertype ARP, Request who-has 192.168.10.1 tell 192.168.10.100, length 28
 
 12:34:56.789123 00:1a:2b:3c:4d:5e > a0:b1:c2:d3:e4:f5, ethertype 802.1Q (0x8100), length 46: vlan 10, p 0, ethertype ARP, Reply 192.168.10.1 is-at 00:1a:2b:3c:4d:5e, length 28
@@ -495,11 +482,11 @@ En el ejemplo, *vlan 10* indica que la trama pertenece a la VLAN 10, mientras qu
 
 La visibilidad de las etiquetas en una captura puede depender de la interfaz utilizada, la configuración del controlador y los mecanismos de descarga de procesamiento de la tarjeta de red. Véase la Tabla 5.4.
 
-![](../assets/figuras/1000E8E8000046500000192085C8F500.svg)
+![Tabla 5.4. Comandos de acceso y trunk en Cisco IOS.](../../../assets/figuras/tabla-5-04.svg)
 
 > **Nota.** La sintaxis exacta depende de la plataforma y la versión del sistema operativo del equipo.
 
-## 5.4 STP, RSTP Y MSTP
+### <a id="stp-rstp-y-mstp"></a>5.4 STP, RSTP Y MSTP
 
 En redes conmutadas que requieren redundancia para evitar puntos únicos de falla, es habitual implementar enlaces adicionales entre *switches*.
 
@@ -517,35 +504,33 @@ Para evitar estos problemas sin eliminar la redundancia física se utilizan prot
 
 STP construye una topología lógica libre de bucles, bloqueando determinados puertos mientras mantiene disponibles los enlaces redundantes para utilizarlos cuando sea necesario. La Figura 5.6 resume las principales decisiones que intervienen en la construcción de esta topología.
 
-#### Elección del switch raíz
+##### <a id="elección-del-switch-raíz"></a>Elección del switch raíz
 
 Todos los *switches* que participan en STP intercambian mensajes BPDU (*Bridge Protocol Data Units*), que contienen información utilizada para determinar la topología. El *switch* con el identificador de puente más bajo se convierte en el *Root Bridge*.
 
-El identificador de puente considera la prioridad configurada, los campos asociados al identificador de sistema y la dirección MAC. Si los valores anteriores producen un empate, se utiliza la dirección MAC como criterio de desempate.
+El Bridge ID se construye a partir de la prioridad de puente (incluido el identificador extendido de sistema cuando se utiliza), y la dirección MAC del puente. Se elige como raíz el Bridge ID numéricamente más bajo; por tanto, una prioridad efectiva menor favorece la elección, y la dirección MAC permite desempatar cuando los demás componentes coinciden. La prioridad suele configurarse en incrementos definidos por el estándar o la plataforma, por lo que no cualquier valor entero es necesariamente aceptado.
 
-En términos generales, una prioridad menor favorece la elección del dispositivo como raíz.
+![Figura 5.6](../../../assets/figuras/figura-5-06.svg)
 
-![](../assets/figuras/1000C5A900005F6A00002CCEA606A474.svg)
+##### <a id="determinación-del-puerto-raíz"></a>Determinación del puerto raíz
 
-#### Determinación del puerto raíz
-
-Cada *switch* que no es raíz selecciona un puerto raíz (*Root Port*). Este puerto proporciona la ruta de menor costo hacia el *Root Bridge*, de acuerdo con los costos de ruta y los criterios de desempate definidos por STP.
+Cada *switch* que no es raíz selecciona un puerto raíz (*Root Port*). Este puerto proporciona la ruta de menor costo hacia el *Root Bridge*. Si existen varias rutas con el mismo costo, STP aplica criterios de desempate ordenados: menor Bridge ID del emisor de la BPDU, menor Port ID del puerto emisor y, cuando todavía es necesario resolver un empate local, el identificador del puerto receptor. El orden exacto y los campos comparados deben interpretarse conforme a la versión del protocolo y la implementación, pero no basta con comparar únicamente el costo de ruta.
 
 El *Root Bridge* no necesita seleccionar un puerto raíz, porque es el punto de referencia de la topología.
 
-#### Selección de puertos designados
+##### <a id="selección-de-puertos-designados"></a>Selección de puertos designados
 
-En cada segmento de red se selecciona un puerto designado (*Designated Port*). Este puerto representa la mejor ruta hacia el *Root Bridge* para ese segmento y es el encargado de reenviar las tramas a través de él.
+En cada segmento de red se selecciona un puerto designado (*Designated Port*). Este puerto representa la mejor ruta hacia el *Root Bridge* para ese segmento y es el encargado de reenviar las tramas a través de él. La elección compara la información de ruta anunciada por los puentes conectados al segmento: menor costo hacia la raíz, menor Bridge ID del puente emisor y menor Port ID emisor cuando se requiere desempatar. En el propio *Root Bridge*, todos los puertos operativos que participan en la topología son puertos designados.
 
-Los demás puertos que no desempeñan una función de reenvío quedan bloqueados o en un estado equivalente, de acuerdo con la versión del protocolo.
+Los demás puertos que no desempeñan una función de reenvío quedan bloqueados o en un estado equivalente, de acuerdo con la versión del protocolo. En RSTP, los roles *Alternate* y *Backup* describen puertos que proporcionan caminos alternativos o redundantes, pero permanecen sin reenviar tráfico de usuario mientras no sean necesarios.
 
-#### Bloqueo de los puertos restantes
+##### <a id="bloqueo-de-los-puertos-restantes"></a>Bloqueo de los puertos restantes
 
 En STP clásico, los puertos que no son puertos raíz ni puertos designados se colocan en estado *Blocking*.
 
 En ese estado no reenvían tráfico de usuario, pero pueden procesar información de control necesaria para mantener la topología libre de bucles.
 
-### Estados y temporizadores de STP (IEEE 802.1D)
+#### <a id="estados-y-temporizadores-de-stp-ieee-802.1d"></a>Estados y temporizadores de STP (IEEE 802.1D)
 
 STP clásico utiliza temporizadores para controlar el intercambio de información y las transiciones entre estados.
 
@@ -557,25 +542,19 @@ Los principales temporizadores predeterminados son:
 
 En un escenario clásico de fallo indirecto, el tiempo de convergencia puede estimarse mediante:
 
-$$
-T_{\text{conv}}=\text{MaxAge}+2(\text{ForwardDelay})
-$$
+![Fórmula](../../../assets/figuras/100045B3000019B0000002434DB48347.svg)
 
 Sustituyendo los valores predeterminados:
 
-$$
-T_{\text{conv}}=20+2(15)=50\text{ s}
-$$
+![Fórmula](../../../assets/figuras/10003839000010DE0000021F76388D9E.svg)
 
 Cuando el fallo es directo y se detecta inmediatamente la pérdida del enlace, puede no ser necesario esperar el temporizador Max Age.
 
 En un escenario simplificado, el paso por *Listening* y *Learning* requiere:
 
-$$
-T=2(15)=30\text{ s}
-$$
+![Fórmula](../../../assets/figuras/1000321400000ACE0000021FAF87A913.svg)
 
-![](../assets/figuras/1000F7E70000465000001FBEB43E40F5.svg)
+![Tabla 5.5. Estados de puerto de STP clásico (IEEE 802.1D).](../../../assets/figuras/tabla-5-05.svg)
 
 Estos valores son estimaciones basadas en los temporizadores predeterminados de STP clásico. El tiempo real depende de la topología, del tipo de fallo, de la configuración y de la implementación.RSTP reduce considerablemente estos tiempos en condiciones compatibles, mediante mecanismos de negociación y detección de puertos de borde. La Tabla 5.5 resume los estados de puerto de STP clásico.
 
@@ -583,7 +562,7 @@ STP puede ser manipulado: un equipo conectado a un puerto de acceso podría envi
 
 Para aumentar el ancho de banda entre *switches* sin que STP bloquee enlaces redundantes se agrupan varios enlaces físicos en uno lógico mediante *EtherChannel* o agregación de enlaces (IEEE 802.1AX, antes 802.3ad). El protocolo LACP negocia la agrupación y distribuye las tramas por *hash* de direcciones, de modo que cada flujo usa un único enlace miembro y se conserva el orden de las tramas.
 
-### Tiempo de convergencia de STP
+#### <a id="tiempo-de-convergencia-de-stp"></a>Tiempo de convergencia de STP
 
 En STP clásico, los temporizadores predeterminados pueden producir tiempos de convergencia del orden de 30 a 50 segundos en determinados escenarios.
 
@@ -593,7 +572,7 @@ Por tanto, no debe interpretarse como un tiempo fijo garantizado.
 
 Aunque estos tiempos eran aceptables en redes tradicionales, pueden resultar excesivos para aplicaciones sensibles a la latencia o que requieren una recuperación rápida ante fallos.
 
-##### Verificación de STP en Linux
+###### <a id="verificación-de-stp-en-linux"></a>Verificación de STP en Linux
 
 ```bash
 Networking@SecOpsMX:~$ sudo brctl showstp br0
@@ -601,7 +580,7 @@ Networking@SecOpsMX:~$ sudo brctl showstp br0
 
 Ejemplo de salida:
 
-```
+```text
 br0
 bridge id 8000.001a2b3c4d5e
 designated root 8000.000102030405
@@ -644,9 +623,6 @@ Además, puede consultarse el estado de STP mediante el sistema de archivos *sys
 
 ```bash
 Networking@SecOpsMX:~$ cat /sys/class/net/br0/bridge/stp_state
-```
-
-```
 1
 ```
 
@@ -658,7 +634,7 @@ La interpretación habitual es:
 
 La disponibilidad y el comportamiento de estos mecanismos dependen de la configuración del puente y de las herramientas instaladas.
 
-### RSTP
+#### <a id="rstp"></a>RSTP
 
 RSTP (*Rapid Spanning Tree Protocol*), definido originalmente en IEEE 802.1w e integrado posteriormente en IEEE 802.1D, fue desarrollado para mejorar los tiempos de convergencia de STP.
 
@@ -673,9 +649,11 @@ RSTP mantiene compatibilidad con STP. Sin embargo, cuando un puerto RSTP detecta
 
 En ese enlace se pierden las ventajas de convergencia rápida que dependen del funcionamiento RSTP, aunque otros segmentos de la red pueden continuar operando con el protocolo rápido. Véase la Figura 5.7.
 
-![](../assets/figuras/1000CC6400005F6A0000337EC27B080A.svg)
+**Ejemplo de selección de puertos en una topología triangular.** Considérense tres switches A, B y C conectados entre sí formando un triángulo, con el mismo costo de enlace en los tres segmentos. Si A tiene el Bridge ID más bajo, se convierte en Root Bridge. B y C seleccionan como Root Port sus enlaces directos hacia A, porque ofrecen el menor costo de ruta a la raíz. En el segmento B–C, ambos anuncian el mismo costo hacia A; si el Bridge ID de B es menor que el de C, el puerto de B se convierte en Designated Port y el puerto de C queda como Alternate (o bloqueado en STP clásico). Si falla el enlace directo A–B, B puede utilizar el camino alternativo a través de C, sujeto al proceso de convergencia del protocolo. El ejemplo muestra que la selección no depende solo de la proximidad física, sino de los costos y los identificadores contenidos en las BPDU.
 
-### MSTP
+![Figura 5.7](../../../assets/figuras/figura-5-07.svg)
+
+#### <a id="mstp"></a>MSTP
 
 MSTP (*Multiple Spanning Tree Protocol*) es una evolución que permite mantener múltiples instancias de árbol de expansión independientes. Fue definido originalmente en IEEE 802.1s y posteriormente integrado en el estándar IEEE 802.1Q. Cada instancia MSTI (*Multiple Spanning Tree Instance*) puede asociarse con un grupo de VLAN y mantener una topología lógica propia.
 
@@ -688,13 +666,13 @@ Las VLAN que no se asignan explícitamente a otra instancia pueden permanecer as
 
 De esta manera, pueden aprovecharse distintos enlaces redundantes para grupos diferentes de VLAN, en lugar de depender de una única topología de reenvío para todas ellas. La configuración de MSTP es más compleja que la de STP y RSTP, pero resulta útil en redes empresariales de gran escala que necesitan administrar numerosas VLAN y distribuir el tráfico mediante varias topologías lógicas. STP, RSTP y MSTP contribuyen a la estabilidad de las redes con redundancia física al evitar los bucles de capa 2 sin necesidad de retirar los enlaces redundantes.
 
-![](../assets/figuras/1000E81B0000465000001920E1D8E040.svg)
+![Tabla 5.6. Roles de puerto en STP y RSTP.](../../../assets/figuras/tabla-5-06.svg)
 
 > **Nota.** Los estados y los temporizadores dependen del protocolo (STP, RSTP o MSTP) y de la implementación del fabricante.
 
 Para comprender su funcionamiento y configuración es necesario considerar las prioridades, los costos de puerto, los roles de los puertos y la selección del *Root Bridge*. Véase la Tabla 5.6.
 
-## 5.5 DOMINIOS DE BROADCAST
+### <a id="dominios-de-broadcast"></a>5.5 DOMINIOS DE BROADCAST
 
 En una red Ethernet, un dominio de *broadcast* es el conjunto de dispositivos que reciben una trama de difusión enviada por cualquiera de sus miembros, sin que esta deba atravesar un dispositivo que actúe como límite de capa 3.
 
@@ -704,7 +682,7 @@ Un *switch* propaga las tramas de difusión dentro de la VLAN correspondiente.
 
 En cambio, un *router* que enruta entre redes no reenvía normalmente las tramas Ethernet de *broadcast* de capa 2 a otra interfaz.
 
-##### Observación de tráfico broadcast en Linux
+###### <a id="observación-de-tráfico-broadcast-en-linux"></a>Observación de tráfico broadcast en Linux
 
 Para visualizar el tráfico de difusión que circula por una interfaz de red puede utilizarse *tcpdump*:
 
@@ -714,7 +692,7 @@ Networking@SecOpsMX:~$ sudo tcpdump -i eth0 broadcast -c 10
 
 Ejemplo de salida:
 
-```
+```text
 12:34:56.789012 00:1a:2b:3c:4d:5e > ff:ff:ff:ff:ff:ff, ethertype ARP (0x0806), length 42: Request who-has 192.168.1.1 tell 192.168.1.100, length 28
 
 12:34:57.123456 00:1a:2b:3c:4d:5e > ff:ff:ff:ff:ff:ff, ethertype IPv4 (0x0800), length 342: 0.0.0.0.bootpc > 255.255.255.255.bootps: BOOTP/DHCP, Request from 00:1a:2b:3c:4d:5e, length 300
@@ -724,7 +702,7 @@ En el primer ejemplo se observa una solicitud ARP enviada mediante difusión par
 
 En el segundo se muestra una solicitud DHCP enviada a la dirección de difusión IPv4.
 
-### Características de los dominios de broadcast
+#### <a id="características-de-los-dominios-de-broadcast"></a>Características de los dominios de broadcast
 
 Los dominios de difusión presentan las siguientes características:
 
@@ -739,7 +717,7 @@ Cuanto mayor es un dominio de *broadcast*, mayor puede ser la cantidad de tráfi
 
 Un volumen elevado de tráfico de difusión puede incrementar el consumo de ancho de banda y los recursos de procesamiento de los dispositivos finales.
 
-### Segmentación de dominios de broadcast
+#### <a id="segmentación-de-dominios-de-broadcast"></a>Segmentación de dominios de broadcast
 
 Las VLAN constituyen el principal mecanismo de segmentación lógica para controlar y reducir el tamaño de los dominios de *broadcast*.
 
@@ -757,7 +735,7 @@ Esta segmentación puede aportar las siguientes ventajas:
 - Facilitar la aplicación de políticas de seguridad.
 - Simplificar la administración de grupos de dispositivos.
 
-### Dominios de broadcast y dominios de colisión
+#### <a id="dominios-de-broadcast-y-dominios-de-colisión"></a>Dominios de broadcast y dominios de colisión
 
 Aunque ambos conceptos están relacionados con el funcionamiento de las redes Ethernet, representan fenómenos diferentes.
 
@@ -767,9 +745,6 @@ Se puede utilizar *ip* para consultar la dirección de *broadcast* asociada a un
 
 ```bash
 Networking@SecOpsMX:~$ ip addr show eth0
-```
-
-```
 2: eth0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc fq_codel state UP group default qlen 1000
     link/ether 00:1a:2b:3c:4d:5e brd ff:ff:ff:ff:ff:ff
     inet 192.168.1.100/24 brd 192.168.1.255 scope global dynamic noprefixroute eth0
@@ -783,9 +758,9 @@ En este resultado:
 - *ff:ff:ff:ff:ff:ff* es la dirección MAC de difusión Ethernet.
 - *192.168.1.255* es la dirección de *broadcast* IPv4 correspondiente a la subred *192.168.1.0/24*.
 
-![](../assets/figuras/1000E549000046500000144436883258.svg)
+![Tabla 5.7. Dominios de broadcast y dominios de colisión.](../../../assets/figuras/tabla-5-07.svg)
 
-#### Dominio de colisión
+##### <a id="dominio-de-colisión"></a>Dominio de colisión
 
 Un dominio de colisión es el conjunto de dispositivos que comparten un mismo medio de transmisión y en el que pueden producirse colisiones de tramas.
 
@@ -793,7 +768,7 @@ En redes modernas basadas en *switches* y enlaces *full-duplex*, cada puerto con
 
 En medios compartidos o enlaces *half-duplex*, varios dispositivos pueden competir por utilizar el mismo medio, por lo que sí pueden producirse colisiones.
 
-##### Verificación del modo dúplex y la velocidad de una interfaz en Linux
+###### <a id="verificación-del-modo-dúplex-y-la-velocidad-de-una-interfaz-en-linux"></a>Verificación del modo dúplex y la velocidad de una interfaz en Linux
 
 Para comprobar la velocidad y el modo de operación de una interfaz de red puede utilizarse *ethtool*.
 
@@ -803,7 +778,7 @@ Networking@SecOpsMX:~$ ethtool eth0
 
 Ejemplo de salida:
 
-```
+```text
 Settings for eth0:
     Supported ports: [ TP ]
     Supported link modes: 10baseT/Half 10baseT/Full
@@ -828,9 +803,9 @@ Las líneas más importantes para esta verificación son:
 
 En el ejemplo, la interfaz opera a 1000 Mb/s en modo *full-duplex*. Este modo permite transmitir y recibir simultáneamente y elimina las colisiones en ese enlace.
 
-![](../assets/figuras/1000D1DA00005F6C00001C612CAB47F4.svg)
+![Figura 5.8](../../../assets/figuras/figura-5-08.svg)
 
-#### Dominio de broadcast
+##### <a id="dominio-de-broadcast"></a>Dominio de broadcast
 
 Un dominio de *broadcast* es el conjunto de dispositivos que reciben las tramas de difusión dentro de una misma VLAN. Su alcance está definido por la segmentación lógica de la red y no por la existencia de un medio físico compartido.
 
@@ -839,3 +814,9 @@ Por este motivo, dentro de un mismo dominio de *broadcast* pueden existir múlti
 Mantener un tamaño adecuado de los dominios de *broadcast* es importante para el rendimiento y la administración de la red. Las VLAN y el *subnetting* IP suelen implementarse de manera conjunta.
 
 Habitualmente, cada VLAN se asocia con una subred IP diferente, mientras que el *router* o *gateway* proporciona el enrutamiento entre ellas. Sin embargo, una VLAN y una subred IP no son conceptos equivalentes: la VLAN delimita un dominio de capa 2 y la subred define un espacio de direccionamiento de capa 3.
+
+###### 
+
+---
+
+[← Anterior](07_tema_04.md) · [Mapa de conocimientos](00_mapa_conocimientos.md) · [Siguiente →](09_tema_06.md)

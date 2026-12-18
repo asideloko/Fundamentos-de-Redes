@@ -1,0 +1,23 @@
+{
+  "herramienta": "Networking-Lab SVG Protection",
+  "version": "1.0.0",
+  "fecha_procesamiento_utc": "2026-12-18T16:59:40.035008+00:00",
+  "directorio_entrada": "/storage/emulated/0/Download/networking_md/networking_md/Pictures",
+  "total_svg_encontrados": 299,
+  "svg_protegidos": 299,
+  "errores": 0,
+  "identificacion": {
+    "author": "Guillermo Castillo Mora",
+    "brand": "G.C.M. - SecOpsMX",
+    "website": "https://asideloko.github.io/Networking-Lab/",
+    "license_name": "Creative Commons Attribution-NonCommercial-NoDerivatives 4.0 International",
+    "license_url": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+    "watermark_text": "G.C.M. - SecOpsMX",
+    "watermark_opacity": 0.18,
+    "watermark_color": "#777777",
+    "watermark_font_family": "Chakra Petch",
+    "watermark_font_weight": "normal",
+    "project": "https://github.com/asideloko/Networking-Lab"
+  },
+  "errores_detalle": []
+}

@@ -1,13 +1,8 @@
----
-title: "TEMA 15 · IMPLEMENTACIÓN PRÁCTICA INTEGRAL"
-description: "Implementación práctica integral: configuración de red Linux, direccionamiento IP, VLSM, VLAN, routing estático y OSPF, firewall nftables, DHCP, VRRP y troubleshooting."
----
+[← Anterior](17_tema_14.md) · [Mapa de conocimientos](00_mapa_conocimientos.md) · [Siguiente →](19_conclusion.md)
 
-<p class="tema-eyebrow">TEMA 15</p>
+# <a id="tema-15"></a>TEMA 15
 
-# IMPLEMENTACIÓN PRÁCTICA INTEGRAL
-
-<p class="tema-meta"><span>9 secciones</span><span>10 figuras</span><span>4 tablas</span></p>
+## <a id="implementación-práctica-integral"></a>IMPLEMENTACIÓN PRÁCTICA INTEGRAL
 
 Este tema integra los procedimientos fundamentales para implementar, verificar, proteger y diagnosticar una red IP utilizando herramientas disponibles directamente en sistemas *Linux*. La Figura 15.1 presenta el mapa de los subtemas.
 
@@ -15,13 +10,13 @@ Los conceptos de los catorce temas anteriores se reúnen aquí en un laboratorio
 
 El objetivo no es solo ejecutar comandos, sino establecer una metodología reproducible: identificar el estado inicial, formular una hipótesis técnica, realizar una prueba que permita discriminar entre causas posibles, aplicar una corrección y comprobar posteriormente que el problema ha desaparecido. La Figura 15.2 resume este ciclo.
 
-![](../assets/figuras/1000BE9E00005F8B000020D11454B19E.svg)
+![Figura 15.1](../../../assets/figuras/figura-15-01.svg)
 
 Los ejemplos utilizan principalmente *Linux* y herramientas estándar como iproute2, tcpdump, nftables, dnsmasq, keepalived y FRRouting. Algunos valores son deliberadamente didácticos y deben adaptarse a la topología real.
 
 Para completar la integración con los demás temas, el laboratorio puede ampliarse con un túnel WireGuard entre dos routers (Tema 9), STP/RSTP sobre un puente Linux (Tema 5), la recolección de métricas con SNMP y syslog hacia un servidor central (Tema 13) y un punto de acceso Wi-Fi asociado a una VLAN adicional (Temas 2 y 5).
 
-#### **Prerrequisitos y formato de cada etapa**
+##### <a id="prerrequisitos-y-formato-de-cada-etapa"></a>**Prerrequisitos y formato de cada etapa**
 
 Antes de iniciar el laboratorio conviene contar con:
 
@@ -32,13 +27,13 @@ Antes de iniciar el laboratorio conviene contar con:
 
 Cada etapa se organiza en cinco pasos: **objetivo**, **configuración**, **verificación**, **resultado esperado** y **reversión o limpieza** de los cambios realizados.
 
-## 15.1 CONFIGURACIÓN DE RED BÁSICA
+### <a id="configuración-de-red-básica"></a>15.1 CONFIGURACIÓN DE RED BÁSICA
 
 La configuración de una red *Linux* debe entenderse como la interacción de varios componentes: interfaces físicas o virtuales, direcciones IPv4/IPv6, prefijos y máscaras, tabla de rutas, tabla de vecinos ARP/ND, resolución de nombres y los servicios que utilizan la conectividad.
 
 Una interfaz puede estar físicamente activa y, sin embargo, no disponer de una configuración IP válida. Del mismo modo, un equipo puede alcanzar una dirección IP y no poder resolver nombres DNS. Por esta razón, la verificación debe realizarse por capas.
 
-![](../assets/figuras/1000BBEB00005F8B00001B1FA1821E47.svg)
+![Figura 15.2](../../../assets/figuras/figura-15-02.svg)
 
 Los ejemplos utilizan nombres como eth0 y eth1 por simplicidad.
 
@@ -46,15 +41,12 @@ En sistemas actuales pueden aparecer nombres predecibles como enp1s0, ens18 o si
 
 Los cambios efectuados directamente con iproute2 suelen modificar el estado en ejecución y no necesariamente sobreviven a un reinicio: la persistencia debe configurarse mediante el gestor de red de la distribución, como NetworkManager, Netplan o systemd-networkd.
 
-#### Identificación de interfaces
+##### <a id="identificación-de-interfaces"></a>Identificación de interfaces
 
 El primer paso consiste en determinar qué interfaces existen y cuál es su estado.
 
 ```bash
 Networking@SecOpsMX:~$ ip link show
-```
-
-```
 lo: <LOOPBACK,UP,LOWER_UP>
 eth0: <BROADCAST,MULTICAST,UP,LOWER_UP>
 eth1: <BROADCAST,MULTICAST>
@@ -62,7 +54,7 @@ eth1: <BROADCAST,MULTICAST>
 
 UP indica que la interfaz está administrativamente activa. LOWER_UP indica que la capa de enlace subyacente está operativa (por ejemplo, el cable está conectado y el enlace físico está activo), cuando el tipo de interfaz lo permite.
 
-##### Para obtener información resumida:
+###### <a id="para-obtener-información-resumida"></a>Para obtener información resumida:
 
 ```bash
 Networking@SecOpsMX:~$ ip -br link
@@ -70,15 +62,15 @@ Networking@SecOpsMX:~$ ip -br link
 
 Ejemplo (salida simplificada; el formato real incluye además la dirección MAC y los *flags* entre *\<\>*):
 
-```
+```text
 lo UNKNOWN
 eth0 UP
 eth1 DOWN
 ```
 
-#### Configuración de una dirección IPv4
+##### <a id="configuración-de-una-dirección-ipv4"></a>Configuración de una dirección IPv4
 
-##### Para asignar una dirección temporal:
+###### <a id="para-asignar-una-dirección-temporal"></a>Para asignar una dirección temporal:
 
 ```bash
 Networking@SecOpsMX:~$ sudo ip addr add 192.168.10.10/24 dev eth0
@@ -99,23 +91,23 @@ Networking@SecOpsMX:~$ ip -br addr
 
 Debe aparecer una dirección semejante a (salida resumida):
 
-```
+```text
 eth0 UP 192.168.10.10/24
 ```
 
 El prefijo /24 corresponde a la máscara:
 
-```
+```text
 255.255.255.0
 ```
 
 y proporciona 256 direcciones totales, de las cuales tradicionalmente 254 son utilizables para *hosts* en una red IPv4 convencional.
 
-#### Configuración de la puerta de enlace
+##### <a id="configuración-de-la-puerta-de-enlace"></a>Configuración de la puerta de enlace
 
 Cuando un *host* envía un paquete, primero determina si el destino pertenece a su misma red; en caso contrario, lo entrega a la puerta de enlace. La Figura 15.3 resume esta decisión.
 
-##### La ruta por defecto puede comprobarse con:
+###### <a id="la-ruta-por-defecto-puede-comprobarse-con"></a>La ruta por defecto puede comprobarse con:
 
 ```bash
 Networking@SecOpsMX:~$ ip route
@@ -123,36 +115,33 @@ Networking@SecOpsMX:~$ ip route
 
 En este ejemplo de dnsmasq, el servidor tiene una interfaz en la misma subred del rango que administra, por ejemplo 192.168.20.1. En otras arquitecturas, un servidor DHCP puede encontrarse en otra subred y recibir las solicitudes mediante un agente *relay* DHCP.
 
-```
+```text
 192.168.10.0/24 dev eth0 proto kernel scope link src 192.168.10.10
 default via 192.168.10.1 dev eth0
 ```
 
-##### Si no existe una ruta por defecto, puede añadirse:
+###### <a id="si-no-existe-una-ruta-por-defecto-puede-añadirse"></a>Si no existe una ruta por defecto, puede añadirse:
 
 ```bash
 Networking@SecOpsMX:~$ sudo ip route add default via 192.168.10.1 dev eth0
 ```
 
-![](../assets/figuras/1000B0E300005F8B000020D1BBBD743C.svg)
+![Figura 15.3](../../../assets/figuras/figura-15-03.svg)
 
 La ruta concreta que utilizará *Linux* para alcanzar una dirección determinada puede consultarse con:
 
 ```bash
 Networking@SecOpsMX:~$ ip route get 8.8.8.8
-```
-
-```
 8.8.8.8 via 192.168.10.1 dev eth0 src 192.168.10.10
 ```
 
 Este comando resulta especialmente importante durante *troubleshooting* porque no solamente muestra la tabla de rutas: muestra la decisión efectiva para un destino concreto.
 
-### Tabla de vecinos
+#### <a id="tabla-de-vecinos"></a>Tabla de vecinos
 
 IPv4 utiliza ARP para asociar direcciones IP con direcciones MAC en el segmento local.
 
-##### La información puede observarse mediante:
+###### <a id="la-información-puede-observarse-mediante"></a>La información puede observarse mediante:
 
 ```bash
 Networking@SecOpsMX:~$ ip neigh show
@@ -160,7 +149,7 @@ Networking@SecOpsMX:~$ ip neigh show
 
 Ejemplo:
 
-```
+```text
 192.168.10.1 dev eth0 lladdr 00:11:22:33:44:55 REACHABLE
 ```
 
@@ -168,9 +157,9 @@ Los estados pueden incluir, entre otros, REACHABLE, STALE, DELAY, PROBE, FAILED 
 
 Una entrada INCOMPLETE, por ejemplo, indica que *Linux* todavía no ha resuelto correctamente la dirección de enlace.
 
-### Verificación progresiva
+#### <a id="verificación-progresiva"></a>Verificación progresiva
 
-##### Una secuencia básica de diagnóstico puede ser:
+###### <a id="una-secuencia-básica-de-diagnóstico-puede-ser"></a>Una secuencia básica de diagnóstico puede ser:
 
 ```bash
 Networking@SecOpsMX:~$ ip link
@@ -198,9 +187,9 @@ Estos tres últimos pasos no comprueban exactamente lo mismo.
 - Si funciona el segundo, existe conectividad IP hacia Internet.
 - Si el tercero falla mientras el segundo funciona, el problema puede encontrarse en DNS y no en el encaminamiento IP.
 
-#### Resolución de nombres
+##### <a id="resolución-de-nombres"></a>Resolución de nombres
 
-##### En sistemas que utilizan systemd-resolved:
+###### <a id="en-sistemas-que-utilizan-systemd-resolved"></a>En sistemas que utilizan systemd-resolved:
 
 ```bash
 Networking@SecOpsMX:~$ resolvectl status
@@ -220,7 +209,7 @@ Networking@SecOpsMX:~$ dig example.com
 
 La resolución de nombres debe considerarse una función independiente de la conectividad IP.
 
-#### Captura del tráfico
+##### <a id="captura-del-tráfico"></a>Captura del tráfico
 
 *tcpdump* permite observar directamente los paquetes:
 
@@ -228,19 +217,19 @@ La resolución de nombres debe considerarse una función independiente de la con
 Networking@SecOpsMX:~$ sudo tcpdump -ni eth0
 ```
 
-##### Para observar ICMP:
+###### <a id="para-observar-icmp"></a>Para observar ICMP:
 
 ```bash
 Networking@SecOpsMX:~$ sudo tcpdump -ni eth0 icmp
 ```
 
-##### Para observar ARP:
+###### <a id="para-observar-arp"></a>Para observar ARP:
 
 ```bash
 Networking@SecOpsMX:~$ sudo tcpdump -ni eth0 arp
 ```
 
-##### Para tráfico DNS:
+###### <a id="para-tráfico-dns"></a>Para tráfico DNS:
 
 ```bash
 Networking@SecOpsMX:~$ sudo tcpdump -ni eth0 port 53
@@ -248,13 +237,13 @@ Networking@SecOpsMX:~$ sudo tcpdump -ni eth0 port 53
 
 La captura permite diferenciar entre un paquete que nunca salió, un paquete que salió pero no recibió respuesta, una respuesta recibida pero descartada posteriormente, una resolución DNS que nunca se produjo, o tráfico que utiliza una interfaz diferente de la esperada.
 
-## 15.2 SUBNETTING APLICADO — VLSM
+### <a id="subnetting-aplicado-vlsm"></a>15.2 SUBNETTING APLICADO — VLSM
 
 VLSM, *Variable Length Subnet Mask*, permite dividir un bloque de direcciones en subredes de diferentes tamaños. La ventaja principal es utilizar el espacio IPv4 de acuerdo con las necesidades reales de cada segmento.
 
 Supóngase la red:
 
-```
+```text
 10.0.0.0/22
 ```
 
@@ -271,91 +260,91 @@ La asignación debe comenzar por la red que requiere mayor cantidad de *hosts*.
 
 La Figura 15.4 muestra el reparto del bloque y la Tabla 15.1 resume el plan de direccionamiento.
 
-![](../assets/figuras/1000B0BF00005F8B00001AB7A71A15E0.svg)
+![Figura 15.4](../../../assets/figuras/figura-15-04.svg)
 
-### Segmento A
+#### <a id="segmento-a"></a>Segmento A
 
-##### Para 200 hosts se necesita:
+###### <a id="para-200-hosts-se-necesita"></a>Para 200 hosts se necesita:
 
-```
+```text
 2^8 - 2 = 254 hosts
 ```
 
 Por tanto:
 
-```
+```text
 10.0.0.0/24
 ```
 
 Rango:
 
-```
+```text
 Red: 10.0.0.0
 Hosts: 10.0.0.1 -- 10.0.0.254
 Broadcast: 10.0.0.255
 ```
 
-### Segmento B
+#### <a id="segmento-b"></a>Segmento B
 
-##### Para 100 hosts:
+###### <a id="para-100-hosts"></a>Para 100 hosts:
 
-```
+```text
 2^7 - 2 = 126 hosts
 ```
 
 Se utiliza:
 
-```
+```text
 10.0.1.0/25
 ```
 
 Rango:
 
-```
+```text
 Red: 10.0.1.0
 Hosts: 10.0.1.1 -- 10.0.1.126
 Broadcast: 10.0.1.127
 ```
 
-### Segmento C
+#### <a id="segmento-c"></a>Segmento C
 
-##### Para 50 hosts:
+###### <a id="para-50-hosts"></a>Para 50 hosts:
 
-```
+```text
 2^6 - 2 = 62 hosts
 ```
 
 Se utiliza:
 
-```
+```text
 10.0.1.128/26
 ```
 
 Rango:
 
-```
+```text
 Red: 10.0.1.128
 Hosts: 10.0.1.129 -- 10.0.1.190
 Broadcast: 10.0.1.191
 ```
 
-### Segmento D
+#### <a id="segmento-d"></a>Segmento D
 
 Para 20 *hosts*:
 
-```
+```text
 2^5 - 2 = 30 hosts
 ```
 
 Se utiliza:
 
-```
+```text
 10.0.1.192/27
 ```
 
 Rango:
 
-```
+```text
 Red: 10.0.1.192
 Hosts: 10.0.1.193 -- 10.0.1.222
 Broadcast: 10.0.1.223
@@ -363,13 +352,13 @@ Broadcast: 10.0.1.223
 
 Quedan disponibles 544 direcciones en el rango 10.0.1.224 – 10.0.3.255 para futuras ampliaciones.
 
-![](../assets/figuras/1000EFF100004650000012B7B68F2C60.svg)
+![Tabla 15.1. Plan de direccionamiento VLSM.](../../../assets/figuras/tabla-15-01.svg)
 
-### Verificación matemática
+#### <a id="verificación-matemática"></a>Verificación matemática
 
-##### La regla general para IPv4 es:
+###### <a id="la-regla-general-para-ipv4-es"></a>La regla general para IPv4 es:
 
-```
+```text
 Hosts utilizables = 2^(bits de host) - 2
 ```
 
@@ -377,9 +366,9 @@ El proceso debe comenzar siempre por el segmento que requiere mayor cantidad de 
 
 El error habitual consiste en asignar el mismo tamaño de subred a todos los segmentos aunque sus necesidades sean diferentes.
 
-### Verificación con Linux
+#### <a id="verificación-con-linux"></a>Verificación con Linux
 
-##### Puede comprobarse una dirección y su prefijo:
+###### <a id="puede-comprobarse-una-dirección-y-su-prefijo"></a>Puede comprobarse una dirección y su prefijo:
 
 ```bash
 Networking@SecOpsMX:~$ ipcalc 10.0.1.128/26
@@ -394,7 +383,7 @@ Networking@SecOpsMX:~$ ip route
 
 La tabla de rutas debe reflejar (de forma simplificada; la salida real incluye proto *kernel* scope link src 10.0.1.130):
 
-```
+```text
 10.0.1.128/26 dev eth0
 ```
 
@@ -402,7 +391,7 @@ El cálculo de VLSM debe validarse antes de realizar configuraciones físicas o 
 
 Un error de direccionamiento puede propagarse posteriormente a las VLAN, el enrutamiento, DHCP y las políticas de *firewall*.
 
-## 15.3 VLAN REDES LOCALES VIRTUALES
+### <a id="vlan-redes-locales-virtuales"></a>15.3 VLAN REDES LOCALES VIRTUALES
 
 Una VLAN permite separar lógicamente distintos dominios de *broadcast* sobre una infraestructura Ethernet común. Supóngase la siguiente segmentación:
 
@@ -418,9 +407,9 @@ Con las siguientes redes:
 
 La separación de VLAN no implica automáticamente comunicación entre ellas. Para permitir comunicación entre VLAN será necesario realizar *routing*. La Tabla 15.2 resume el plan de VLAN y direccionamiento.
 
-### Creación de una subinterfaz VLAN
+#### <a id="creación-de-una-subinterfaz-vlan"></a>Creación de una subinterfaz VLAN
 
-##### Para VLAN 10:
+###### <a id="para-vlan-10"></a>Para VLAN 10:
 
 ```bash
 Networking@SecOpsMX:~$ sudo ip link add link eth0 name eth0.10 type vlan id 10
@@ -428,7 +417,7 @@ Networking@SecOpsMX:~$ sudo ip addr add 192.168.10.1/24 dev eth0.10
 Networking@SecOpsMX:~$ sudo ip link set eth0.10 up
 ```
 
-##### Para VLAN 20:
+###### <a id="para-vlan-20"></a>Para VLAN 20:
 
 ```bash
 Networking@SecOpsMX:~$ sudo ip link add link eth0 name eth0.20 type vlan id 20
@@ -436,7 +425,7 @@ Networking@SecOpsMX:~$ sudo ip addr add 192.168.20.1/24 dev eth0.20
 Networking@SecOpsMX:~$ sudo ip link set eth0.20 up
 ```
 
-##### Para VLAN 30:
+###### <a id="para-vlan-30"></a>Para VLAN 30:
 
 ```bash
 Networking@SecOpsMX:~$ sudo ip link add link eth0 name eth0.30 type vlan id 30
@@ -452,13 +441,13 @@ Networking@SecOpsMX:~$ ip -d link show eth0.20
 Networking@SecOpsMX:~$ ip -d link show eth0.30
 ```
 
-![](../assets/figuras/1000E3BA0000465000000F8372E4E165.svg)
+![Tabla 15.2. Plan de VLAN y direccionamiento.](../../../assets/figuras/tabla-15-02.svg)
 
-#### Puerto trunk
+##### <a id="puerto-trunk"></a>Puerto trunk
 
 El enlace que transporta varias VLAN debe configurarse como *trunk* en el equipo Ethernet correspondiente. El *trunk* debe utilizar encapsulación IEEE 802.1Q para transportar las etiquetas VLAN. Conceptualmente:
 
-```
+```text
 Switch
 |
 802.1Q trunk
@@ -469,13 +458,13 @@ Linux
 └── eth0.30
 ```
 
-![](../assets/figuras/1000C0A700005EBB000024E32516428D.svg)
+![Figura 15.5](../../../assets/figuras/figura-15-05.svg)
 
 Cada trama transportada puede incorporar una etiqueta 802.1Q que identifica la VLAN.
 
-#### Verificación mediante captura
+##### <a id="verificación-mediante-captura"></a>Verificación mediante captura
 
-##### Para observar tráfico VLAN:
+###### <a id="para-observar-tráfico-vlan"></a>Para observar tráfico VLAN:
 
 ```bash
 Networking@SecOpsMX:~$ sudo tcpdump -eni eth0 vlan
@@ -489,9 +478,9 @@ Puede filtrarse una VLAN concreta:
 Networking@SecOpsMX:~$ sudo tcpdump -eni eth0 vlan 10
 ```
 
-### Routing entre VLAN
+#### <a id="routing-entre-vlan"></a>Routing entre VLAN
 
-##### Para que Linux funcione como router:
+###### <a id="para-que-linux-funcione-como-router"></a>Para que Linux funcione como router:
 
 ```bash
 Networking@SecOpsMX:~$ sudo sysctl -w net.ipv4.ip_forward=1
@@ -505,7 +494,7 @@ Networking@SecOpsMX:~$ sysctl net.ipv4.ip_forward
 
 Debe obtenerse:
 
-```
+```text
 net.ipv4.ip_forward = 1
 ```
 
@@ -513,7 +502,7 @@ La arquitectura resultante se muestra en la Figura 15.5.
 
 La comunicación entre VLAN deberá además estar permitida por cualquier *firewall* que opere sobre el tráfico reenviado.
 
-## 15.4 ROUTING ENTRE REDES
+### <a id="routing-entre-redes"></a>15.4 ROUTING ENTRE REDES
 
 El *routing* determina por qué interfaz y hacia qué siguiente salto debe enviarse un paquete. La tabla puede consultarse mediante:
 
@@ -523,15 +512,15 @@ Networking@SecOpsMX:~$ ip route
 
 Ejemplo:
 
-```
+```text
 10.0.10.0/24 dev eth1
 10.0.20.0/24 dev eth2
 default via 10.0.10.1 dev eth1
 ```
 
-### Rutas estáticas
+#### <a id="rutas-estáticas-1"></a>Rutas estáticas
 
-##### Para alcanzar 10.20.0.0/24 a través de 192.168.10.2 se puede utilizar:
+###### <a id="para-alcanzar-10.20.0.024-a-través-de-192.168.10.2-se-puede-utilizar"></a>Para alcanzar 10.20.0.0/24 a través de 192.168.10.2 se puede utilizar:
 
 ```bash
 Networking@SecOpsMX:~$ sudo ip route add 10.20.0.0/24 via 192.168.10.2
@@ -543,9 +532,9 @@ Verificación:
 Networking@SecOpsMX:~$ ip route get 10.20.0.10
 ```
 
-### Activación del forwarding
+#### <a id="activación-del-forwarding"></a>Activación del forwarding
 
-##### En un router Linux:
+###### <a id="en-un-router-linux"></a>En un router Linux:
 
 ```bash
 Networking@SecOpsMX:~$ sudo sysctl -w net.ipv4.ip_forward=1
@@ -553,7 +542,7 @@ Networking@SecOpsMX:~$ sudo sysctl -w net.ipv4.ip_forward=1
 
 La configuración persistente puede establecerse en /etc/sysctl.d/99-router.conf con:
 
-```
+```text
 net.ipv4.ip_forward=1
 ```
 
@@ -563,15 +552,15 @@ y aplicarse mediante:
 Networking@SecOpsMX:~$ sudo sysctl --system
 ```
 
-#### Prueba del camino
+##### <a id="prueba-del-camino"></a>Prueba del camino
 
-##### ping permite comprobar conectividad:
+###### <a id="ping-permite-comprobar-conectividad"></a>ping permite comprobar conectividad:
 
 ```bash
 Networking@SecOpsMX:~$ ping -c 4 10.20.0.10
 ```
 
-##### traceroute permite observar saltos intermedios:
+###### <a id="traceroute-permite-observar-saltos-intermedios"></a>traceroute permite observar saltos intermedios:
 
 ```bash
 Networking@SecOpsMX:~$ traceroute 10.20.0.10
@@ -589,13 +578,13 @@ Si la resolución del nombre falla —por ejemplo, si *ping* informa que no pued
 
 Un fallo de respuesta ICMP al ejecutar *ping example.com* no demuestra por sí solo un problema de resolución: el nombre puede haberse resuelto correctamente y el destino simplemente no responder a ICMP.
 
-### Routing dinámico con OSPF
+#### <a id="routing-dinámico-con-ospf"></a>Routing dinámico con OSPF
 
 En redes mayores puede utilizarse un protocolo de *routing* dinámico. La Figura 15.6 representa el intercambio de rutas entre *routers* de una misma área.
 
-##### Con FRRouting, la configuración conceptual de OSPF puede incluir:
+###### <a id="con-frrouting-la-configuración-conceptual-de-ospf-puede-incluir"></a>Con FRRouting, la configuración conceptual de OSPF puede incluir:
 
-```
+```text
 router ospf
 network 10.0.10.0/24 area 0
 network 10.0.20.0/24 area 0
@@ -603,7 +592,7 @@ network 10.0.20.0/24 area 0
 
 La verificación dependerá de la configuración concreta de FRRouting.
 
-![](../assets/figuras/1000B32700005F8B00001E6033884B77.svg)
+![Figura 15.6](../../../assets/figuras/figura-15-06.svg)
 
 > **Alcance del ejemplo.** La configuración de OSPF es una ilustración conceptual: depende de las interfaces, las áreas y las redes anunciadas del laboratorio, y no constituye una implementación completa. Verifique el resultado con los comandos de vecindad y de tabla de rutas del protocolo.
 
@@ -615,16 +604,16 @@ Networking@SecOpsMX:~$ vtysh
 
 *vtysh* es el *shell* integrado de FRRouting. Los siguientes comandos se ejecutan dentro de él:
 
-```
+```text
 show ip ospf neighbor
 show ip route ospf
 ```
 
 El objetivo de OSPF es permitir que los *routers* intercambien información sobre las redes que conocen.
 
-### Diagnóstico de routing
+#### <a id="diagnóstico-de-routing"></a>Diagnóstico de routing
 
-##### Cuando un destino no es alcanzable, debe comprobarse:
+###### <a id="cuando-un-destino-no-es-alcanzable-debe-comprobarse"></a>Cuando un destino no es alcanzable, debe comprobarse:
 
 ```bash
 Networking@SecOpsMX:~$ ip route get DESTINO
@@ -646,7 +635,7 @@ Una ruta incorrecta puede producir ausencia total de conectividad, tráfico envi
 
 Conocer la tabla de *routing* no es suficiente: debe comprobarse el camino real de ida y retorno.
 
-## 15.5 FIREWALL — NFTABLES
+### <a id="firewall-nftables"></a>15.5 FIREWALL — NFTABLES
 
 nftables permite controlar tráfico mediante reglas organizadas en tablas, cadenas y expresiones.
 
@@ -658,7 +647,7 @@ Networking@SecOpsMX:~$ sudo nft list ruleset
 
 Antes de modificar un *firewall* de producción debe guardarse y revisarse el conjunto de reglas activo; sin esa referencia no es posible comparar el comportamiento previo y posterior al cambio ni revertirlo con certeza.
 
-### Firewall básico
+#### <a id="firewall-básico"></a>Firewall básico
 
 Advertencia: en un entorno remoto, aplicar una política *drop* sin haber preparado todas las reglas de permiso puede interrumpir la sesión SSH y bloquear el acceso.
 
@@ -672,37 +661,37 @@ Una política restrictiva que omita *Neighbor Discovery* o los mensajes ICMPv6 n
 Networking@SecOpsMX:~$ sudo nft add table inet filtro
 ```
 
-##### Cadena de entrada (inicialmente con policy accept para evitar bloqueos):
+###### <a id="cadena-de-entrada-inicialmente-con-policy-accept-para-evitar-bloqueos"></a>Cadena de entrada (inicialmente con policy accept para evitar bloqueos):
 
 ```bash
 Networking@SecOpsMX:~$ sudo nft add chain inet filtro input '{ type filter hook input priority 0; policy accept; }'
 ```
 
-##### Cadena de forwarding (inicialmente con policy accept):
+###### <a id="cadena-de-forwarding-inicialmente-con-policy-accept"></a>Cadena de forwarding (inicialmente con policy accept):
 
 ```bash
 Networking@SecOpsMX:~$ sudo nft add chain inet filtro forward '{ type filter hook forward priority 0; policy accept; }'
 ```
 
-##### Cadena de salida:
+###### <a id="cadena-de-salida"></a>Cadena de salida:
 
 ```bash
 Networking@SecOpsMX:~$ sudo nft add chain inet filtro output '{ type filter hook output priority 0; policy accept; }'
 ```
 
-##### Permitir loopback:
+###### <a id="permitir-loopback"></a>Permitir loopback:
 
 ```bash
 Networking@SecOpsMX:~$ sudo nft add rule inet filtro input iif lo accept
 ```
 
-##### Permitir conexiones establecidas:
+###### <a id="permitir-conexiones-establecidas-1"></a>Permitir conexiones establecidas:
 
 ```bash
 Networking@SecOpsMX:~$ sudo nft add rule inet filtro input ct state established,related accept
 ```
 
-##### Permitir SSH:
+###### <a id="permitir-ssh-1"></a>Permitir SSH:
 
 ```bash
 Networking@SecOpsMX:~$ sudo nft add rule inet filtro input ip saddr 192.168.10.0/24 tcp dport 22 accept
@@ -710,13 +699,13 @@ Networking@SecOpsMX:~$ sudo nft add rule inet filtro input ip saddr 192.168.10.0
 
 El prefijo 192.168.10.0/24 es ilustrativo y corresponde a la VLAN de administración del laboratorio; debe sustituirse por la red administrativa real. Si se permite administración por IPv6, debe añadirse una regla equivalente con *ip6 saddr* y el prefijo autorizado.
 
-##### Permitir ICMP (IPv4):
+###### <a id="permitir-icmp-ipv4"></a>Permitir ICMP (IPv4):
 
 ```bash
 Networking@SecOpsMX:~$ sudo nft add rule inet filtro input icmp type '{ destination-unreachable, time-exceeded, parameter-problem, echo-request, echo-reply }' accept
 ```
 
-##### Permitir ICMPv6 (necesario para NDP y SLAAC en una tabla inet con política drop):
+###### <a id="permitir-icmpv6-necesario-para-ndp-y-slaac-en-una-tabla-inet-con-política-drop"></a>Permitir ICMPv6 (necesario para NDP y SLAAC en una tabla inet con política drop):
 
 ```bash
 Networking@SecOpsMX:~$ sudo nft add rule inet filtro input icmpv6 type '{ destination-unreachable, packet-too-big, time-exceeded, parameter-problem, nd-router-solicit, nd-router-advert, nd-neighbor-solicit, nd-neighbor-advert, echo-request, echo-reply }' accept
@@ -735,7 +724,7 @@ Networking@SecOpsMX:~$ sudo nft list ruleset
 
 Véase la Figura 15.7.
 
-![](../assets/figuras/1000B79A00005F8B00001D90E38D0782.svg)
+![Figura 15.7](../../../assets/figuras/figura-15-07.svg)
 
 > **Seguridad al aplicar las reglas.** Aplique la política de forma gradual: inicie con una política permisiva, agregue las reglas necesarias y restrinja después. Verifique especialmente ICMP e ICMPv6, el reenvío y el NAT, y conserve acceso por consola o un método de recuperación para revertir el conjunto de reglas.
 
@@ -745,7 +734,7 @@ En IPv6 deben contemplarse los mensajes necesarios para NDP y autoconfiguración
 
 **La lista mostrada es una base ilustrativa**: debe ajustarse a la política de seguridad y a los servicios requeridos, sin bloquear los mensajes necesarios para el funcionamiento de IPv6.
 
-##### En la cadena forward puede utilizarse:
+###### <a id="en-la-cadena-forward-puede-utilizarse"></a>En la cadena forward puede utilizarse:
 
 ```bash
 Networking@SecOpsMX:~$ sudo nft add rule inet filtro forward ct state established,related accept
@@ -759,7 +748,7 @@ Posteriormente pueden definirse reglas específicas para permitir solo los flujo
 
 El orden de las reglas es importante.
 
-### NAT
+#### <a id="nat"></a>NAT
 
 Una tabla NAT puede utilizarse para proporcionar salida a Internet:
 
@@ -767,13 +756,13 @@ Una tabla NAT puede utilizarse para proporcionar salida a Internet:
 Networking@SecOpsMX:~$ sudo nft add table ip nat
 ```
 
-##### Una cadena postrouting:
+###### <a id="una-cadena-postrouting"></a>Una cadena postrouting:
 
 ```bash
 Networking@SecOpsMX:~$ sudo nft add chain ip nat postrouting '{ type nat hook postrouting priority 100; policy accept; }'
 ```
 
-##### Masquerade:
+###### <a id="masquerade"></a>Masquerade:
 
 ```bash
 Networking@SecOpsMX:~$ sudo nft add rule ip nat postrouting oifname "eth0" ip saddr 192.168.10.0/24 masquerade
@@ -791,15 +780,15 @@ Networking@SecOpsMX:~$ sysctl net.ipv4.ip_forward
 
 Debe devolver *net.ipv4.ip_forward = 1*. Si no, activarlo antes de aplicar la regla de *masquerade*.
 
-#### Verificación
+##### <a id="verificación"></a>Verificación
 
-##### Mostrar reglas:
+###### <a id="mostrar-reglas"></a>Mostrar reglas:
 
 ```bash
 Networking@SecOpsMX:~$ sudo nft list ruleset
 ```
 
-##### Contadores:
+###### <a id="contadores"></a>Contadores:
 
 ```bash
 Networking@SecOpsMX:~$ sudo nft -a list chain inet filtro forward
@@ -825,11 +814,11 @@ Networking@SecOpsMX:~$ sudo tcpdump -ni eth1
 
 simultáneamente para determinar si el paquete entra y sale del *router*.
 
-#### Principio de diagnóstico
+##### <a id="principio-de-diagnóstico"></a>Principio de diagnóstico
 
 Ante un bloqueo debe determinarse primero si:
 
-```
+```text
 paquete llega
 ↓
 firewall lo acepta
@@ -843,7 +832,7 @@ respuesta regresa
 
 Si el paquete aparece en la interfaz de entrada pero no en la de salida, deben investigarse *firewall*, *routing* o políticas locales.
 
-## 15.6 RED PARCIAL INTEGRADA — DHCP
+### <a id="red-parcial-integrada-dhcp"></a>15.6 RED PARCIAL INTEGRADA — DHCP
 
 En una red integrada, DHCP permite asignar automáticamente dirección IP, máscara, puerta de enlace, servidores DNS y tiempo de concesión.
 
@@ -851,7 +840,7 @@ Una implementación sencilla del servicio DHCP puede utilizar *dnsmasq*.
 
 Supóngase:
 
-```
+```text
 Red: 192.168.20.0/24
 Gateway: 192.168.20.1
 DHCP: 192.168.20.100 -- 192.168.20.200
@@ -860,13 +849,13 @@ DNS: 192.168.20.1
 
 El servidor DHCP debe tener una dirección IP en la misma subred que el rango asignado, por ejemplo 192.168.20.1.
 
-### Configuración conceptual
+#### <a id="configuración-conceptual"></a>Configuración conceptual
 
 La configuración de *dnsmasq* se encuentra habitualmente en /etc/dnsmasq.conf o en archivos dentro de /etc/dnsmasq.d/.
 
 Una configuración puede contener:
 
-```
+```text
 interface=eth0.20
 dhcp-range=192.168.20.100,192.168.20.200,255.255.255.0,12h
 dhcp-option=3,192.168.20.1
@@ -881,11 +870,11 @@ Por ejemplo:
 Networking@SecOpsMX:~$ sudo ss -lunp | grep ':67'
 ```
 
-### Proceso DORA
+#### <a id="proceso-dora"></a>Proceso DORA
 
 El intercambio DHCPv4 clásico, conocido como DORA, comprende:
 
-```
+```text
 DHCPDISCOVER
 ↓
 DHCPOFFER
@@ -895,7 +884,7 @@ DHCPREQUEST
 DHCPACK
 ```
 
-##### Puede observarse mediante:
+###### <a id="puede-observarse-mediante"></a>Puede observarse mediante:
 
 ```bash
 Networking@SecOpsMX:~$ sudo tcpdump -ni eth0.20 port 67 or port 68
@@ -905,7 +894,7 @@ Una captura permite determinar exactamente en qué etapa falla el proceso.
 
 La Figura 15.8 muestra el intercambio de mensajes que la captura debe revelar; la ausencia de uno de ellos indica la etapa en la que falla el proceso.
 
-### Verificación del cliente
+#### <a id="verificación-del-cliente"></a>Verificación del cliente
 
 En *Linux*, dependiendo del gestor de red utilizado:
 
@@ -917,11 +906,11 @@ Networking@SecOpsMX:~$ resolvectl status
 
 El cliente debe obtener IP, prefijo, *gateway* y DNS. No basta con comprobar que recibió una dirección.
 
-#### Diagnóstico
+##### <a id="diagnóstico"></a>Diagnóstico
 
 Si el cliente no recibe IP:
 
-```
+```text
 Cliente
 |
 DHCPDISCOVER
@@ -935,11 +924,11 @@ debe comprobarse primero si el DHCPDISCOVER aparece en la interfaz.
 
 Si aparece pero no existe respuesta: servicio DHCP, interfaz configurada, *firewall*, rango DHCP o VLAN. Si aparece respuesta en el servidor pero no llega al cliente: VLAN, *trunk*, *bridge*, *firewall* o enlace físico o virtual.
 
-#### Integración
+##### <a id="integración"></a>Integración
 
 Una red completa puede quedar estructurada así:
 
-```
+```text
 INTERNET
 |
 Router
@@ -960,17 +949,17 @@ Gestión Usuarios Servidores
 
 > **DHCP, VLAN y *****relay*****.** Cada VLAN o segmento requiere un ámbito (*scope*) propio. Si el servidor DHCP no se encuentra en el mismo segmento que el cliente, es necesario un agente *relay* en el *gateway* de ese segmento. Debe indicarse en el diagrama la ubicación del servidor, el segmento, el cliente y el *relay*, cuando aplique.
 
-![](../assets/figuras/1000B37E000057D000002683EA2BC89C.svg)
+![Figura 15.8](../../../assets/figuras/figura-15-08.svg)
 
 En esta arquitectura deben verificarse independientemente Ethernet, VLAN, IP, *Routing*, *Firewall*, DHCP, DNS y Aplicación. Una red parcialmente integrada con asignación dinámica de direcciones y servicios básicos operativos se representa en el **Anexo XI.**
 
-## 15.7 RED EMPRESARIAL COMPLETA
+### <a id="red-empresarial-completa"></a>15.7 RED EMPRESARIAL COMPLETA
 
 Cuando la continuidad del servicio es un requisito, un único *router* o *gateway* constituye un punto único de falla: su avería interrumpe la salida de toda la red, con independencia de lo robusto que sea el resto del diseño.
 
 Una arquitectura simplificada puede ser:
 
-```
+```text
 INTERNET
 |
 +---------+---------+
@@ -984,11 +973,11 @@ Red interna
 
 Para proporcionar una puerta de enlace virtual puede utilizarse VRRP mediante *keepalived*. Cuando el nodo asume la VIP, debe aparecer en su interfaz. VRRP suele anunciar el cambio mediante mecanismos como *gratuitous ARP* en IPv4 o *Neighbor Advertisement* no solicitado en IPv6, para ayudar a actualizar las cachés de los vecinos.
 
-La continuidad real también depende de que el nodo de respaldo tenga rutas, NAT, reglas de *firewall* y estado de servicios correctamente configurados; VRRP por sí solo solo proporciona redundancia de *gateway* virtual en el segmento correspondiente.
+La continuidad real también depende de que el nodo de respaldo tenga rutas, NAT, reglas de *firewall* y estado de servicios correctamente configurados; VRRP por sí mismo solo proporciona redundancia de *gateway* virtual en el segmento correspondiente.
 
 Ejemplo:
 
-```
+```text
 Router A → 192.168.10.2
 Router B → 192.168.10.3
 VIP → 192.168.10.1
@@ -996,11 +985,11 @@ VIP → 192.168.10.1
 
 Los clientes utilizan solo 192.168.10.1 como *gateway*.
 
-### Principio de funcionamiento
+#### <a id="principio-de-funcionamiento"></a>Principio de funcionamiento
 
 Mientras Router A sea el nodo activo:
 
-```
+```text
 Cliente
 |
 192.168.10.1
@@ -1010,7 +999,7 @@ Router A
 
 Si Router A deja de prestar servicio, Router B puede asumir la dirección virtual:
 
-```
+```text
 Cliente
 |
 192.168.10.1
@@ -1020,13 +1009,13 @@ Router B
 
 El cliente no necesita modificar su *gateway*. La Figura 15.9 compara la operación normal con la situación posterior a la falla.
 
-### Configuración conceptual
+#### <a id="configuración-conceptual-1"></a>Configuración conceptual
 
 La configuración de *keepalived* se encuentra en /etc/keepalived/keepalived.conf y requiere tener *keepalived* instalado.
 
 Una estructura semejante a:
 
-```
+```text
 vrrp_instance VI_1 {
 state BACKUP
 interface eth0
@@ -1041,31 +1030,31 @@ virtual_ipaddress {
 
 En el segundo *router* se utilizaría una prioridad inferior, por ejemplo:
 
-```
+```text
 priority 100
 ```
 
 La configuración exacta debe adaptarse a la versión de *keepalived*, interfaces y requisitos de seguridad.
 
-##### Estado del servicio:
+###### <a id="estado-del-servicio"></a>Estado del servicio:
 
 ```bash
 Networking@SecOpsMX:~$ sudo systemctl status keepalived
 ```
 
-##### Direcciones:
+###### <a id="direcciones"></a>Direcciones:
 
 ```bash
 Networking@SecOpsMX:~$ ip addr show
 ```
 
-##### Cuando el nodo es propietario de la VIP debe aparecer:
+###### <a id="cuando-el-nodo-es-propietario-de-la-vip-debe-aparecer"></a>Cuando el nodo es propietario de la VIP debe aparecer:
 
-```
+```text
 192.168.10.1/24
 ```
 
-##### Puede observarse el tráfico VRRP sobre IPv4:
+###### <a id="puede-observarse-el-tráfico-vrrp-sobre-ipv4"></a>Puede observarse el tráfico VRRP sobre IPv4:
 
 ```bash
 Networking@SecOpsMX:~$ sudo tcpdump -ni eth0 ip proto 112
@@ -1073,13 +1062,13 @@ Networking@SecOpsMX:~$ sudo tcpdump -ni eth0 ip proto 112
 
 El filtro *ip proto 112* observa VRRP sobre IPv4. Para una implementación con IPv6, adapte la captura para filtrar el protocolo 112 sobre IPv6. La configuración de ambos nodos debe utilizar *state BACKUP* y prioridades coherentes si se adopta el esquema recomendado en la nota anterior.
 
-![](../assets/figuras/1000C0A200005F8B00002683D5F97537.svg)
+![Figura 15.9](../../../assets/figuras/figura-15-09.svg)
 
 > **Nota**: en despliegues modernos se recomienda usar state *BACKUP* con prioridad para ambos nodos y dejar que la prioridad determine el maestro. Esto evita conflictos si el nodo primario se recupera.
 
-#### Prueba de failover
+##### <a id="prueba-de-failover"></a>Prueba de failover
 
-##### Desde un cliente:
+###### <a id="desde-un-cliente"></a>Desde un cliente:
 
 ```bash
 Networking@SecOpsMX:~$ ping 192.168.10.1
@@ -1091,7 +1080,7 @@ Después se detiene el servicio o se desconecta controladamente el nodo activo:
 Networking@SecOpsMX:~$ sudo systemctl stop keepalived
 ```
 
-##### En el segundo router:
+###### <a id="en-el-segundo-router"></a>En el segundo router:
 
 ```bash
 Networking@SecOpsMX:~$ ip addr show
@@ -1099,7 +1088,7 @@ Networking@SecOpsMX:~$ ip addr show
 
 debe aparecer la VIP después del proceso de transición. Tras el *failover*, verificar que los clientes actualizan su tabla ARP y que las rutas hacia la VIP son correctas. La arquitectura final de una red empresarial redundante y tolerante a fallos se ilustra en el **Anexo XII.**
 
-##### La prueba debe continuar verificando:
+###### <a id="la-prueba-debe-continuar-verificando"></a>La prueba debe continuar verificando:
 
 ```bash
 Networking@SecOpsMX:~$ ping 192.168.10.1
@@ -1119,7 +1108,7 @@ Una prueba de alta disponibilidad no se considera completa solo porque la direcc
 
 El *failover* reduce el tiempo de indisponibilidad, pero no elimina necesariamente toda interrupción.
 
-#### Consideraciones operativas
+##### <a id="consideraciones-operativas"></a>Consideraciones operativas
 
 La alta disponibilidad debe contemplar *gateway*, DNS, DHCP, *routing*, *firewall*, NAT, enlaces, alimentación, monitorización y procedimientos de recuperación.
 
@@ -1127,7 +1116,7 @@ Un riesgo adicional aparece cuando, tras perder la comunicación entre ellos, do
 
 Este escenario se conoce como *split-brain*. Su prevención depende de la arquitectura de alta disponibilidad y puede requerir enlaces de comunicación redundantes, mecanismos de *fencing*, supervisión y criterios de desempate. VRRP, por sí solo, no proporciona un mecanismo general de quórum.
 
-## 15.8 TROUBLESHOOTING REAL
+### <a id="troubleshooting-real"></a>15.8 TROUBLESHOOTING REAL
 
 El diagnóstico de fallas debe basarse en evidencias observables y pruebas reproducibles. La metodología aplicada en los casos siguientes se representa en la Figura 15.10.
 
@@ -1137,19 +1126,19 @@ Una consulta directa mediante *dig* al servidor DNS sí puede separar conectivid
 
 Los siguientes cinco casos cubren mecanismos diferentes: PMTU, seguimiento de conexiones, resolución DNS, *routing* asimétrico y tabla de vecinos. De ellos, el caso de la tabla de vecinos corresponde a un incidente documentado públicamente; los demás son escenarios didácticos construidos con comportamientos reales y valores ilustrativos.
 
-![](../assets/figuras/1000C69D00005F8B00002863FA8E3461.svg)
+![Figura 15.10](../../../assets/figuras/figura-15-10.svg)
 
-#### CASO DE ESTUDIO 1
+##### <a id="caso-de-estudio-1"></a>CASO DE ESTUDIO 1
 
-### PMTUD BLACK HOLE EN UN TÚNEL
+#### <a id="pmtud-black-hole-en-un-túnel"></a>PMTUD BLACK HOLE EN UN TÚNEL
 
-#### Contexto
+##### <a id="contexto"></a>Contexto
 
 Una aplicación situada detrás de una VPN funciona correctamente para operaciones pequeñas, pero las transferencias grandes se detienen.
 
 Los síntomas típicos pueden ser:
 
-```
+```text
 ping → funciona
 SSH → conecta
 HTTP → abre
@@ -1161,7 +1150,7 @@ Este comportamiento es compatible con problemas de *Path MTU Discovery*.
 
 RFC 2923 documenta el fenómeno conocido como PMTUD *black hole*: los paquetes grandes con DF pueden necesitar fragmentación, pero el mensaje ICMP correspondiente puede no llegar al emisor.
 
-##### Fase de observación
+###### <a id="fase-de-observación"></a>Fase de observación
 
 Primero:
 
@@ -1171,7 +1160,7 @@ Networking@SecOpsMX:~$ ping -c 4 10.20.0.10
 
 Resultado:
 
-```
+```text
 bytes from 10.20.0.10: icmp_seq=1 ttl=62 time=...
 ```
 
@@ -1183,7 +1172,7 @@ Networking@SecOpsMX:~$ tracepath 10.20.0.10
 
 Si la ruta atraviesa encapsulación, puede aparecer una PMTU inferior a 1500.
 
-##### Prueba específica de MTU
+###### <a id="prueba-específica-de-mtu"></a>Prueba específica de MTU
 
 En IPv4:
 
@@ -1193,7 +1182,7 @@ Networking@SecOpsMX:~$ ping -M do -s 1472 10.20.0.10
 
 Los 1472 bytes corresponden a:
 
-```
+```text
 ICMP payload + 8 ICMP + 20 IPv4 = 1500 bytes
 ```
 
@@ -1201,23 +1190,23 @@ Si el camino solamente permite 1438 bytes, el paquete no puede atravesarlo mante
 
 Una respuesta posible en un laboratorio sería:
 
-```
+```text
 Frag needed and DF set (mtu = 1438)
 ```
 
 El valor de 1438 representa la PMTU observada en ese escenario.
 
-##### Cálculo de MSS
+###### <a id="cálculo-de-mss"></a>Cálculo de MSS
 
 Para TCP sobre IPv4, el MSS teórico derivado de una PMTU de 1438 sería:
 
-```
+```text
 - 20 IP - 20 TCP = 1398 bytes
 ```
 
 Un valor como MSS 1360 resulta conservador cuando existe encapsulación adicional o se desea margen, pero su validez depende del camino: con otra combinación de encabezados, el valor adecuado será distinto.
 
-##### Captura
+###### <a id="captura"></a>Captura
 
 En el emisor:
 
@@ -1233,11 +1222,11 @@ Networking@SecOpsMX:~$ sudo tcpdump -ni any icmp
 
 La finalidad es comprobar si aparece el mensaje ICMP necesario para que el emisor reduzca el tamaño de los paquetes.
 
-##### Corrección
+###### <a id="corrección"></a>Corrección
 
 La corrección preferida es resolver la causa:
 
-```
+```text
 PMTU incorrecta
 ↓
 permitir ICMP necesario
@@ -1253,7 +1242,7 @@ Networking@SecOpsMX:~$ sudo nft add rule inet filtro forward tcp flags syn tcp o
 
 La sintaxis exacta debe comprobarse contra la versión de nftables utilizada.
 
-##### Validación
+###### <a id="validación"></a>Validación
 
 Repetir:
 
@@ -1277,15 +1266,15 @@ y realizar la transferencia real de la aplicación.
 
 La validación correcta no consiste solamente en conseguir que *ping* funcione. Debe demostrarse que el protocolo que originalmente fallaba vuelve a funcionar.
 
-#### Aprendizaje
+##### <a id="aprendizaje"></a>Aprendizaje
 
 Conclusión operativa del caso: **conectividad ICMP básica ≠ funcionamiento correcto de TCP de gran tamaño** y que una red puede parecer funcional mientras existe una incompatibilidad de MTU en un tramo encapsulado.
 
-#### CASO DE ESTUDIO 2
+##### <a id="caso-de-estudio-2"></a>CASO DE ESTUDIO 2
 
-### FALLA DE DNS DESPUÉS DE UN CAMBIO DEL SISTEMA
+#### <a id="falla-de-dns-después-de-un-cambio-del-sistema"></a>FALLA DE DNS DESPUÉS DE UN CAMBIO DEL SISTEMA
 
-#### Contexto
+##### <a id="contexto-1"></a>Contexto
 
 Un equipo puede alcanzar servidores por dirección IP:
 
@@ -1303,7 +1292,7 @@ falla porque el nombre no puede resolverse.
 
 El error puede aparecer después de una actualización del sistema, una modificación de Netplan, un cambio en NetworkManager o systemd-resolved, la sustitución del archivo /etc/resolv.conf o una modificación del servidor DNS configurado.
 
-##### Fase de ***aislamiento***
+###### <a id="fase-de-aislamiento"></a>Fase de ***aislamiento***
 
 Primero comprobar conectividad IP:
 
@@ -1327,7 +1316,7 @@ Networking@SecOpsMX:~$ dig example.com
 
 Si la consulta directa funciona pero la consulta normal falla, el problema probablemente se encuentra en la configuración del resolvedor local.
 
-##### Inspección de systemd-resolved
+###### <a id="inspección-de-systemd-resolved"></a>Inspección de systemd-resolved
 
 ```bash
 Networking@SecOpsMX:~$ resolvectl status
@@ -1349,7 +1338,7 @@ En muchos sistemas que utilizan systemd-resolved, /etc/resolv.conf puede apuntar
 
 Lo importante es determinar qué servicio está escuchando y qué servidores DNS tiene configurados.
 
-##### Captura
+###### <a id="captura-1"></a>Captura
 
 ```bash
 Networking@SecOpsMX:~$ sudo tcpdump -ni any port 53
@@ -1367,7 +1356,7 @@ Si no aparece tráfico DNS, el problema puede encontrarse antes de la transmisi�
 
 Si aparece una consulta sin respuesta, deben investigarse ruta, *firewall*, servidor DNS, UDP/53, TCP/53, ACL o servidor configurado.
 
-##### Corrección
+###### <a id="corrección-1"></a>Corrección
 
 La corrección depende de la causa.
 
@@ -1393,11 +1382,11 @@ Networking@SecOpsMX:~$ getent hosts example.com
 
 *getent* es especialmente útil porque permite comprobar la resolución utilizando el mecanismo de resolución configurado por el sistema y no solamente una consulta directa a un servidor.
 
-##### Validación
+###### <a id="validación-1"></a>Validación
 
 La validación debe realizarse en tres niveles:
 
-```
+```text
 IP directa
 ↓
 DNS directo
@@ -1415,7 +1404,7 @@ Networking@SecOpsMX:~$ getent hosts example.com
 
 Si los tres funcionan, se ha demostrado conectividad IP, servicio DNS e integración del resolvedor local.
 
-#### Aprendizaje
+##### <a id="aprendizaje-1"></a>Aprendizaje
 
 Un fallo de resolución de nombres y una pérdida de conectividad son problemas distintos, y confundirlos desvía el diagnóstico.
 
@@ -1429,17 +1418,17 @@ falle no demuestra automáticamente que la red esté caída.
 
 La prueba debe separar IP, *routing*, transporte, DNS, resolvedor local y aplicación.
 
-#### CASO DE ESTUDIO 3
+##### <a id="caso-de-estudio-3"></a>CASO DE ESTUDIO 3
 
-### AGOTAMIENTO DE LA TABLA DE VECINOS ARP
+#### <a id="agotamiento-de-la-tabla-de-vecinos-arp"></a>AGOTAMIENTO DE LA TABLA DE VECINOS ARP
 
-#### Contexto
+##### <a id="contexto-2"></a>Contexto
 
 Las redes grandes pueden generar un número considerable de vecinos IPv4. *Linux* mantiene información de vecinos mediante la infraestructura de *neighbor tables*.
 
 En IPv4, ARP es el mecanismo que permite resolver IP → MAC. Una tabla de vecinos excesivamente grande puede producir errores de resolución.
 
-##### Evidencia
+###### <a id="evidencia"></a>Evidencia
 
 Comprobar:
 
@@ -1467,11 +1456,11 @@ Networking@SecOpsMX:~$ dmesg | grep -i 'neighbor'
 
 Un mensaje característico de agotamiento es:
 
-```
+```text
 neighbor table overflow!
 ```
 
-#### Incidente documentado
+##### <a id="incidente-documentado"></a>Incidente documentado
 
 OpenAI documentó públicamente un incidente de infraestructura de Kubernetes durante el escalamiento de un clúster a más de 2 500 nodos (*Scaling Kubernetes to 2,500 nodes*, 18 de enero de 2018).
 
@@ -1479,7 +1468,7 @@ Entre los síntomas apareció un problema de tabla de vecinos y el *kernel* regi
 
 La corrección aplicada incluyó aumentar los umbrales de *garbage collection*:
 
-```
+```text
 net.ipv4.neigh.default.gc_thresh1 = 80000
 net.ipv4.neigh.default.gc_thresh2 = 90000
 net.ipv4.neigh.default.gc_thresh3 = 100000
@@ -1487,7 +1476,7 @@ net.ipv4.neigh.default.gc_thresh3 = 100000
 
 La experiencia documentada es un ejemplo real de cómo una limitación de una estructura de red del *kernel* puede convertirse en un problema de conectividad de una infraestructura distribuida.
 
-##### Diagnóstico
+###### <a id="diagnóstico-1"></a>Diagnóstico
 
 Primero:
 
@@ -1509,13 +1498,13 @@ Networking@SecOpsMX:~$ sysctl -a 2>/dev/null | grep 'neigh.*gc_thresh'
 
 Debe evitarse asumir que los valores predeterminados son iguales en todos los *kernels* y distribuciones.
 
-#### Análisis de causa
+##### <a id="análisis-de-causa"></a>Análisis de causa
 
 Aumentar los límites puede resolver la presión inmediata, pero no determina por qué existen tantos vecinos. Deben investigarse tamaño del dominio L2, número de *hosts*, número de *pods*, CNI, VXLAN, *bridges*, subredes ARP, *broadcast*, diseño de Kubernetes y segmentación.
 
 Un crecimiento anormal de la tabla puede ser consecuencia de una arquitectura L2 demasiado extensa.
 
-#### Corrección
+##### <a id="corrección-2"></a>Corrección
 
 Si la cantidad de vecinos es legítima y el sistema necesita soportarla, pueden ajustarse los umbrales. Ejemplo:
 
@@ -1527,7 +1516,7 @@ Networking@SecOpsMX:~$ sudo sysctl -w net.ipv4.neigh.default.gc_thresh3=100000
 
 Estos valores corresponden al caso documentado por OpenAI y no deben copiarse automáticamente a cualquier sistema. Primero debe verificarse que el dimensionamiento sea apropiado.
 
-##### Validación
+###### <a id="validación-2"></a>Validación
 
 Después de la modificación:
 
@@ -1549,24 +1538,24 @@ Networking@SecOpsMX:~$ ping -c 3 HOST
 
 En una infraestructura Kubernetes deben comprobarse también DNS, *service discovery*, comunicación *pod-to-pod*, comunicación *pod-to-service* y salida externa.
 
-#### Aprendizaje
+##### <a id="aprendizaje-2"></a>Aprendizaje
 
-Confundir ambas estructuras conduce a aplicar una corrección incorrecta.Este caso es diferente de nf_conntrack.
+Confundir ambas estructuras conduce a aplicar una corrección incorrecta. Este caso es diferente de nf_conntrack.
 
 Ambos pueden parecer problemas de “tabla llena”, pero representan estructuras diferentes:
 
 - nf_conntrack → seguimiento de conexiones y estado de *firewall*/*NAT*.
 - neighbor table → resolución y estado de vecinos de capa de enlace.
 
-#### CASO DE ESTUDIO 4
+##### <a id="caso-de-estudio-4"></a>CASO DE ESTUDIO 4
 
-### ROUTING ASIMÉTRICO, PBR, RP_FILTER Y FIREWALL CON ESTADO
+#### <a id="routing-asimétrico-pbr-rp_filter-y-firewall-con-estado"></a>ROUTING ASIMÉTRICO, PBR, RP_FILTER Y FIREWALL CON ESTADO
 
-#### Contexto
+##### <a id="contexto-3"></a>Contexto
 
 Una organización utiliza dos enlaces de salida:
 
-```
+```text
 ISP-A
 ISP-B
 ```
@@ -1575,7 +1564,7 @@ El tráfico puede salir por ISP-A y regresar por ISP-B.
 
 Desde la perspectiva del *routing*:
 
-```
+```text
 IDA: Cliente → Router → ISP-A → Internet
 RETORNO: Internet → ISP-B → Router → Cliente
 ```
@@ -1584,7 +1573,7 @@ Esto constituye *routing* asimétrico.
 
 La asimetría no es automáticamente incorrecta, pero puede entrar en conflicto con mecanismos de filtrado de ruta inversa y con *firewalls* que mantienen estado.
 
-##### Observación
+###### <a id="observación"></a>Observación
 
 En el *router*:
 
@@ -1613,7 +1602,7 @@ Networking@SecOpsMX:~$ ip route show table 200
 
 Debe determinarse qué tabla se utiliza para cada flujo.
 
-##### Consulta de routing
+###### <a id="consulta-de-routing"></a>Consulta de routing
 
 Por ejemplo:
 
@@ -1629,7 +1618,7 @@ Networking@SecOpsMX:~$ ip route get 198.51.100.20 from 192.168.10.50 mark 0x2
 
 Los rangos 198.51.100.0/24 y 203.0.113.0/24 están reservados para documentación y son apropiados para laboratorios.
 
-##### rp_filter
+###### <a id="rp_filter"></a>rp_filter
 
 *Linux* dispone de *Reverse Path Filtering*.
 
@@ -1652,7 +1641,7 @@ En modo flexible se acepta que exista una ruta hacia el origen aunque utilice ot
 
 En redes con *routing* asimétrico puede ser necesario revisar rp_filter, pero esa revisión es una hipótesis que debe confirmarse con evidencia: la presencia del filtro no basta para señalarlo como causa raíz.
 
-##### Captura en ambos enlaces
+###### <a id="captura-en-ambos-enlaces"></a>Captura en ambos enlaces
 
 En ISP-A:
 
@@ -1668,7 +1657,7 @@ Networking@SecOpsMX:~$ sudo tcpdump -ni eth2 host 198.51.100.20
 
 La evidencia debe responder: ¿por dónde sale?, ¿por dónde regresa?, ¿llega al *router*?, ¿llega a la interfaz interna?
 
-##### Firewall con estado
+###### <a id="firewall-con-estado"></a>Firewall con estado
 
 Comprobar:
 
@@ -1684,11 +1673,11 @@ Networking@SecOpsMX:~$ sudo conntrack -L
 
 Una entrada INVALID admite múltiples causas y, por sí sola, no prueba que exista *routing* asimétrico. El diagnóstico correcto consiste en correlacionar captura de tráfico, tabla de rutas, reglas de política, estado de *conntrack* y rp_filter.
 
-#### Corrección
+##### <a id="corrección-3"></a>Corrección
 
 La solución arquitectónica preferida consiste en hacer que la selección de ruta sea coherente. Por ejemplo:
 
-```
+```text
 origen/red interna
 ↓
 regla ip rule
@@ -1714,7 +1703,7 @@ Los valores deben ajustarse al modelo de seguridad de la organización.
 
 El modo flexible reduce el descarte de paquetes por rp_filter, pero no sustituye un diseño correcto de *Policy Based Routing*: la causa del retorno asimétrico permanece.
 
-##### Validación
+###### <a id="validación-3"></a>Validación
 
 Comprobar:
 
@@ -1745,21 +1734,21 @@ Networking@SecOpsMX:~$ ssh
 Networking@SecOpsMX:~$ iperf3
 ```
 
-#### Aprendizaje
+##### <a id="aprendizaje-3"></a>Aprendizaje
 
 La lección de este caso es que una red puede tener enlace activo, ruta existente y paquetes visibles, y aun así fallar porque distintos componentes toman decisiones incompatibles. El diagnóstico requiere observar la interacción entre *routing*, PBR, rp_filter, *conntrack*, NAT y *firewall*.
 
-#### CASO DE ESTUDIO 5
+##### <a id="caso-de-estudio-5"></a>CASO DE ESTUDIO 5
 
-### SATURACIÓN DE NF_CONNTRACK
+#### <a id="saturación-de-nf_conntrack"></a>SATURACIÓN DE NF_CONNTRACK
 
-#### Contexto
+##### <a id="contexto-4"></a>Contexto
 
 Un *router* *Linux* que realiza NAT y *firewall* empieza a rechazar o degradar nuevas conexiones. Pueden observarse síntomas como nuevas conexiones que fallan, conexiones existentes que pueden continuar durante cierto tiempo, DNS con fallos intermitentes o HTTP que falla de forma irregular.
 
 Una posible causa es el agotamiento de la tabla de seguimiento de conexiones.
 
-##### Inspección inicial
+###### <a id="inspección-inicial"></a>Inspección inicial
 
 Comprobar el límite:
 
@@ -1769,7 +1758,7 @@ Networking@SecOpsMX:~$ sysctl net.netfilter.nf_conntrack_max
 
 Ejemplo de laboratorio:
 
-```
+```text
 net.netfilter.nf_conntrack_max = 65536
 ```
 
@@ -1787,7 +1776,7 @@ Networking@SecOpsMX:~$ sudo conntrack -S
 
 puede aportar información sobre el estado del subsistema.
 
-##### Inspección del kernel
+###### <a id="inspección-del-kernel"></a>Inspección del kernel
 
 Buscar mensajes:
 
@@ -1807,7 +1796,7 @@ Su relación con las estructuras internas de *hash* depende de la configuración
 
 Un valor concreto de estos parámetros solo es válido para el sistema, el *kernel* y la carga en los que se midió.
 
-##### Determinación del tráfico
+###### <a id="determinación-del-tráfico"></a>Determinación del tráfico
 
 Contar conexiones TCP:
 
@@ -1829,13 +1818,13 @@ Networking@SecOpsMX:~$ sudo tcpdump -ni any 'tcp[tcpflags] & tcp-syn != 0'
 
 Si llegan grandes cantidades de nuevas conexiones y la tabla permanece próxima al límite, debe investigarse el origen.
 
-#### Hipótesis
+##### <a id="hipótesis"></a>Hipótesis
 
 Las causas pueden incluir muchas conexiones legítimas, NAT masivo, *timeouts* demasiado largos, aplicación que abre demasiadas conexiones, escaneo o tráfico no deseado, DoS o máquina mal configurada.
 
 Antes de aumentar nf_conntrack_max conviene determinar por qué se alcanzó el límite: si el consumo proviene de un ataque o de conexiones que no se liberan, ampliar la tabla solo posterga el agotamiento y consume más memoria del *kernel*.
 
-#### Corrección
+##### <a id="corrección-4"></a>Corrección
 
 Si la carga es legítima y existe memoria suficiente, puede aumentarse el límite de manera dimensionada:
 
@@ -1853,7 +1842,7 @@ Networking@SecOpsMX:~$ sysctl net.netfilter.nf_conntrack_tcp_timeout_established
 
 Una reducción excesiva del *timeout* de conexiones establecidas puede terminar prematuramente sesiones legítimas de larga duración. La modificación de parámetros internos como *hashsize* es una intervención avanzada y depende del *kernel*, del módulo y de cómo se haya creado la estructura de seguimiento; no es una corrección genérica.
 
-##### Validación
+###### <a id="validación-4"></a>Validación
 
 Después de corregir:
 
@@ -1882,17 +1871,17 @@ Networking@SecOpsMX:~$ sudo tcpdump -ni any tcp
 
 La prueba debe confirmar que nuevas conexiones pueden establecerse y que el consumo del recurso permanece dentro de límites razonables.
 
-#### Aprendizaje
+##### <a id="aprendizaje-4"></a>Aprendizaje
 
 Un *firewall* con estado no se limita a aplicar reglas lógicas: cada flujo que rastrea consume memoria y estructuras del *kernel*, de modo que el estado también es un recurso con límite.
 
 Por tanto: **firewall + NAT + conntrack = consumo de memoria y estructuras de estado **Una red puede tener reglas perfectamente correctas y aun así fallar porque el recurso utilizado para mantener el estado se agotó.
 
-## VALIDACIÓN FINAL DEL LABORATORIO
+### <a id="validación-final-del-laboratorio"></a>VALIDACIÓN FINAL DEL LABORATORIO
 
 Una implementación integral debe validarse desde el nivel inferior hacia el superior. La Tabla 15.3 resume las comprobaciones por capa.
 
-##### Capa de enlace
+###### <a id="capa-de-enlace-2"></a>Capa de enlace
 
 ```bash
 Networking@SecOpsMX:~$ ip link
@@ -1901,7 +1890,7 @@ Networking@SecOpsMX:~$ ip neigh
 
 Debe comprobarse que existen interfaces UP, enlaces disponibles y vecinos resolubles.
 
-##### Capa IP
+###### <a id="capa-ip"></a>Capa IP
 
 ```bash
 Networking@SecOpsMX:~$ ip addr
@@ -1911,7 +1900,7 @@ Networking@SecOpsMX:~$ ip route get DESTINO
 
 Debe comprobarse direccionamiento, prefijos, *gateway* y rutas.
 
-##### Routing
+###### <a id="routing"></a>Routing
 
 ```bash
 Networking@SecOpsMX:~$ ping
@@ -1921,7 +1910,7 @@ Networking@SecOpsMX:~$ traceroute
 
 Debe verificarse tanto ida como retorno.
 
-##### VLAN
+###### <a id="vlan-2"></a>VLAN
 
 ```bash
 Networking@SecOpsMX:~$ ip -d link
@@ -1930,7 +1919,7 @@ Networking@SecOpsMX:~$ sudo tcpdump -eni INTERFAZ vlan
 
 Debe comprobarse VLAN ID, *trunk* y segmentación.
 
-##### Firewall
+###### <a id="firewall"></a>Firewall
 
 ```bash
 Networking@SecOpsMX:~$ sudo nft list ruleset
@@ -1938,7 +1927,7 @@ Networking@SecOpsMX:~$ sudo nft list ruleset
 
 Deben verificarse políticas, reglas, contadores, NAT y *forwarding*.
 
-##### DHCP
+###### <a id="dhcp-1"></a>DHCP
 
 ```bash
 Networking@SecOpsMX:~$ sudo tcpdump -ni INTERFAZ port 67 or port 68
@@ -1946,7 +1935,7 @@ Networking@SecOpsMX:~$ sudo tcpdump -ni INTERFAZ port 67 or port 68
 
 Debe observarse el intercambio DISCOVER, OFFER, REQUEST y ACK.
 
-##### DNS
+###### <a id="dns-1"></a>DNS
 
 ```bash
 Networking@SecOpsMX:~$ resolvectl status
@@ -1954,14 +1943,14 @@ Networking@SecOpsMX:~$ dig example.com
 Networking@SecOpsMX:~$ getent hosts example.com
 ```
 
-##### MTU
+###### <a id="mtu"></a>MTU
 
 ```bash
 Networking@SecOpsMX:~$ tracepath DESTINO
 Networking@SecOpsMX:~$ ping -M do -s TAMAÑO DESTINO
 ```
 
-##### Aplicación
+###### <a id="aplicación"></a>Aplicación
 
 Finalmente deben probarse los servicios reales:
 
@@ -1973,7 +1962,7 @@ Networking@SecOpsMX:~$ iperf3
 
 o las aplicaciones concretas utilizadas por la organización.
 
-![](../assets/figuras/100101730000465000003590754A29B1.svg)
+![Tabla 15.3. Validación de la implementación por capas.](../../../assets/figuras/tabla-15-03.svg)
 
 Los cinco casos de *troubleshooting* muestran por qué una prueba aislada puede resultar engañosa.
 
@@ -1984,7 +1973,7 @@ Los cinco casos de *troubleshooting* muestran por qué una prueba aislada puede 
 
 Una red funcional debe demostrar que:
 
-```
+```text
 Ethernet
 ↓
 VLAN
@@ -1994,7 +1983,7 @@ IP
 
 La Tabla 15.4 resume los casos de estudio, el problema que plantea cada uno y la verificación que los diagnostica.
 
-```
+```text
 ↓
 ARP/Neighbor
 ↓
@@ -2015,7 +2004,7 @@ funcionan de manera coherente.
 
 La metodología profesional consiste, por tanto, en pasar de:
 
-#### “no funciona”
+##### <a id="no-funciona"></a>“no funciona”
 
 a una cadena verificable de evidencia:
 
@@ -2023,9 +2012,9 @@ síntoma → observación → hipótesis → prueba discriminante → causa raí
 
 La diferencia fundamental entre configurar una red y operar una red consiste precisamente en esa capacidad de demostrar, mediante mediciones y pruebas reproducibles, qué componente está funcionando, cuál está fallando y por qué.
 
-### Metodología aplicada en los casos de estudio
+#### <a id="metodología-aplicada-en-los-casos-de-estudio"></a>Metodología aplicada en los casos de estudio
 
-![](../assets/figuras/100112B600004650000031D7D437DABF.svg)
+![Tabla 15.4. Resumen de los casos de estudio.](../../../assets/figuras/tabla-15-04.svg)
 
 La metodología debe evitar modificar varios componentes simultáneamente. Si se cambia *routing*, *firewall*, MTU y DNS al mismo tiempo, se pierde la capacidad de determinar cuál modificación resolvió el problema.
 
@@ -2070,3 +2059,7 @@ La secuencia general de diagnóstico puede resumirse como:
 10\. ¿La aplicación funciona realmente?
 
 La práctica profesional consiste en modificar una variable controlada, volver a ejecutar la prueba discriminante y conservar evidencia antes y después. Esa disciplina de evidencia es el hilo conductor del libro: cada capa estudiada se verifica antes de pasar a la siguiente, y ningún cambio se da por válido hasta que una prueba correspondiente al servicio real lo confirma.
+
+---
+
+[← Anterior](17_tema_14.md) · [Mapa de conocimientos](00_mapa_conocimientos.md) · [Siguiente →](19_conclusion.md)

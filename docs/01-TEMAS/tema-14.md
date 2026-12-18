@@ -1,13 +1,8 @@
----
-title: "TEMA 14 · HERRAMIENTAS LINUX"
-description: "Herramientas Linux: iproute2, ss, netstat, routing, IP forwarding, NAT, nftables, iptables, diagnóstico de red, GNS3 y EVE-NG."
----
+[← Anterior](16_tema_13.md) · [Mapa de conocimientos](00_mapa_conocimientos.md) · [Siguiente →](18_tema_15.md)
 
-<p class="tema-eyebrow">TEMA 14</p>
+# <a id="tema-14"></a>TEMA 14
 
-# HERRAMIENTAS LINUX
-
-<p class="tema-meta"><span>6 secciones</span><span>5 figuras</span><span>5 tablas</span></p>
+## <a id="herramientas-linux"></a>HERRAMIENTAS LINUX
 
 *Linux* es uno de los sistemas operativos más utilizados en servidores, dispositivos de red embebidos, infraestructuras *cloud* y estaciones de trabajo de administración. Su presencia en entornos profesionales se debe, entre otros factores, a la estabilidad de su núcleo, la flexibilidad de su arquitectura y la amplia disponibilidad de herramientas para la administración, configuración y diagnóstico de redes.
 
@@ -15,7 +10,7 @@ Las herramientas estudiadas en el Tema 13 se abordan aquí desde la perspectiva 
 
 *Linux* proporciona un amplio conjunto de herramientas nativas que permiten configurar interfaces, administrar tablas de enrutamiento, supervisar conexiones, analizar tráfico y aplicar políticas de seguridad. La Figura 14.1 presenta el mapa de los subtemas.
 
-![](../assets/figuras/1000B74000005F8B000020D18540F6F2.svg)
+![Figura 14.1](../../../assets/figuras/figura-14-01.svg)
 
 Las herramientas de red comprenden tanto utilidades del espacio de usuario como funcionalidades implementadas directamente en el *kernel*. A través de ellas es posible gestionar direcciones IP, rutas, reglas de *firewall*, túneles, conexiones activas y parámetros avanzados de comunicación.
 
@@ -23,29 +18,24 @@ Las herramientas de red comprenden tanto utilidades del espacio de usuario como 
 
 Estas herramientas interactúan con la pila TCP/IP del *kernel* y permiten cubrir desde la configuración básica de una estación de trabajo hasta funciones de enrutamiento, filtrado y diagnóstico. El recorrido de este tema comienza con *iproute2* y *ss*, continúa con el enrutamiento y el filtrado mediante *nftables* e *iptables*, aborda el diagnóstico por capas y termina con la simulación y emulación de redes mediante GNS3 y EVE-NG.
 
-****
-
 > **Contexto de los ejemplos.** Los comandos de este tema se presentan para Linux. Muchos requieren privilegios de administrador (*sudo*) y utilidades específicas (por ejemplo, *iproute2*, *ethtool*, *nftables*). Conviene distinguir los comandos de **consulta** de los que **modifican** el sistema, y adaptar los nombres de interfaz y las direcciones al entorno real.
 
-## 14.1 IP / IPROUTE2
+### <a id="ip-iproute2"></a>14.1 IP / IPROUTE2
 
 *iproute2* es el conjunto moderno de utilidades de administración de red para *Linux*. Proporciona alternativas a varias herramientas históricas: el comando *ip* cubre tareas que antes se realizaban con *ifconfig*, *route*, *arp* y *vconfig*, mientras que *ss* sustituye muchos de los usos habituales de *netstat*. Estas utilidades ofrecen una administración coherente de interfaces, direcciones, rutas, vecinos y *sockets*.
 
 La herramienta principal del paquete es el comando *ip*, que permite configurar interfaces, asignar direcciones IP, gestionar rutas, crear túneles, administrar vecinos y aplicar políticas avanzadas de enrutamiento. A diferencia de varias herramientas tradicionales, las utilidades de *iproute2* utilizan principalmente Netlink para comunicarse con el *kernel*, lo que proporciona una administración más flexible y extensible de los recursos de red. La Figura 14.2 resume la relación entre el comando *ip*, Netlink y el *kernel*, mientras que la Tabla 14.1 recoge algunas de las herramientas heredadas y sus alternativas actuales.
 
-### Subcomandos principales
+#### <a id="subcomandos-principales"></a>Subcomandos principales
 
-#### ip addr
+##### <a id="ip-addr"></a>ip addr
 
 Permite consultar y administrar las direcciones IP asociadas a las interfaces de red.
 
-##### Mostrar todas las interfaces y sus direcciones IP:
+###### <a id="mostrar-todas-las-interfaces-y-sus-direcciones-ip"></a>Mostrar todas las interfaces y sus direcciones IP:
 
 ```bash
 Networking@SecOpsMX:~$ ip addr show
-```
-
-```
 1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue state UNKNOWN group default qlen 1000
 link/loopback 00:00:00:00:00:00 brd 00:00:00:00:00:00
 inet 127.0.0.1/8 scope host lo
@@ -60,16 +50,13 @@ inet6 fe80::a00:27ff:fe3e:4fa1/64 scope link
 valid_lft forever preferred_lft forever
 ```
 
-![](../assets/figuras/1000B5DC00005F8B000020D1333D2438.svg)
+![Figura 14.2](../../../assets/figuras/figura-14-02.svg)
 
-##### Asignar una dirección IP a una interfaz:
+###### <a id="asignar-una-dirección-ip-a-una-interfaz"></a>Asignar una dirección IP a una interfaz:
 
 ```bash
 Networking@SecOpsMX:~$ sudo ip addr add 192.168.1.21/24 dev eth0
 Networking@SecOpsMX:~$ ip addr show eth0
-```
-
-```
 2: eth0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc pfifo_fast state UP group default qlen 1000
 link/ether 08:00:27:3e:4f:a1 brd ff:ff:ff:ff:ff:ff
 inet 192.168.1.20/24 scope global eth0
@@ -84,16 +71,13 @@ En este ejemplo se agrega una segunda dirección IPv4 a la interfaz sin eliminar
 
 La dirección adicional aparece como *secondary*.
 
-![](../assets/figuras/1000E6E800004650000015EC6A009892.svg)
+![Tabla 14.1. Herramientas heredadas y su reemplazo en iproute2.](../../../assets/figuras/tabla-14-01.svg)
 
-##### Eliminar una dirección IP de una interfaz:
+###### <a id="eliminar-una-dirección-ip-de-una-interfaz"></a>Eliminar una dirección IP de una interfaz:
 
 ```bash
 Networking@SecOpsMX:~$ sudo ip addr del 192.168.1.21/24 dev eth0
 Networking@SecOpsMX:~$ ip addr show eth0
-```
-
-```
 2: eth0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc pfifo_fast state UP group default qlen 1000
 link/ether 08:00:27:3e:4f:a1 brd ff:ff:ff:ff:ff:ff
 inet 192.168.1.20/24 brd 192.168.1.255 scope global eth0
@@ -102,82 +86,64 @@ inet6 fe80::a00:27ff:fe3e:4fa1/64 scope link
 valid_lft forever preferred_lft forever
 ```
 
-#### ip link
+##### <a id="ip-link"></a>ip link
 
 Permite consultar y administrar el estado y diversos parámetros de las interfaces de red.
 
-##### Activar una interfaz:
+###### <a id="activar-una-interfaz"></a>Activar una interfaz:
 
 ```bash
 Networking@SecOpsMX:~$ sudo ip link set eth0 up
 Networking@SecOpsMX:~$ ip link show eth0
-```
-
-```
 2: eth0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc pfifo_fast state UP mode DEFAULT group default qlen 1000
 link/ether 08:00:27:3e:4f:a1 brd ff:ff:ff:ff:ff:ff
 ```
 
-##### Desactivar una interfaz:
+###### <a id="desactivar-una-interfaz"></a>Desactivar una interfaz:
 
 ```bash
 Networking@SecOpsMX:~$ sudo ip link set eth0 down
 Networking@SecOpsMX:~$ ip link show eth0
-```
-
-```
 2: eth0: <BROADCAST,MULTICAST> mtu 1500 qdisc pfifo_fast state DOWN mode DEFAULT group default qlen 1000
 link/ether 08:00:27:3e:4f:a1 brd ff:ff:ff:ff:ff:ff
 ```
 
-##### Modificar la MTU:
+###### <a id="modificar-la-mtu"></a>Modificar la MTU:
 
 ```bash
 Networking@SecOpsMX:~$ sudo ip link set eth0 mtu 9000
 Networking@SecOpsMX:~$ ip link show eth0
-```
-
-```
 2: eth0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 9000 qdisc pfifo_fast state UP mode DEFAULT group default qlen 1000
 link/ether 08:00:27:3e:4f:a1 brd ff:ff:ff:ff:ff:ff
 ```
 
 La modificación de la MTU debe realizarse considerando las capacidades de los dispositivos y los enlaces que intervienen en el trayecto. Una MTU de 9000 bytes se utiliza habitualmente en entornos compatibles con tramas gigantes (*jumbo frames*), pero no debe configurarse sin verificar que toda la ruta admite ese tamaño.
 
-##### Mostrar información de una interfaz específica:
+###### <a id="mostrar-información-de-una-interfaz-específica"></a>Mostrar información de una interfaz específica:
 
 ```bash
 Networking@SecOpsMX:~$ ip link show eth0
-```
-
-```
 2: eth0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc pfifo_fast state UP mode DEFAULT group default qlen 1000
 link/ether 08:00:27:3e:4f:a1 brd ff:ff:ff:ff:ff:ff
 ```
 
-#### ip route
+##### <a id="ip-route"></a>ip route
 
 Permite consultar y administrar la tabla de enrutamiento del sistema.
 
-##### Mostrar la tabla de enrutamiento:
+###### <a id="mostrar-la-tabla-de-enrutamiento"></a>Mostrar la tabla de enrutamiento:
 
 ```bash
 Networking@SecOpsMX:~$ ip route show
-```
-
-```
 default via 192.168.1.1 dev eth0
 192.168.1.0/24 dev eth0 proto kernel scope link src 192.168.1.20
 ```
 
-##### Agregar una ruta estática:
+###### <a id="agregar-una-ruta-estática"></a>Agregar una ruta estática:
 
 ```bash
 Networking@SecOpsMX:~$ sudo ip route add 10.0.0.0/8 via 192.168.1.254 dev eth0
 Networking@SecOpsMX:~$ ip route show
-```
-
-```
 default via 192.168.1.1 dev eth0
 192.168.1.0/24 dev eth0 proto kernel scope link src 192.168.1.20
 10.0.0.0/8 via 192.168.1.254 dev eth0
@@ -187,14 +153,11 @@ La ruta indica que los paquetes destinados a la red *10.0.0.0/8* deben enviarse 
 
 Para que pueda utilizarse, el siguiente salto debe ser alcanzable mediante la interfaz indicada.
 
-##### Agregar o reemplazar la ruta por defecto:
+###### <a id="agregar-o-reemplazar-la-ruta-por-defecto"></a>Agregar o reemplazar la ruta por defecto:
 
 ```bash
 Networking@SecOpsMX:~$ sudo ip route replace default via 192.168.1.1 dev eth0
 Networking@SecOpsMX:~$ ip route show
-```
-
-```
 default via 192.168.1.1 dev eth0
 192.168.1.0/24 dev eth0 proto kernel scope link src 192.168.1.20
 10.0.0.0/8 via 192.168.1.254 dev eth0
@@ -202,29 +165,23 @@ default via 192.168.1.1 dev eth0
 
 El comando *ip route replace* modifica una ruta existente o la crea si todavía no existe.
 
-##### Consultar la ruta utilizada hacia un destino específico:
+###### <a id="consultar-la-ruta-utilizada-hacia-un-destino-específico"></a>Consultar la ruta utilizada hacia un destino específico:
 
 ```bash
 Networking@SecOpsMX:~$ ip route get 8.8.8.8
-```
-
-```
 8.8.8.8 via 192.168.1.1 dev eth0 src 192.168.1.20 uid 1000
 ```
 
 Este comando permite conocer la ruta que seleccionaría el sistema para alcanzar un destino, incluida la interfaz de salida, el siguiente salto y la dirección de origen elegida.
 
-#### ip neigh
+##### <a id="ip-neigh"></a>ip neigh
 
 Permite consultar la tabla de vecinos utilizada por IPv4 mediante ARP y por IPv6 mediante NDP (*Neighbor Discovery Protocol*).
 
-##### Mostrar los vecinos conocidos:
+###### <a id="mostrar-los-vecinos-conocidos"></a>Mostrar los vecinos conocidos:
 
 ```bash
 Networking@SecOpsMX:~$ ip neigh show
-```
-
-```
 192.168.1.1 dev eth0 lladdr 00:11:22:33:44:55 REACHABLE
 192.168.1.100 dev eth0 lladdr a0:b1:c2:d3:e4:f5 STALE
 192.168.1.200 dev eth0 lladdr b2:c3:d4:e5:f6:a7 DELAY
@@ -236,19 +193,16 @@ Los estados reflejan la condición de las entradas de la tabla de vecinos:
 - **STALE:** la entrada existe, pero no se ha confirmado recientemente que siga siendo válida.
 - **DELAY:** el sistema espera antes de iniciar una nueva comprobación del vecino.
 
-#### ip rule
+##### <a id="ip-rule"></a>ip rule
 
 Permite consultar y administrar las reglas de la base de datos de políticas de enrutamiento (*Routing Policy Database*, RPDB).
 
 Estas reglas determinan qué tabla debe consultarse según criterios como la dirección de origen, la dirección de destino, las marcas de paquetes y otros selectores.
 
-##### Mostrar las reglas configuradas:
+###### <a id="mostrar-las-reglas-configuradas"></a>Mostrar las reglas configuradas:
 
 ```bash
 Networking@SecOpsMX:~$ ip rule show
-```
-
-```
 0: from all lookup local
 32766: from all lookup main
 32767: from all lookup default
@@ -260,15 +214,12 @@ Los cambios realizados con ip no persisten tras reiniciar. Para hacerlos permane
 
 Las reglas predeterminadas consultan las tablas *local*, *main* y *default*, respectivamente.
 
-#### Ejemplos prácticos
+##### <a id="ejemplos-prácticos"></a>Ejemplos prácticos
 
-##### Mostrar información detallada de la interfaz eth0:
+###### <a id="mostrar-información-detallada-de-la-interfaz-eth0"></a>Mostrar información detallada de la interfaz eth0:
 
 ```bash
 Networking@SecOpsMX:~$ ip addr show eth0
-```
-
-```
 2: eth0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc pfifo_fast state UP group default qlen 1000
 link/ether 08:00:27:3e:4f:a1 brd ff:ff:ff:ff:ff:ff
 inet 192.168.1.20/24 scope global eth0
@@ -277,31 +228,25 @@ inet6 fe80::a00:27ff:fe3e:4fa1/64 scope link
 valid_lft forever preferred_lft forever
 ```
 
-##### Mostrar la tabla de enrutamiento principal de IPv4:
+###### <a id="mostrar-la-tabla-de-enrutamiento-principal-de-ipv4"></a>Mostrar la tabla de enrutamiento principal de IPv4:
 
 ```bash
 Networking@SecOpsMX:~$ ip -4 route show table main
-```
-
-```
 default via 192.168.1.1 dev eth0
 10.0.0.0/8 via 192.168.1.254 dev eth0
 192.168.1.0/24 dev eth0 proto kernel scope link src 192.168.1.20
 ```
 
-##### Consultar la ruta utilizada hacia un destino específico:
+###### <a id="consultar-la-ruta-utilizada-hacia-un-destino-específico-1"></a>Consultar la ruta utilizada hacia un destino específico:
 
 ```bash
 Networking@SecOpsMX:~$ ip route get 8.8.8.8
-```
-
-```
 8.8.8.8 via 192.168.1.1 dev eth0 src 192.168.1.20 uid 1000
 ```
 
 > **Nota.** *ss* es la herramienta recomendada en sistemas actuales; *netstat* (paquete *net-tools*) se considera una alternativa heredada y puede no estar instalada por defecto.
 
-#### Ventajas de iproute2
+##### <a id="ventajas-de-iproute2"></a>Ventajas de iproute2
 
 - Soporte para IPv4 e IPv6.
 - Administración de múltiples tablas de enrutamiento.
@@ -310,19 +255,16 @@ Networking@SecOpsMX:~$ ip route get 8.8.8.8
 - Salidas adecuadas para automatización y procesamiento.
 - Desarrollo y mantenimiento continuos.
 
-## 14.2 SS / NETSTAT
+### <a id="ss-netstat"></a>14.2 SS / NETSTAT
 
 *ss* (*Socket Statistics*) es la herramienta moderna utilizada para inspeccionar *sockets* y conexiones de red en sistemas *Linux*. Sustituye muchas de las funciones habituales de la herramienta clásica *netstat*, especialmente en tareas de administración y diagnóstico.
 
 *ss* utiliza mecanismos del *kernel*, principalmente Netlink, para obtener información sobre los *sockets*. Esto permite realizar consultas eficientes incluso en sistemas con un elevado número de conexiones simultáneas. La herramienta permite visualizar conexiones activas, puertos en escucha, estados TCP, procesos asociados, temporizadores y estadísticas de memoria.
 
-##### Mostrar las conexiones TCP en escucha:
+###### <a id="mostrar-las-conexiones-tcp-en-escucha"></a>Mostrar las conexiones TCP en escucha:
 
 ```bash
 Networking@SecOpsMX:~$ ss -tln
-```
-
-```
 State Recv-Q Send-Q Local Address:Port Peer Address:Port
 LISTEN 0 128 0.0.0.0:22 0.0.0.0:*
 LISTEN 0 128 [::]:22 [::]:*
@@ -334,13 +276,10 @@ LISTEN 0 128 0.0.0.0:443 0.0.0.0:*
 - *-l* muestra los *sockets* en escucha.
 - *-n* evita la resolución de nombres y muestra direcciones y puertos numéricos.
 
-##### Consultar información de las conexiones TCP:
+###### <a id="consultar-información-de-las-conexiones-tcp"></a>Consultar información de las conexiones TCP:
 
 ```bash
 Networking@SecOpsMX:~$ ss -t -i
-```
-
-```
 State Recv-Q Send-Q Local Address:Port Peer Address:Port
 ESTAB 0 0 192.168.1.20:ssh 10.0.0.5:52234
 cubic wscale:7,7 rto:201 rtt:0.178/0.059 ato:40 mss:1448 pmtu:1500
@@ -349,15 +288,12 @@ cwnd:10 bytes_acked:1473 bytes_received:1473
 
 La opción *-i* presenta información interna de TCP, como parámetros de control de congestión, tiempos de retransmisión, RTT estimado, MSS y estado de la ventana de congestión. Los valores y campos disponibles dependen del *kernel* y de la conexión examinada.
 
-### Uso práctico de ss
+#### <a id="uso-práctico-de-ss"></a>Uso práctico de ss
 
-##### Mostrar puertos TCP y UDP en escucha junto con los procesos asociados:
+###### <a id="mostrar-puertos-tcp-y-udp-en-escucha-junto-con-los-procesos-asociados"></a>Mostrar puertos TCP y UDP en escucha junto con los procesos asociados:
 
 ```bash
 Networking@SecOpsMX:~$ sudo ss -tulpn
-```
-
-```
 Netid State Recv-Q Send-Q Local Address:Port Peer Address:Port Process
 udp UNCONN 0 0 0.0.0.0:68 0.0.0.0:* users:(("dhclient",pid=1345,fd=6))
 udp UNCONN 0 0 0.0.0.0:123 0.0.0.0:* users:(("ntpd",pid=1567,fd=5))
@@ -369,13 +305,10 @@ tcp LISTEN 0 128 *:443 *:* users:(("nginx",pid=1453,fd=7))
 
 La opción *-u* incluye *sockets* UDP y *-p* muestra los procesos asociados cuando se dispone de los permisos necesarios.
 
-##### Mostrar conexiones TCP establecidas:
+###### <a id="mostrar-conexiones-tcp-establecidas"></a>Mostrar conexiones TCP establecidas:
 
 ```bash
 Networking@SecOpsMX:~$ ss -tn state established
-```
-
-```
 State Recv-Q Send-Q Local Address:Port Peer Address:Port
 ESTAB 0 0 192.168.1.20:22 10.0.0.5:52234
 ESTAB 0 0 192.168.1.20:80 172.16.0.10:54321
@@ -383,13 +316,10 @@ ESTAB 0 0 192.168.1.20:443 203.0.113.5:45678
 ESTAB 0 0 192.168.1.20:3306 10.0.0.50:59876
 ```
 
-##### Filtrar conexiones cuyo puerto local sea 443:
+###### <a id="filtrar-conexiones-cuyo-puerto-local-sea-443"></a>Filtrar conexiones cuyo puerto local sea 443:
 
 ```bash
 Networking@SecOpsMX:~$ ss -tnp 'sport = :443'
-```
-
-```
 State Recv-Q Send-Q Local Address:Port Peer Address:Port Process
 ESTAB 0 0 192.168.1.20:443 203.0.113.5:45678 users:(("nginx",pid=1453,fd=12))
 ESTAB 0 0 192.168.1.20:443 203.0.113.6:50234 users:(("nginx",pid=1454,fd=10))
@@ -405,20 +335,17 @@ Networking@SecOpsMX:~$ ss -tnp 'dport = :443'
 
 La diferencia entre *sport* y *dport* depende del sentido de la comunicación que se desea consultar.
 
-##### Mostrar información detallada de temporizadores TCP:
+###### <a id="mostrar-información-detallada-de-temporizadores-tcp"></a>Mostrar información detallada de temporizadores TCP:
 
 ```bash
 Networking@SecOpsMX:~$ ss -to state established
-```
-
-```
 State Recv-Q Send-Q Local Address:Port Peer Address:Port Timer
 ESTAB 0 0 192.168.1.20:22 10.0.0.5:52234 timer:(keepalive,45sec,0)
 ESTAB 0 0 192.168.1.20:80 172.16.0.10:54321 timer:(on,450ms,0)
 ESTAB 0 0 192.168.1.20:443 203.0.113.5:45678 timer:(off,0sec,0)
 ```
 
-##### Mostrar estadísticas de memoria por socket:
+###### <a id="mostrar-estadísticas-de-memoria-por-socket"></a>Mostrar estadísticas de memoria por socket:
 
 ```bash
 Networking@SecOpsMX:~$ ss -tm
@@ -426,7 +353,7 @@ Networking@SecOpsMX:~$ ss -tm
 
 *ss -tm* muestra estadísticas de memoria asociadas a los *sockets* TCP. La salida depende del *kernel* y de las conexiones activas, por lo que no existe un resultado único que represente a todos los sistemas.
 
-#### Información disponible mediante ss
+##### <a id="información-disponible-mediante-ss"></a>Información disponible mediante ss
 
 - Conexiones TCP activas.
 - Conexiones UDP activas.
@@ -436,7 +363,7 @@ Networking@SecOpsMX:~$ ss -tm
 - Consumo de memoria por *socket*.
 - Estados y parámetros internos de la pila TCP.
 
-#### Ventajas de ss
+##### <a id="ventajas-de-ss"></a>Ventajas de ss
 
 - Mayor velocidad de ejecución en numerosas consultas.
 - Menor consumo de recursos en determinadas operaciones.
@@ -446,7 +373,7 @@ Networking@SecOpsMX:~$ ss -tm
 
 En sistemas *Linux* modernos, *ss* es una herramienta estándar para el análisis de conexiones y *sockets* de red, especialmente en servidores con una elevada densidad de conexiones.
 
-## 14.3 ROUTING EN LINUX
+### <a id="routing-en-linux"></a>14.3 ROUTING EN LINUX
 
 *Linux* incorpora capacidades nativas de enrutamiento que permiten utilizarlo como *router* de propósito general en entornos empresariales, laboratorios y proveedores de servicios.
 
@@ -456,33 +383,29 @@ El *kernel* de *Linux* se encarga de reenviar los paquetes de acuerdo con las ru
 
 Es importante distinguir ambas funciones: el reenvío de paquetes lo realiza el *kernel*, mientras que los protocolos dinámicos suelen ser gestionados por servicios del espacio de usuario, como FRRouting (FRR) o BIRD, que intercambian información de enrutamiento y actualizan las rutas del sistema.
 
-#### Habilitación de IP forwarding
+##### <a id="habilitación-de-ip-forwarding"></a>Habilitación de IP forwarding
 
 El reenvío IP (*IP forwarding*) permite que un sistema *Linux* procese paquetes destinados a otras redes y los transmita a través de sus interfaces de salida.
 
-##### Activación temporal para IPv4:
+###### <a id="activación-temporal-para-ipv4"></a>Activación temporal para IPv4:
 
 ```bash
 Networking@SecOpsMX:~$ sudo sysctl -w net.ipv4.ip_forward=1
 Networking@SecOpsMX:~$ cat /proc/sys/net/ipv4/ip_forward
-```
-
-```
 1
 ```
 
-##### Activación temporal para IPv6:
+###### <a id="activación-temporal-para-ipv6"></a>Activación temporal para IPv6:
 
 ```bash
 Networking@SecOpsMX:~$ sudo sysctl -w net.ipv6.conf.all.forwarding=1
 Networking@SecOpsMX:~$ cat /proc/sys/net/ipv6/conf/all/forwarding
-```
-
-```
 1
 ```
 
-##### Configuración permanente mediante un archivo de sysctl
+###### 
+
+###### <a id="configuración-permanente-mediante-un-archivo-de-sysctl"></a>Configuración permanente mediante un archivo de sysctl
 
 Una opción habitual consiste en crear un archivo específico dentro de */etc/sysctl.d/*.
 
@@ -492,7 +415,7 @@ Networking@SecOpsMX:~$ sudo nano /etc/sysctl.d/99-router.conf
 
 Contenido:
 
-```
+```text
 net.ipv4.ip_forward = 1
 net.ipv6.conf.all.forwarding = 1
 ```
@@ -508,9 +431,6 @@ Verificación:
 ```bash
 Networking@SecOpsMX:~$ sysctl net.ipv4.ip_forward
 Networking@SecOpsMX:~$ sysctl net.ipv6.conf.all.forwarding
-```
-
-```
 net.ipv4.ip_forward = 1
 net.ipv6.conf.all.forwarding = 1
 ```
@@ -519,11 +439,11 @@ También es posible configurar estos parámetros en */etc/sysctl.conf* y aplicar
 
 > **Consideración importante sobre IPv6:** al habilitar el reenvío IPv6, el comportamiento predeterminado del *kernel* respecto a la aceptación de anuncios de router (*Router Advertisements*, RA) cambia. Si una interfaz debe seguir aprendiendo rutas mediante RA mientras el sistema actúa como *router*, puede ser necesario configurar *accept_ra=2* en esa interfaz. Esta opción debe utilizarse únicamente cuando corresponda al diseño de red y a las políticas de seguridad.
 
-### Router Linux básico con NAT
+#### <a id="router-linux-básico-con-nat"></a>Router Linux básico con NAT
 
 En el siguiente ejemplo, la interfaz *eth0* conecta con una red externa y la interfaz *eth1* proporciona acceso a la red local. La Figura 14.3 muestra la topología.
 
-##### Configuración de interfaces:
+###### <a id="configuración-de-interfaces"></a>Configuración de interfaces:
 
 ```bash
 Networking@SecOpsMX:~$ sudo ip addr add 203.0.113.1/30 dev eth0
@@ -533,44 +453,32 @@ Networking@SecOpsMX:~$ sudo ip link set eth1 up
 Networking@SecOpsMX:~$ ip addr show eth0
 ```
 
-![](../assets/figuras/1000B53B00005F8B000020D1013636B8.svg)
+![Figura 14.3](../../../assets/figuras/figura-14-03.svg)
 
 > **Nota:** *203.0.113.0/24* pertenece a un bloque reservado para documentación y ejemplos. No debe utilizarse como direccionamiento público real en Internet.
 
-```
+```bash
 2: eth0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc pfifo_fast state UP group default qlen 1000
 inet 203.0.113.1/30 scope global eth0
 valid_lft forever preferred_lft forever
-```
-
-```bash
 Networking@SecOpsMX:~$ ip addr show eth1
-```
-
-```
 3: eth1: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc pfifo_fast state UP group default qlen 1000
 inet 192.168.1.1/24 scope global eth1
 valid_lft forever preferred_lft forever
 ```
 
-##### Habilitar el reenvío IPv4:
+###### <a id="habilitar-el-reenvío-ipv4"></a>Habilitar el reenvío IPv4:
 
 ```bash
 Networking@SecOpsMX:~$ sudo sysctl -w net.ipv4.ip_forward=1
-```
-
-```
 net.ipv4.ip_forward = 1
 ```
 
-##### Configurar NAT:
+###### <a id="configurar-nat"></a>Configurar NAT:
 
 ```bash
 Networking@SecOpsMX:~$ sudo iptables -t nat -A POSTROUTING -s 192.168.1.0/24 -o eth0 -j MASQUERADE
 Networking@SecOpsMX:~$ sudo iptables -t nat -L -n -v
-```
-
-```
 Chain POSTROUTING (policy ACCEPT 0 packets, 0 bytes)
 pkts bytes target prot opt in out source destination
 0 0 MASQUERADE all -- * eth0 192.168.1.0/24 0.0.0.0/0
@@ -578,7 +486,7 @@ pkts bytes target prot opt in out source destination
 
 La acción *MASQUERADE* sustituye la dirección IP de origen de los paquetes por la dirección de la interfaz de salida. Se utiliza habitualmente cuando la dirección de salida puede cambiar.
 
-##### Permitir el tráfico reenviado:
+###### <a id="permitir-el-tráfico-reenviado"></a>Permitir el tráfico reenviado:
 
 Si la política de la cadena *FORWARD* es restrictiva, también deben establecerse reglas que permitan el tránsito desde la red local hacia la red externa y el retorno de las conexiones establecidas.
 
@@ -587,16 +495,13 @@ Networking@SecOpsMX:~$ sudo iptables -A FORWARD -i eth1 -o eth0 -s 192.168.1.0/2
 Networking@SecOpsMX:~$ sudo iptables -A FORWARD -i eth0 -o eth1 -d 192.168.1.0/24 -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
 ```
 
-Las reglas deben colocarse antes de cualquier regla anterior que descarte ese tráfico.Su orden es importante porque las reglas de una cadena se procesan secuencialmente.
+Las reglas deben colocarse antes de cualquier regla anterior que descarte ese tráfico. Su orden es importante porque las reglas de una cadena se procesan secuencialmente.
 
-##### Configurar la ruta por defecto:
+###### <a id="configurar-la-ruta-por-defecto"></a>Configurar la ruta por defecto:
 
 ```bash
 Networking@SecOpsMX:~$ sudo ip route add default via 203.0.113.2 dev eth0
 Networking@SecOpsMX:~$ ip route show
-```
-
-```
 default via 203.0.113.2 dev eth0
 192.168.1.0/24 dev eth1 proto kernel scope link src 192.168.1.1
 203.0.113.0/30 dev eth0 proto kernel scope link src 203.0.113.1
@@ -606,7 +511,7 @@ Una vez completada la configuración, y siempre que existan conectividad, rutas 
 
 Una implementación de producción requiere reglas de filtrado completas, persistencia de configuración, supervisión, control de acceso y validación de las rutas de retorno.
 
-#### **Forwarding, rutas, filtrado y NAT son elementos distintos**
+##### <a id="forwarding-rutas-filtrado-y-nat-son-elementos-distintos"></a>**Forwarding, rutas, filtrado y NAT son elementos distintos**
 
 - [ ] **Forwarding:** habilitado (*net.ipv4.ip_forward*) para que el equipo reenvíe tráfico.
 - [ ] **Rutas:** existen rutas de ida y de retorno.
@@ -615,7 +520,7 @@ Una implementación de producción requiere reglas de filtrado completas, persis
 
 Activar el reenvío no configura por sí solo la política de filtrado ni garantiza la conectividad.
 
-## 14.4 NFTABLES / IPTABLES
+### <a id="nftables-iptables"></a>14.4 NFTABLES / IPTABLES
 
 Netfilter es el subsistema del *kernel* de *Linux* encargado del procesamiento, filtrado y manipulación de paquetes.
 
@@ -623,21 +528,18 @@ Sobre esta infraestructura operan herramientas como *iptables* y *nftables*, uti
 
 Durante años, *iptables* fue una de las principales interfaces de administración de Netfilter.
 
-![](../assets/figuras/1000B6E100005F8B000026839A21EC54.svg)
+![Figura 14.4](../../../assets/figuras/figura-14-04.svg)
 
 Actualmente, *nftables* es la alternativa recomendada para numerosas implementaciones modernas de *Linux*, debido a su arquitectura unificada y a sus capacidades para gestionar reglas, conjuntos y distintas familias de protocolos. La Figura 14.4 muestra los puntos de enganche (*hooks*) por los que atraviesa un paquete y las tablas asociadas a su procesamiento.
 
-### IPTABLES
+#### <a id="iptables"></a>IPTABLES
 
 *iptables* es una interfaz de administración de reglas de filtrado y NAT sobre Netfilter. Organiza las reglas mediante tablas y cadenas.
 
-##### Visualizar las reglas activas:
+###### <a id="visualizar-las-reglas-activas"></a>Visualizar las reglas activas:
 
 ```bash
 Networking@SecOpsMX:~$ sudo iptables -L -n -v
-```
-
-```
 Chain INPUT (policy DROP 0 packets, 0 bytes)
 pkts bytes target prot opt in out source destination
 156 12345 ACCEPT all -- * * 0.0.0.0/0 0.0.0.0/0 ctstate RELATED,ESTABLISHED
@@ -654,7 +556,7 @@ Chain OUTPUT (policy ACCEPT 0 packets, 0 bytes)
 pkts bytes target prot opt in out source destination
 ```
 
-#### Tablas principales
+##### <a id="tablas-principales"></a>Tablas principales
 
 - **filter:** se utiliza principalmente para aceptar, descartar o rechazar paquetes.
 - **nat:** se utiliza para realizar traducción de direcciones de red.
@@ -662,7 +564,7 @@ pkts bytes target prot opt in out source destination
 - **raw:** permite establecer reglas relacionadas con el seguimiento de conexiones.
 - **security:** permite aplicar mecanismos adicionales de seguridad cuando están disponibles.
 
-#### Cadenas principales
+##### <a id="cadenas-principales"></a>Cadenas principales
 
 Entre las cadenas utilizadas se encuentran:
 
@@ -678,35 +580,37 @@ Por ejemplo, *filter* utiliza principalmente *INPUT*, *OUTPUT* y *FORWARD*, mien
 
 Las reglas se evalúan secuencialmente dentro de cada cadena. Cuando un paquete coincide con una regla, se ejecuta la acción o *target* correspondiente. Según esa acción, el procesamiento puede continuar, terminar o transferirse a otra cadena.
 
-### Reglas básicas de firewall
+#### <a id="reglas-básicas-de-firewall"></a>Reglas básicas de firewall
 
 Los siguientes ejemplos muestran reglas habituales de filtrado. Se deben adaptar a la política de seguridad y a los servicios que realmente necesite el sistema.
 
-##### Permitir tráfico de la interfaz loopback:
+###### <a id="permitir-tráfico-de-la-interfaz-loopback"></a>Permitir tráfico de la interfaz loopback:
 
 ```bash
 Networking@SecOpsMX:~$ sudo iptables -A INPUT -i lo -j ACCEPT
 ```
 
-##### Permitir tráfico establecido y relacionado:
+###### <a id="permitir-tráfico-establecido-y-relacionado"></a>Permitir tráfico establecido y relacionado:
 
 ```bash
 Networking@SecOpsMX:~$ sudo iptables -A INPUT -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
 ```
 
-##### Permitir acceso SSH desde una dirección específica:
+###### <a id="permitir-acceso-ssh-desde-una-dirección-específica"></a>Permitir acceso SSH desde una dirección específica:
 
 ```bash
 Networking@SecOpsMX:~$ sudo iptables -A INPUT -p tcp --dport 22 -s 10.0.0.5 -j ACCEPT
 ```
 
-##### Permitir HTTP y HTTPS:
+###### 
+
+###### <a id="permitir-http-y-https"></a>Permitir HTTP y HTTPS:
 
 ```bash
 Networking@SecOpsMX:~$ sudo iptables -A INPUT -p tcp -m multiport --dports 80,443 -j ACCEPT
 ```
 
-##### Permitir ICMP:
+###### <a id="permitir-icmp"></a>Permitir ICMP:
 
 ```bash
 Networking@SecOpsMX:~$ sudo iptables -A INPUT -p icmp -j ACCEPT
@@ -716,7 +620,7 @@ Esta regla permite ICMPv4; no habilita ICMPv6.
 
 En sistemas IPv6 deben definirse también las reglas necesarias para mensajes de control, *Neighbor Discovery* y *Path MTU Discovery*.
 
-##### Definir políticas restrictivas por defecto:
+###### <a id="definir-políticas-restrictivas-por-defecto"></a>Definir políticas restrictivas por defecto:
 
 ```bash
 Networking@SecOpsMX:~$ sudo iptables -P INPUT DROP
@@ -729,21 +633,18 @@ Estas reglas corresponden a IPv4 cuando se utiliza *iptables*. Para administrar 
 
 En los sistemas que utilizan el *backend* nftables, ambas herramientas pueden funcionar mediante una capa de compatibilidad.
 
-#### Traducción de direcciones (NAT)
+##### <a id="traducción-de-direcciones-nat"></a>Traducción de direcciones (NAT)
 
-##### Configurar NAT de salida:
+###### <a id="configurar-nat-de-salida"></a>Configurar NAT de salida:
 
 ```bash
 Networking@SecOpsMX:~$ sudo iptables -t nat -A POSTROUTING -s 192.168.1.0/24 -o eth0 -j MASQUERADE
 ```
 
-##### Verificar las reglas NAT:
+###### <a id="verificar-las-reglas-nat"></a>Verificar las reglas NAT:
 
 ```bash
 Networking@SecOpsMX:~$ sudo iptables -t nat -L -n -v
-```
-
-```
 Chain PREROUTING (policy ACCEPT 0 packets, 0 bytes)
 pkts bytes target prot opt in out source destination
 0 0 DNAT tcp -- eth0 * 0.0.0.0/0 0.0.0.0/0 tcp dpt:8080 to:192.168.1.100:80
@@ -755,23 +656,20 @@ pkts bytes target prot opt in out source destination
 
 > **Prevención de bloqueos (*****lockout*****).** Antes de aplicar una política restrictiva (por ejemplo, descartar por defecto), trabaje desde una consola o en un entorno de laboratorio, o programe una reversión automática. Confirme que se permite el acceso de administración (SSH), mantenga una vía de acceso alternativa y valide las reglas tras aplicarlas.
 
-##### Persistencia de reglas:
+###### <a id="persistencia-de-reglas"></a>Persistencia de reglas:
 
 En distribuciones basadas en Debian o Ubuntu se puede utilizar el paquete *iptables-persistent* junto con *netfilter-persistent*.
 
 ```bash
 Networking@SecOpsMX:~$ sudo apt install iptables-persistent
 Networking@SecOpsMX:~$ sudo netfilter-persistent save
-```
-
-```
 run-parts: executing /usr/share/netfilter-persistent/plugins.d/15-ip4tables save
 run-parts: executing /usr/share/netfilter-persistent/plugins.d/25-ip6tables save
 ```
 
 El procedimiento de persistencia depende de la distribución y de la herramienta que administre el *firewall*. No debe suponerse que estos comandos son aplicables a todas las distribuciones de *Linux*.
 
-##### Redirigir tráfico TCP recibido en el puerto 8080 hacia un servidor interno:
+###### <a id="redirigir-tráfico-tcp-recibido-en-el-puerto-8080-hacia-un-servidor-interno"></a>Redirigir tráfico TCP recibido en el puerto 8080 hacia un servidor interno:
 
 ```bash
 Networking@SecOpsMX:~$ sudo iptables -t nat -A PREROUTING -i eth0 -p tcp --dport 8080 -j DNAT --to-destination 192.168.1.100:80
@@ -783,17 +681,14 @@ La primera regla realiza DNAT (*Destination Network Address Translation*), modif
 
 La segunda regla permite el tránsito del tráfico hacia el servidor y la tercera autoriza las respuestas correspondientes a conexiones establecidas o relacionadas. Estas reglas deben integrarse con las políticas de filtrado existentes y con las rutas de retorno del servidor interno.
 
-### NFTABLES
+#### <a id="nftables"></a>NFTABLES
 
 *nftables* proporciona una interfaz unificada para administrar reglas de filtrado y NAT para distintas familias de protocolos. Su arquitectura permite trabajar con IPv4, IPv6, ARP y otras familias mediante una sintaxis coherente. Las reglas se procesan mediante la infraestructura Netfilter y pueden aprovechar estructuras como conjuntos (*sets*) y mapas (*maps*) para simplificar configuraciones complejas.
 
-##### Visualizar la configuración activa:
+###### <a id="visualizar-la-configuración-activa"></a>Visualizar la configuración activa:
 
 ```bash
 Networking@SecOpsMX:~$ sudo nft list ruleset
-```
-
-```
 table inet filter {
 chain input {
 type filter hook input priority 0; policy drop;
@@ -829,44 +724,44 @@ En el ejemplo anterior:
 
 Las políticas reales deben adaptarse a los servicios, interfaces, protocolos y necesidades de seguridad del sistema. En particular, una política IPv6 restrictiva debe preservar los mensajes ICMPv6 necesarios para *Neighbor Discovery* y *Path MTU Discovery*.
 
-##### Crear una tabla:
+###### <a id="crear-una-tabla"></a>Crear una tabla:
 
 ```bash
 Networking@SecOpsMX:~$ sudo nft add table inet filter
 ```
 
-##### Crear una cadena de entrada:
+###### <a id="crear-una-cadena-de-entrada"></a>Crear una cadena de entrada:
 
 ```bash
 Networking@SecOpsMX:~$ sudo nft add chain inet filter input '{ type filter hook input priority 0; policy drop; }'
 ```
 
-##### Permitir tráfico local:
+###### <a id="permitir-tráfico-local"></a>Permitir tráfico local:
 
 ```bash
 Networking@SecOpsMX:~$ sudo nft add rule inet filter input iif "lo" accept
 ```
 
-##### Permitir conexiones establecidas:
+###### <a id="permitir-conexiones-establecidas"></a>Permitir conexiones establecidas:
 
 ```bash
 Networking@SecOpsMX:~$ sudo nft add rule inet filter input ct state established,related accept
 ```
 
-##### Permitir mensajes ICMP y habilitar los mensajes de control IPv6:
+###### <a id="permitir-mensajes-icmp-y-habilitar-los-mensajes-de-control-ipv6"></a>Permitir mensajes ICMP y habilitar los mensajes de control IPv6:
 
 ```bash
 Networking@SecOpsMX:~$ sudo nft add rule inet filter input ip protocol icmp accept
 Networking@SecOpsMX:~$ sudo nft add rule inet filter input meta l4proto ipv6-icmp accept
 ```
 
-##### Permitir SSH:
+###### <a id="permitir-ssh"></a>Permitir SSH:
 
 ```bash
 Networking@SecOpsMX:~$ sudo nft add rule inet filter input tcp dport 22 accept
 ```
 
-##### Permitir HTTP y HTTPS:
+###### <a id="permitir-http-y-https-1"></a>Permitir HTTP y HTTPS:
 
 ```bash
 Networking@SecOpsMX:~$ sudo nft add rule inet filter input tcp dport '{ 80, 443 }' accept
@@ -874,13 +769,10 @@ Networking@SecOpsMX:~$ sudo nft add rule inet filter input tcp dport '{ 80, 443 
 
 > **Nota operativa:** los comandos para crear la tabla y las cadenas se muestran como una secuencia de configuración inicial. Si la tabla o la cadena ya existen, volver a ejecutar *add table* o *add chain* puede producir un error. Antes de aplicar los comandos, compruebe el estado del *ruleset* y adapte las operaciones a la configuración existente.
 
-##### Verificar las reglas aplicadas:
+###### <a id="verificar-las-reglas-aplicadas"></a>Verificar las reglas aplicadas:
 
 ```bash
 Networking@SecOpsMX:~$ sudo nft list chain inet filter input
-```
-
-```
 table inet filter {
 chain input {
 type filter hook input priority 0; policy drop;
@@ -899,35 +791,32 @@ A diferencia de la organización tradicional de *iptables*, en *nftables* las ta
 
 La organización jerárquica de tablas, cadenas, reglas y políticas en *nftables* se representa en el **Anexo IX**.
 
-#### Uso de conjuntos (sets)
+##### <a id="uso-de-conjuntos-sets"></a>Uso de conjuntos (sets)
 
 Los conjuntos permiten agrupar múltiples elementos y utilizarlos en una misma regla. Son útiles para administrar listas de direcciones, puertos y otros criterios de filtrado.
 
-##### Crear un conjunto:
+###### <a id="crear-un-conjunto"></a>Crear un conjunto:
 
 ```bash
 Networking@SecOpsMX:~$ sudo nft add set inet filter blacklist '{ type ipv4_addr; }'
 ```
 
-##### Agregar direcciones IP:
+###### <a id="agregar-direcciones-ip"></a>Agregar direcciones IP:
 
 ```bash
 Networking@SecOpsMX:~$ sudo nft add element inet filter blacklist '{ 1.2.3.4, 5.6.7.8, 10.0.0.100 }'
 ```
 
-##### Bloquear las direcciones incluidas en el conjunto:
+###### <a id="bloquear-las-direcciones-incluidas-en-el-conjunto"></a>Bloquear las direcciones incluidas en el conjunto:
 
 ```bash
 Networking@SecOpsMX:~$ sudo nft add rule inet filter input ip saddr @blacklist drop
 ```
 
-##### Verificar el conjunto:
+###### <a id="verificar-el-conjunto"></a>Verificar el conjunto:
 
 ```bash
 Networking@SecOpsMX:~$ sudo nft list set inet filter blacklist
-```
-
-```
 table inet filter {
 set blacklist {
 type ipv4_addr
@@ -936,33 +825,30 @@ elements = { 1.2.3.4, 5.6.7.8, 10.0.0.100 }
 }
 ```
 
-#### NAT con nftables
+##### <a id="nat-con-nftables"></a>NAT con nftables
 
-##### Crear la tabla NAT:
+###### <a id="crear-la-tabla-nat"></a>Crear la tabla NAT:
 
 ```bash
 Networking@SecOpsMX:~$ sudo nft add table ip nat
 ```
 
-##### Crear la cadena postrouting:
+###### <a id="crear-la-cadena-postrouting"></a>Crear la cadena postrouting:
 
 ```bash
 Networking@SecOpsMX:~$ sudo nft add chain ip nat postrouting '{ type nat hook postrouting priority 100; }'
 ```
 
-##### Aplicar NAT de salida:
+###### <a id="aplicar-nat-de-salida"></a>Aplicar NAT de salida:
 
 ```bash
 Networking@SecOpsMX:~$ sudo nft add rule ip nat postrouting oifname "eth0" ip saddr 192.168.1.0/24 masquerade
 ```
 
-##### Verificar la configuración NAT:
+###### <a id="verificar-la-configuración-nat"></a>Verificar la configuración NAT:
 
 ```bash
 Networking@SecOpsMX:~$ sudo nft list table ip nat
-```
-
-```
 table ip nat {
 chain postrouting {
 type nat hook postrouting priority 100;
@@ -975,7 +861,7 @@ En este ejemplo se utiliza la familia *ip*, por lo que la regla aplica NAT a tr�
 
 El uso de NAT no sustituye la necesidad de habilitar el reenvío IP ni de permitir el tráfico correspondiente en las cadenas de filtrado.
 
-##### Guardar la configuración:
+###### <a id="guardar-la-configuración"></a>Guardar la configuración:
 
 ```bash
 Networking@SecOpsMX:~$ sudo sh -c 'nft list ruleset > /etc/nftables.conf'
@@ -989,13 +875,13 @@ El archivo */etc/nftables.conf* es una ubicación habitual en determinadas distr
 
 En algunos escenarios se utiliza *flush ruleset* al inicio de un archivo de configuración para reemplazar el conjunto de reglas existente. Sin embargo, esta instrucción elimina todas las tablas y reglas administradas por Netfilter, por lo que puede interferir con servicios que también gestionen el *firewall*. Solo debe utilizarse cuando se conozca y controle el alcance completo de la configuración.
 
-#### Comparación entre iptables y nftables
+##### <a id="comparación-entre-iptables-y-nftables"></a>Comparación entre iptables y nftables
 
 La Tabla 14.2 contrasta *iptables* y *nftables* en arquitectura, organización, familias de protocolos, evaluación de reglas, administración y situación actual. Debe identificarse qué herramienta o servicio administra realmente las reglas del sistema. La combinación de distintos administradores de *firewall* puede generar interacciones inesperadas, reglas duplicadas o bloqueos de tráfico.
 
-![](../assets/figuras/1000FA4D000046500000281F01A5BEA0.svg)
+![Tabla 14.2. Comparación entre iptables y nftables.](../../../assets/figuras/tabla-14-02.svg)
 
-#### Aplicaciones habituales
+##### <a id="aplicaciones-habituales"></a>Aplicaciones habituales
 
 - *Firewalls* perimetrales.
 - NAT y publicación de servicios.
@@ -1006,7 +892,7 @@ La Tabla 14.2 contrasta *iptables* y *nftables* en arquitectura, organización, 
 
 Aunque *iptables* continúa presente en numerosos sistemas heredados, *nftables* representa la evolución de la interfaz de administración de Netfilter y es una opción recomendada para numerosos despliegues modernos. La Figura 14.4 presenta la arquitectura de procesamiento de paquetes mediante los puntos de enganche de Netfilter. La organización de las reglas y las cadenas de *nftables* se desarrolla también en el **Anexo IX**.
 
-## 14.5 DIAGNÓSTICO DE RED EN LINUX
+### <a id="diagnóstico-de-red-en-linux"></a>14.5 DIAGNÓSTICO DE RED EN LINUX
 
 La capacidad para diagnosticar problemas de red de forma rápida y sistemática es una de las habilidades más importantes para administradores de sistemas e ingenieros de redes. *Linux* incorpora un amplio conjunto de herramientas que permiten analizar el funcionamiento de la red desde la capa física hasta la capa de aplicación.
 
@@ -1014,17 +900,14 @@ Un proceso de diagnóstico eficaz debe seguir una metodología estructurada y ut
 
 Los comandos ping, traceroute, tcpdump e iperf3 ya se explicaron en el Tema 13; en este tema se aplican como parte del método por capas y no se repite su fundamento.
 
-### ETHTOOL
+#### <a id="ethtool"></a>ETHTOOL
 
 *Ethtool* es una utilidad especializada en interfaces Ethernet. Permite consultar y modificar determinados parámetros físicos y de enlace, así como obtener estadísticas avanzadas del adaptador de red.
 
-##### Mostrar información general de una interfaz:
+###### <a id="mostrar-información-general-de-una-interfaz"></a>Mostrar información general de una interfaz:
 
 ```bash
 Networking@SecOpsMX:~$ ethtool eth0
-```
-
-```
 Settings for eth0:
 Supported ports: [ TP ]
 Supported link modes: 10baseT/Half 10baseT/Full
@@ -1047,13 +930,10 @@ MDI-X: on (auto)
 Link detected: yes
 ```
 
-##### Consultar estadísticas avanzadas:
+###### <a id="consultar-estadísticas-avanzadas"></a>Consultar estadísticas avanzadas:
 
 ```bash
 Networking@SecOpsMX:~$ ethtool -S eth0
-```
-
-```
 NIC statistics:
 tx_packets: 1045321
 rx_packets: 985643
@@ -1073,13 +953,10 @@ La salida de *ethtool -S* depende del controlador y del adaptador de red.
 
 Los nombres de los contadores no son necesariamente iguales en todos los dispositivos, por lo que deben interpretarse de acuerdo con la documentación del fabricante y del controlador utilizado.
 
-##### Consultar capacidades de offloading:
+###### <a id="consultar-capacidades-de-offloading"></a>Consultar capacidades de offloading:
 
 ```bash
 Networking@SecOpsMX:~$ ethtool -k eth0
-```
-
-```
 Features for eth0:
 rx-checksumming: on
 tx-checksumming: on
@@ -1096,31 +973,25 @@ large-receive-offload: off [fixed]
 
 Los mecanismos de *offloading* permiten delegar determinadas operaciones de procesamiento de paquetes al adaptador de red, reduciendo la carga de trabajo del procesador principal. Su disponibilidad depende del dispositivo, el controlador y la configuración del sistema.
 
-### NETCAT
+#### <a id="netcat"></a>NETCAT
 
 *Netcat* (*nc*) es una herramienta multipropósito utilizada para realizar pruebas de conectividad TCP y UDP, así como para establecer conexiones sencillas entre sistemas.
 
 > **Uso responsable.** Los ejemplos de *listener* y cliente deben ejecutarse como pruebas en un entorno controlado. Conviene indicar siempre el puerto y la interfaz en la que se escucha, y cerrar el *listener* al terminar.
 
-##### Verificar si un puerto TCP está accesible:
+###### <a id="verificar-si-un-puerto-tcp-está-accesible"></a>Verificar si un puerto TCP está accesible:
 
 ```bash
 Networking@SecOpsMX:~$ nc -zv 192.168.1.1 22
-```
-
-```
 Connection to 192.168.1.1 22 port [tcp/ssh] succeeded!
 ```
 
 La opción *-z* realiza una comprobación sin intercambiar datos de aplicación y *-v* muestra información detallada sobre el resultado.
 
-##### Comprobar un rango de puertos TCP:
+###### <a id="comprobar-un-rango-de-puertos-tcp"></a>Comprobar un rango de puertos TCP:
 
 ```bash
 Networking@SecOpsMX:~$ nc -zv 192.168.1.1 20-25
-```
-
-```
 Connection to 192.168.1.1 22 port [tcp/ssh] succeeded!
 nc: connect to 192.168.1.1 port 20 (tcp) failed: Connection refused
 nc: connect to 192.168.1.1 port 21 (tcp) failed: Connection refused
@@ -1131,7 +1002,7 @@ nc: connect to 192.168.1.1 port 25 (tcp) failed: Connection refused
 
 Un resultado *Connection refused* suele indicar que el destino respondió, pero no hay un servicio aceptando conexiones en ese puerto o existe una política que las rechaza. Un tiempo de espera agotado puede indicar filtrado, pérdida de conectividad o ausencia de respuesta.
 
-##### Crear un servidor temporal:
+###### <a id="crear-un-servidor-temporal"></a>Crear un servidor temporal:
 
 ```bash
 Networking@SecOpsMX:~$ nc -l 9000
@@ -1139,7 +1010,7 @@ Networking@SecOpsMX:~$ nc -l 9000
 
 El comando queda en espera de conexiones entrantes al puerto 9000, según las características de la implementación de Netcat instalada.
 
-##### Conectar desde otro equipo:
+###### <a id="conectar-desde-otro-equipo"></a>Conectar desde otro equipo:
 
 ```bash
 Networking@SecOpsMX:~$ nc 192.168.1.1 9000
@@ -1163,11 +1034,11 @@ Notas:
 
 Debe consultarse el *backend* de *firewall* activo antes de elegir entre *nft* e *iptables*.
 
-### Metodología de diagnóstico
+#### <a id="metodología-de-diagnóstico"></a>Metodología de diagnóstico
 
 La resolución eficiente de incidencias debe seguir una secuencia lógica basada en las capas del modelo OSI y en la evidencia obtenida durante las pruebas.
 
-#### Capa física
+##### <a id="capa-física"></a>Capa física
 
 Verificar:
 
@@ -1177,14 +1048,11 @@ Verificar:
 - Estado operativo de la interfaz.
 - Velocidad y modo dúplex negociados.
 
-##### Comandos recomendados:
+###### <a id="comandos-recomendados"></a>Comandos recomendados:
 
 ```bash
 Networking@SecOpsMX:~$ ethtool eth0
 Networking@SecOpsMX:~$ ip link show eth0
-```
-
-```
 Settings for eth0:
 Speed: 1000Mb/s
 Duplex: Full
@@ -1194,14 +1062,14 @@ Link detected: yes
 link/ether 08:00:27:3e:4f:a1 brd ff:ff:ff:ff:ff:ff
 ```
 
-##### Indicadores de problemas:
+###### <a id="indicadores-de-problemas"></a>Indicadores de problemas:
 
 - *Link detected: no*.
 - Velocidad incorrecta, por ejemplo, 10 Mb/s en lugar de 1000 Mb/s.
 - Errores CRC elevados.
 - Fluctuaciones o interrupciones repetidas del estado del enlace (*link flapping*).
 
-#### Capa de enlace
+##### <a id="capa-de-enlace-1"></a>Capa de enlace
 
 Verificar:
 
@@ -1212,7 +1080,7 @@ Verificar:
 - Estado de los puertos de puente.
 - Posibles bucles de red.
 
-##### Comandos recomendados:
+###### <a id="comandos-recomendados-1"></a>Comandos recomendados:
 
 ```bash
 Networking@SecOpsMX:~$ ip link show eth0
@@ -1220,9 +1088,6 @@ Networking@SecOpsMX:~$ ip neigh show
 Networking@SecOpsMX:~$ ethtool -S eth0 | grep -E "err|drop"
 Networking@SecOpsMX:~$ bridge vlan show
 Networking@SecOpsMX:~$ bridge fdb show
-```
-
-```
 tx_errors: 0
 rx_errors: 0
 rx_dropped: 0
@@ -1234,7 +1099,7 @@ eth0 1 PVID Egress Untagged
 00:11:22:33:44:55 dev eth0 vlan 1 master br0
 ```
 
-##### Indicadores de problemas:
+###### <a id="indicadores-de-problemas-1"></a>Indicadores de problemas:
 
 - Paquetes descartados.
 - Errores de transmisión.
@@ -1243,9 +1108,9 @@ eth0 1 PVID Egress Untagged
 - Direcciones MAC que aparecen en ubicaciones inesperadas.
 - Cambios frecuentes en las asociaciones de puertos y direcciones MAC.
 
-#### Capa de red
+##### <a id="capa-de-red"></a>Capa de red
 
-##### Verificar:
+###### <a id="verificar"></a>Verificar:
 
 - Dirección IP.
 - Máscara de red o longitud del prefijo.
@@ -1253,16 +1118,13 @@ eth0 1 PVID Egress Untagged
 - Tabla de enrutamiento.
 - Alcanzabilidad de los destinos.
 
-##### Comandos recomendados:
+###### <a id="comandos-recomendados-2"></a>Comandos recomendados:
 
 ```bash
 Networking@SecOpsMX:~$ ip addr show eth0
 Networking@SecOpsMX:~$ ip route show
 Networking@SecOpsMX:~$ ip route get 8.8.8.8
 Networking@SecOpsMX:~$ ping -c 3 192.168.1.1
-```
-
-```
 2: eth0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc pfifo_fast state UP group default qlen 1000
 inet 192.168.1.20/24 scope global eth0
 valid_lft forever preferred_lft forever
@@ -1281,7 +1143,7 @@ PING 192.168.1.1 (192.168.1.1) 56(84) bytes of data.
 3 packets transmitted, 3 received, 0% packet loss, time 2000ms
 ```
 
-##### Indicadores de problemas:
+###### <a id="indicadores-de-problemas-2"></a>Indicadores de problemas:
 
 - Dirección IP incorrecta.
 - *Gateway* inaccesible.
@@ -1290,9 +1152,9 @@ PING 192.168.1.1 (192.168.1.1) 56(84) bytes of data.
 - Conflictos de direccionamiento.
 - Diferencias entre la ruta esperada y la seleccionada por el sistema.
 
-#### Capa de transporte
+##### <a id="capa-de-transporte"></a>Capa de transporte
 
-##### Verificar:
+###### <a id="verificar-1"></a>Verificar:
 
 - Servicios en escucha.
 - Puertos accesibles.
@@ -1300,15 +1162,12 @@ PING 192.168.1.1 (192.168.1.1) 56(84) bytes of data.
 - Reglas de *firewall*.
 - Correspondencia entre puertos y procesos.
 
-##### Comandos recomendados:
+###### <a id="comandos-recomendados-3"></a>Comandos recomendados:
 
 ```bash
 Networking@SecOpsMX:~$ sudo ss -tulpn
 Networking@SecOpsMX:~$ nc -zv 192.168.1.1 80
 Networking@SecOpsMX:~$ sudo iptables -L -n -v
-```
-
-```
 tcp LISTEN 0 128 0.0.0.0:22 0.0.0.0:* users:(("sshd",pid=1270,fd=3))
 tcp LISTEN 0 128 *:80 *:* users:(("nginx",pid=1453,fd=6))
 
@@ -1321,7 +1180,7 @@ Chain OUTPUT (policy ACCEPT 0 packets, 0 bytes)
 
 Si el sistema utiliza *nftables* como herramienta principal, la consulta de las reglas puede realizarse mediante *sudo nft list ruleset*.
 
-##### Indicadores de problemas:
+###### <a id="indicadores-de-problemas-3"></a>Indicadores de problemas:
 
 - Servicio no iniciado.
 - Puerto bloqueado.
@@ -1329,9 +1188,9 @@ Si el sistema utiliza *nftables* como herramienta principal, la consulta de las 
 - Reglas de filtrado incorrectas.
 - Conexiones rechazadas o que agotan el tiempo de espera.
 
-#### Capa de aplicación
+##### <a id="capa-de-aplicación"></a>Capa de aplicación
 
-##### Verificar:
+###### <a id="verificar-2"></a>Verificar:
 
 - Resolución DNS.
 - Respuesta del servicio.
@@ -1339,15 +1198,12 @@ Si el sistema utiliza *nftables* como herramienta principal, la consulta de las 
 - Registros de eventos.
 - Problemas de autenticación y configuración de la aplicación.
 
-##### Comandos recomendados:
+###### <a id="comandos-recomendados-4"></a>Comandos recomendados:
 
 ```bash
 Networking@SecOpsMX:~$ dig google.com
 Networking@SecOpsMX:~$ curl -v http://192.168.1.100
 Networking@SecOpsMX:~$ journalctl -u nginx -n 5
-```
-
-```
 ; <<>> DiG 9.16.1-Ubuntu <<>> google.com
 ;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 12345
 ;; flags: qr rd ra; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 0
@@ -1370,7 +1226,7 @@ En el ejemplo, el servidor DNS indicado en la salida de *dig* corresponde al res
 
 Los resultados reales dependen de la configuración DNS, las cachés y la respuesta obtenida durante la consulta.
 
-##### Indicadores de problemas:
+###### <a id="indicadores-de-problemas-4"></a>Indicadores de problemas:
 
 - Fallos DNS.
 - Errores HTTP, como respuestas 4xx o 5xx.
@@ -1378,17 +1234,14 @@ Los resultados reales dependen de la configuración DNS, las cachés y la respue
 - Servicios detenidos.
 - Respuestas incorrectas o incompatibles con el comportamiento esperado de la aplicación.
 
-#### Diagnóstico de rutas
+##### <a id="diagnóstico-de-rutas"></a>Diagnóstico de rutas
 
 Cuando existe conectividad parcial o pérdida de paquetes, es necesario identificar los tramos donde podría estar produciéndose el problema.
 
-##### Traceroute:
+###### <a id="traceroute"></a>Traceroute:
 
 ```bash
 Networking@SecOpsMX:~$ traceroute -n 8.8.8.8
-```
-
-```
 192.168.1.1 0.321 ms 0.289 ms 0.264 ms
 10.0.0.1 1.123 ms 1.087 ms 1.145 ms
 203.0.113.1 5.678 ms 5.543 ms 5.612 ms
@@ -1396,19 +1249,16 @@ Networking@SecOpsMX:~$ traceroute -n 8.8.8.8
 8.8.8.8 9.876 ms 9.811 ms 9.789 ms
 ```
 
-![](../assets/figuras/1000FF500000465000002A6529FB4B16.svg)
+![Tabla 14.3. Verificación por capas con herramientas de Linux.](../../../assets/figuras/tabla-14-03.svg)
 
 Una respuesta sin pérdida en un salto intermedio no demuestra por sí misma que no exista pérdida posterior.
 
 Algunos dispositivos pueden limitar o priorizar las respuestas a sondas con TTL expirado, sin que ello implique una pérdida equivalente del tráfico de datos.
 
-##### MTR:
+###### <a id="mtr-1"></a>MTR:
 
 ```bash
 Networking@SecOpsMX:~$ mtr -n -r -c 10 8.8.8.8
-```
-
-```
 HOST: workstation Loss% Snt Last Avg Best Wrst StDev
 1.|-- 192.168.1.1 0.0% 10 0.3 0.4 0.3 0.6 0.1
 2.|-- 10.0.0.1 0.0% 10 1.1 1.2 1.0 1.5 0.2
@@ -1417,19 +1267,16 @@ HOST: workstation Loss% Snt Last Avg Best Wrst StDev
 5.|-- 8.8.8.8 0.0% 10 9.8 10.0 9.7 10.4 0.2
 ```
 
-#### Captura y análisis de tráfico
+##### <a id="captura-y-análisis-de-tráfico"></a>Captura y análisis de tráfico
 
-##### TCPDUMP
+###### <a id="tcpdump-1"></a>TCPDUMP
 
 *Tcpdump* es una herramienta estándar para la captura y el análisis de paquetes en *Linux*.
 
-##### Capturar tráfico en una interfaz:
+###### <a id="capturar-tráfico-en-una-interfaz"></a>Capturar tráfico en una interfaz:
 
 ```bash
 Networking@SecOpsMX:~$ sudo tcpdump -i eth0
-```
-
-```
 tcpdump: verbose output suppressed, use -v or -vv for full protocol decode
 listening on eth0, link-type EN10MB (Ethernet), capture size 262144 bytes
 10:23:45.123456 IP 192.168.1.20.ssh > 10.0.0.5.52234: Flags [P.], seq 1234:1450, ack 5678, win 288, length 216
@@ -1437,24 +1284,18 @@ listening on eth0, link-type EN10MB (Ethernet), capture size 262144 bytes
 10:23:45.123598 IP 192.168.1.20.ssh > 10.0.0.5.52234: Flags [P.], seq 1450:1600, ack 5679, win 288, length 150
 ```
 
-##### Capturar tráfico hacia un host específico:
+###### <a id="capturar-tráfico-hacia-un-host-específico"></a>Capturar tráfico hacia un host específico:
 
 ```bash
 Networking@SecOpsMX:~$ sudo tcpdump -i eth0 host 192.168.1.10
-```
-
-```
 10:23:46.123456 IP 192.168.1.20 > 192.168.1.10: ICMP echo request, id 12345, seq 1, length 64
 10:23:46.123512 IP 192.168.1.10 > 192.168.1.20: ICMP echo reply, id 12345, seq 1, length 64
 ```
 
-##### Guardar una captura para análisis posterior:
+###### <a id="guardar-una-captura-para-análisis-posterior"></a>Guardar una captura para análisis posterior:
 
 ```bash
 Networking@SecOpsMX:~$ sudo tcpdump -i eth0 -w captura.pcap
-```
-
-```
 tcpdump: listening on eth0, link-type EN10MB (Ethernet), capture size 262144 bytes
 ^C
 150 packets captured
@@ -1466,17 +1307,14 @@ Los archivos *.pcap* generados pueden examinarse posteriormente mediante *Wiresh
 
 > **Nota:** las direcciones y latencias mostradas son ejemplos ilustrativos, no resultados de una prueba real. El prefijo *203.0.113.0/24* pertenece a un bloque reservado para documentación y no representa una dirección de tránsito pública válida en Internet.
 
-### Herramientas complementarias
+#### <a id="herramientas-complementarias"></a>Herramientas complementarias
 
-##### DIG
+###### <a id="dig"></a>DIG
 
 *dig* permite realizar consultas DNS y obtener información detallada de los registros y las respuestas recibidas.
 
 ```bash
 Networking@SecOpsMX:~$ dig ejemplo.com MX
-```
-
-```
 ; <<>> DiG 9.16.1-Ubuntu <<>> ejemplo.com MX
 ;; global options: +cmd
 ;; Got answer:
@@ -1493,15 +1331,14 @@ mail.ejemplo.com. 300 IN A 93.184.216.34
 ;; SERVER: 8.8.8.8#53(8.8.8.8)
 ```
 
-##### ARPING
+###### 
+
+###### <a id="arping"></a>ARPING
 
 *arping* envía solicitudes ARP para comprobar la respuesta de un dispositivo IPv4 dentro del segmento de red local.
 
 ```bash
 Networking@SecOpsMX:~$ sudo arping -I eth0 192.168.1.1
-```
-
-```
 ARPING 192.168.1.1 from 192.168.1.20 eth0
 Unicast reply from 192.168.1.1 [00:11:22:33:44:55] 0.654ms
 Unicast reply from 192.168.1.1 [00:11:22:33:44:55] 0.612ms
@@ -1515,7 +1352,9 @@ Esta herramienta se utiliza para investigar problemas de resolución ARP y compr
 
 No sustituye las herramientas de diagnóstico NDP para IPv6.
 
-##### NMAP
+###### 
+
+###### <a id="nmap"></a>NMAP
 
 *Nmap* es una herramienta de exploración de redes que permite identificar equipos, puertos abiertos y servicios disponibles.
 
@@ -1523,9 +1362,6 @@ También puede intentar determinar las versiones de los servicios detectados.
 
 ```bash
 Networking@SecOpsMX:~$ nmap -sV 192.168.1.10
-```
-
-```
 Starting Nmap 7.80 at 10:23 UTC
 Nmap scan report for 192.168.1.10
 Host is up (0.0012s latency).
@@ -1541,17 +1377,14 @@ Service Info: OS: Linux
 
 La opción *-sV* intenta identificar los servicios y sus versiones mediante sondas específicas. Los resultados son estimaciones basadas en las respuestas recibidas y no garantizan la identificación exacta del servicio.
 
-##### IPERF3
+###### <a id="iperf3"></a>IPERF3
 
 *Iperf3* permite medir el rendimiento entre dos extremos mediante pruebas activas. Opera en un modelo cliente-servidor y utiliza normalmente el puerto TCP 5201, salvo que se especifique otro.
 
-##### Servidor:
+###### <a id="servidor"></a>Servidor:
 
 ```bash
 Networking@SecOpsMX:~$ iperf3 -s
-```
-
-```
 -----------------------------------------------------------
 Server listening on 5201
 -----------------------------------------------------------
@@ -1563,13 +1396,10 @@ Accepted connection from 192.168.1.20, port 45678
 
 > **Nota de seguridad:** los escaneos de puertos y las pruebas de detección deben realizarse únicamente sobre sistemas propios o sobre los que se tenga autorización expresa para evaluar.
 
-##### Cliente:
+###### <a id="cliente"></a>Cliente:
 
 ```bash
 Networking@SecOpsMX:~$ iperf3 -c 192.168.1.10
-```
-
-```
 Connecting to host 192.168.1.10, port 5201
 [ 5] local 192.168.1.20 port 45679 connected to 192.168.1.10 port 5201
 [ ID] Interval Transfer Bitrate Retr Cwnd
@@ -1583,33 +1413,25 @@ El resultado muestra el rendimiento obtenido durante la prueba.
 
 Las cifras dependen de las capacidades de ambos extremos, de la configuración de los flujos, del protocolo utilizado y de las condiciones de la red.
 
-### Flujo recomendado de troubleshooting
+#### <a id="flujo-recomendado-de-troubleshooting"></a>Flujo recomendado de troubleshooting
 
 Ante una incidencia de red, el orden recomendado es:
 
 - Verificar el enlace físico.
-
 - Confirmar la configuración IP.
-
 - Validar el *gateway* y las rutas.
-
 - Comprobar la resolución DNS.
-
 - Verificar los puertos y servicios.
-
 - Revisar las políticas de *firewall*.
-
 - Analizar la ruta.
-
 - Capturar tráfico si el problema persiste.
-
 - Documentar los resultados y las acciones realizadas.
 
 El orden puede adaptarse a la naturaleza de la incidencia. Por ejemplo, cuando existe evidencia de un fallo DNS, puede ser conveniente iniciar directamente con consultas de resolución antes de realizar pruebas más amplias.
 
 Seguir una metodología estructurada permite reducir el espacio de búsqueda, aislar posibles causas y minimizar los tiempos de indisponibilidad en entornos de producción. El diagnóstico estructurado de red capa por capa según el modelo OSI se ilustra en el **Anexo X**.
 
-## 14.6 SIMULACIÓN DE REDES GNS3 / EVE-NG
+### <a id="simulación-de-redes-gns3-eve-ng"></a>14.6 SIMULACIÓN DE REDES GNS3 / EVE-NG
 
 La simulación y la emulación de redes permiten diseñar, validar y probar infraestructuras complejas sin necesidad de disponer de todo el equipamiento físico.
 
@@ -1619,15 +1441,15 @@ Los simuladores reproducen determinados comportamientos de dispositivos mediante
 
 La distinción depende de la tecnología utilizada: una misma plataforma puede incluir dispositivos simulados y otros que ejecutan imágenes reales. Dos de las plataformas utilizadas para laboratorios de redes son GNS3 y EVE-NG. La Figura 14.5 compara sus arquitecturas de trabajo.
 
-![](../assets/figuras/1000BC0300005F8B000024E382487C10.svg)
+![Figura 14.5](../../../assets/figuras/figura-14-05.svg)
 
-### GNS3
+#### <a id="gns3"></a>GNS3
 
 GNS3 (*Graphical Network Simulator 3*) es una plataforma de simulación y emulación de redes basada en una arquitectura distribuida. Separa la interfaz gráfica del controlador y de los procesos de cómputo que ejecutan los dispositivos virtualizados.
 
 Permite ejecutar diferentes tipos de dispositivos mediante tecnologías como QEMU, Dynamips, Docker y máquinas virtuales. Según el diseño del laboratorio, el procesamiento puede realizarse localmente o distribuirse entre servidores y entornos de virtualización.
 
-#### Características principales
+##### <a id="características-principales-3"></a>Características principales
 
 - Ejecución de sistemas operativos de red compatibles.
 - Integración con máquinas virtuales y contenedores.
@@ -1637,7 +1459,7 @@ Permite ejecutar diferentes tipos de dispositivos mediante tecnologías como QEM
 - Soporte para automatización y pruebas avanzadas.
 - Posibilidad de utilizar servidores locales o remotos para ejecutar los nodos.
 
-#### Plataformas compatibles
+##### <a id="plataformas-compatibles"></a>Plataformas compatibles
 
 La compatibilidad depende de las imágenes, versiones, recursos y licencias disponibles. Entre las plataformas que pueden utilizarse en GNS3 se encuentran:
 
@@ -1652,7 +1474,7 @@ La disponibilidad de cada dispositivo debe comprobarse en el catálogo de equipo
 
 La inclusión de una plataforma en esta lista no significa que todas sus versiones o imágenes funcionen automáticamente en cualquier instalación de GNS3.
 
-#### Arquitectura de trabajo
+##### <a id="arquitectura-de-trabajo"></a>Arquitectura de trabajo
 
 La interfaz gráfica permite diseñar topologías mediante nodos conectados entre sí. El controlador administra el estado de los proyectos y coordina los recursos de cómputo que ejecutan los dispositivos.
 
@@ -1660,7 +1482,7 @@ Una vez iniciados los nodos, cada uno opera utilizando la imagen y el método de
 
 GNS3 permite separar la interfaz gráfica del servidor que ejecuta los dispositivos, lo que facilita la construcción de laboratorios distribuidos. En determinadas configuraciones, se recomienda utilizar la máquina virtual de GNS3 para ejecutar imágenes basadas en QEMU y topologías de mayor complejidad.
 
-### EVE-NG
+#### <a id="eve-ng"></a>EVE-NG
 
 EVE-NG (*Emulated Virtual Environment – Next Generation*) es una plataforma de emulación orientada a laboratorios centralizados y a entornos de formación y pruebas.
 
@@ -1668,11 +1490,11 @@ Su administración se realiza principalmente mediante una interfaz web, por lo q
 
 Esta arquitectura facilita el acceso centralizado y el trabajo colaborativo cuando la edición y la licencia utilizadas admiten las funciones correspondientes.
 
-### Requisitos de hardware
+#### <a id="requisitos-de-hardware"></a>Requisitos de hardware
 
 La cantidad de recursos necesarios depende del número y tipo de dispositivos virtualizados, así como de la plataforma de virtualización utilizada. La Tabla 14.4 presenta valores orientativos para un laboratorio básico y otro de mayor tamaño.
 
-![](../assets/figuras/1000EB830000465000001B81C57AAF05.svg)
+![Tabla 14.4. Requisitos de hardware orientativos para un laboratorio.](../../../assets/figuras/tabla-14-04.svg)
 
 > **Nota:** los requisitos son orientativos. Las necesidades reales dependen de la plataforma, las imágenes de *routers* y *firewalls*, el número de nodos, los servicios ejecutados y el tráfico generado. En determinados escenarios pueden ser significativamente mayores que los valores de la tabla.
 
@@ -1680,9 +1502,9 @@ Las imágenes de *routers*, *firewalls* y sistemas operativos avanzados pueden c
 
 Las capacidades multiusuario y de administración basada en roles también dependen de la edición y de las condiciones de licencia de EVE-NG.
 
-![](../assets/figuras/1000EFFA0000465000001F3A7E92C654.svg)
+![Tabla 14.5. Comparación entre GNS3 y EVE-NG.](../../../assets/figuras/tabla-14-05.svg)
 
-#### Características principales
+##### <a id="características-principales-4"></a>Características principales
 
 - Interfaz web centralizada.
 - Administración centralizada de laboratorios.
@@ -1692,9 +1514,9 @@ Las capacidades multiusuario y de administración basada en roles también depen
 - Funciones multiusuario según la edición y la licencia.
 - Posibilidad de construir topologías complejas para formación y validación.
 
-### Casos de uso profesionales
+#### <a id="casos-de-uso-profesionales"></a>Casos de uso profesionales
 
-#### Automatización
+##### <a id="automatización-1"></a>Automatización
 
 Las plataformas de simulación y emulación constituyen entornos adecuados para desarrollar y probar soluciones basadas en:
 
@@ -1704,11 +1526,11 @@ Las plataformas de simulación y emulación constituyen entornos adecuados para 
 - Automatización de infraestructura.
 - Interfaces de programación y herramientas de gestión.
 
-#### Preparación de certificaciones
+##### <a id="preparación-de-certificaciones"></a>Preparación de certificaciones
 
 Estas plataformas permiten recrear laboratorios para certificaciones y procesos de formación. Los estudiantes pueden configurar dispositivos, practicar protocolos y reproducir escenarios de red sin depender de una infraestructura física completa.
 
-#### Pruebas de resiliencia
+##### <a id="pruebas-de-resiliencia"></a>Pruebas de resiliencia
 
 Los laboratorios virtuales permiten simular fallos controlados para verificar el comportamiento de los protocolos de convergencia. Entre las pruebas más habituales se encuentran:
 
@@ -1718,7 +1540,7 @@ Los laboratorios virtuales permiten simular fallos controlados para verificar el
 - Cambios en rutas y enlaces disponibles.
 - Recuperación de dispositivos.
 
-### Selección de plataforma
+#### <a id="selección-de-plataforma"></a>Selección de plataforma
 
 La elección entre GNS3 y EVE-NG depende de la arquitectura, la interfaz, la orientación del proyecto, los recursos disponibles y las necesidades de colaboración. La Tabla 14.5 presenta una comparación general. GNS3 suele resultar adecuado para:
 
@@ -1738,3 +1560,7 @@ EVE-NG suele resultar adecuado para:
 - Topologías que requieran administración desde una interfaz web.
 
 La selección debe considerar el tipo de dispositivos que se desea ejecutar, las imágenes disponibles, los requisitos de virtualización, los recursos de cómputo y las condiciones de licenciamiento.
+
+---
+
+[← Anterior](16_tema_13.md) · [Mapa de conocimientos](00_mapa_conocimientos.md) · [Siguiente →](18_tema_15.md)
