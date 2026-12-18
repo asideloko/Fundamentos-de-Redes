@@ -1,8 +1,13 @@
-[← Anterior](10_tema_07.md) · [Mapa de conocimientos](00_mapa_conocimientos.md) · [Siguiente →](12_tema_09.md)
+---
+title: "TEMA 8 · SEGURIDAD EN REDES"
+description: "Seguridad en redes: confidencialidad, integridad y disponibilidad (CIA), firewalls, DMZ, ACL, criptografía, TLS, SSH, IPsec, amenazas y defensa en profundidad."
+---
 
-# <a id="tema-8"></a>TEMA 8
+<p class="tema-eyebrow">TEMA 8</p>
 
-## <a id="seguridad-en-redes"></a>SEGURIDAD EN REDES
+# SEGURIDAD EN REDES
+
+<p class="tema-meta"><span>8 secciones</span><span>10 figuras</span><span>11 tablas</span></p>
 
 La seguridad en redes es un área transversal que protege la confidencialidad, la integridad y la disponibilidad de la información que circula por la red, así como de los dispositivos, servicios e infraestructuras que permiten su transmisión y procesamiento.
 
@@ -12,13 +17,13 @@ Las redes modernas se enfrentan a amenazas internas y externas. Estas pueden ado
 
 Una amenaza es cualquier evento, acción o condición que tiene el potencial de afectar la seguridad de un sistema o una red. Su relación con las vulnerabilidades y los riesgos se desarrolla en el apartado 8.7.
 
-![Figura 8.1](../../../assets/figuras/figura-8-01.svg)
+![](../assets/figuras/1000BE5900005F8B000021A13EE085F8.svg)
 
 Este tema presenta los principales principios y mecanismos de protección de las redes. El recorrido comienza con la tríada CIA y los *firewalls*, continúa con las zonas desmilitarizadas (DMZ), las listas de control de acceso (ACL) y la criptografía, y aborda posteriormente IPsec, las amenazas de red y la seguridad en capas.
 
 El mapa general del tema se presenta en la Figura 8.1.
 
-### <a id="principios-de-seguridad-tríada-cia"></a>8.1 PRINCIPIOS DE SEGURIDAD (TRÍADA CIA)
+## 8.1 PRINCIPIOS DE SEGURIDAD (TRÍADA CIA)
 
 La tríada CIA representa tres objetivos fundamentales de la seguridad de la información:
 
@@ -30,9 +35,9 @@ Estos objetivos deben equilibrarse de acuerdo con los requisitos, los riesgos y 
 
 La Figura 8.2 representa los tres objetivos y algunos de los mecanismos que contribuyen a alcanzarlos. La Tabla 8.1 resume estos principios y distingue otros objetivos complementarios de la seguridad de la información.
 
-![Figura 8.2](../../../assets/figuras/figura-8-02.svg)
+![](../assets/figuras/1000B9550000606A00001F5853C4134A.svg)
 
-#### <a id="confidencialidad"></a>Confidencialidad
+### Confidencialidad
 
 La confidencialidad protege la información frente a accesos y divulgaciones no autorizados. En redes, busca impedir que una persona o dispositivo sin los permisos correspondientes pueda consultar los datos transmitidos o almacenados. Por ejemplo, si un atacante intercepta una comunicación cifrada, no debería poder interpretar su contenido sin disponer de las claves correspondientes.
 
@@ -43,7 +48,7 @@ Entre los mecanismos que contribuyen a garantizar la confidencialidad se encuent
 - Autenticación de usuarios y dispositivos.
 - Gestión adecuada de claves y credenciales.
 
-#### <a id="integridad"></a>Integridad
+### Integridad
 
 La integridad busca garantizar que la información no sea modificada de manera no autorizada y que los cambios puedan detectarse.
 
@@ -59,7 +64,7 @@ Los *checksums* y las sumas de comprobación también permiten detectar errores 
 
 MD5 presenta colisiones prácticas conocidas y no debe utilizarse en aplicaciones que requieran seguridad criptográfica. SHA-1 también debe evitarse para firmas digitales y otros usos criptográficos que requieran resistencia a colisiones.
 
-#### <a id="disponibilidad"></a>Disponibilidad
+### Disponibilidad
 
 La disponibilidad procura que los recursos, servicios, dispositivos y datos estén accesibles para los usuarios autorizados cuando los necesiten.
 
@@ -74,19 +79,19 @@ Puede mejorarse mediante:
 
 La indisponibilidad no siempre se debe a un ataque. También puede producirse por errores humanos, fallos de diseño, problemas de infraestructura, dependencias externas o tareas de mantenimiento no planificadas.
 
-![Tabla 8.1. Principios de la seguridad de la información.](../../../assets/figuras/tabla-8-01.svg)
+![](../assets/figuras/1000F25600004650000021809F989A82.svg)
 
-#### <a id="otros-principios-complementarios"></a>Otros principios complementarios
+### Otros principios complementarios
 
 Además de los tres objetivos de la tríada CIA, la seguridad de la información incorpora otros principios que permiten establecer controles más completos.
 
-##### <a id="autenticación-1"></a>Autenticación
+#### Autenticación
 
 La autenticación es el proceso mediante el cual se verifica la identidad de una entidad, como un usuario, dispositivo o servicio. Puede realizarse mediante contraseñas, certificados digitales, claves criptográficas, tokens o autenticación multifactor (MFA).
 
 No debe confundirse con la autorización: la primera verifica quién es una entidad; la segunda determina qué acciones o recursos tiene permitido utilizar.
 
-##### <a id="no-repudio"></a>No repudio
+#### No repudio
 
 El no repudio es la capacidad de aportar evidencia verificable sobre el origen o la realización de una acción o comunicación, de manera que resulte más difícil que una de las partes niegue posteriormente su participación. Puede apoyarse en:
 
@@ -99,7 +104,7 @@ Los registros o *logs* por sí solos no garantizan el no repudio, ya que su valo
 
 La Tabla 8.1 resume los principios de seguridad de la información y algunos de los mecanismos que permiten materializarlos. La aplicación equilibrada de estos principios requiere un análisis de riesgos. En algunos entornos, como los sistemas de control industrial, la disponibilidad puede ser prioritaria; en otros, como los sistemas financieros, la confidencialidad puede tener requisitos especialmente estrictos.
 
-### <a id="firewalls-1"></a>8.2 FIREWALLS
+## 8.2 FIREWALLS
 
 Uno de los mecanismos más utilizados para proteger una red es el *firewall* o cortafuegos.
 
@@ -109,7 +114,7 @@ Su función consiste en aplicar reglas que permiten o deniegan el tráfico de ac
 
 Su objetivo es reducir la superficie de ataque y dificultar los accesos no autorizados.
 
-#### <a id="firewalls-de-filtrado-de-paquetes-stateless"></a>Firewalls de filtrado de paquetes (stateless)
+### Firewalls de filtrado de paquetes (stateless)
 
 Operan principalmente en las capas 3 y 4 del modelo de referencia, inspeccionando campos de las cabeceras IP y TCP/UDP, como:
 
@@ -124,12 +129,15 @@ Son mecanismos relativamente rápidos y sencillos, pero no relacionan los paquet
 
 Un ejemplo clásico son las ACL de los *routers*. Herramientas como *iptables* y *nftables* también pueden utilizarse para aplicar reglas con o sin seguimiento de estado, dependiendo de la configuración.
 
-###### <a id="listar-reglas-con-nft-en-linux"></a>Listar reglas con nft en Linux
+##### Listar reglas con nft en Linux
 
 El comando *nft list ruleset* muestra la configuración activa de *nftables*, incluidas las tablas, cadenas y reglas:
 
 ```bash
 Networking@SecOpsMX:~$ sudo nft list ruleset
+```
+
+```
 table inet firewall {
 chain input {
 type filter hook input priority 0; policy drop;
@@ -188,7 +196,7 @@ Consideraciones sobre el ejemplo:
 
 Los *firewalls* constituyen un componente importante de la defensa perimetral, pero no son suficientes por sí solos. Deben complementarse con sistemas de detección y prevención de intrusiones (IDS/IPS), segmentación, autenticación, monitoreo y políticas de mínimo privilegio y *Zero Trust*, que se desarrollan posteriormente en el Tema 12.
 
-#### <a id="ngfw"></a>NGFW
+### NGFW
 
 Los *Next-Generation Firewalls* (NGFW) integran distintas capacidades de seguridad, que pueden incluir:
 
@@ -203,11 +211,11 @@ Ejemplos de fabricantes y soluciones de esta categoría incluyen Palo Alto Netwo
 
 > **Nota.** «NGFW» no es una categoría que reúna necesariamente todas las capacidades en cualquier producto; deben verificarse las funciones de cada solución.
 
-![Tabla 8.2. Tipos de firewall según su tecnología.](../../../assets/figuras/tabla-8-02.svg)
+![](../assets/figuras/1000F11C00004650000020285C19203B.svg)
 
 Los tipos de *firewall* se distinguen por la información que inspeccionan y por la manera en que toman decisiones. La Tabla 8.2 resume sus características principales.
 
-#### <a id="firewalls-de-capa-de-aplicación-proxy"></a>Firewalls de capa de aplicación (proxy)
+### Firewalls de capa de aplicación (proxy)
 
 Actúan como intermediarios entre el cliente y el servidor, estableciendo una comunicación en nombre de una de las partes. Pueden analizar información de los protocolos de aplicación compatibles, como solicitudes HTTP o mensajes SMTP.
 
@@ -215,7 +223,7 @@ Según el producto y su configuración, también pueden autenticar usuarios, fil
 
 Pueden introducir mayor latencia y consumo de recursos debido al procesamiento adicional. No son necesariamente más seguros en todos los escenarios: su eficacia depende de su diseño, configuración, actualización y capacidad de inspección.
 
-#### <a id="firewalls-stateful-con-inspección-de-estado"></a>Firewalls stateful (con inspección de estado)
+### Firewalls stateful (con inspección de estado)
 
 Además del filtrado de paquetes, los *firewalls stateful* mantienen una tabla de seguimiento de conexiones. Por ejemplo, en *Linux*, el sistema *conntrack* permite identificar estados como:
 
@@ -229,13 +237,13 @@ Para mitigar estos ataques pueden requerirse mecanismos específicos, entre ello
 
 > **Nota:** un *firewall stateful* realiza seguimiento de conexiones, pero esto no implica que detecte automáticamente cualquier ataque. Asimismo, la inspección de aplicaciones depende de los protocolos soportados, las políticas y la configuración del producto.
 
-### <a id="dmz"></a>8.3 DMZ
+## 8.3 DMZ
 
 En una arquitectura segura, los servicios que necesitan ser accesibles desde redes externas, como servidores web, correo público y DNS, no deberían ubicarse directamente en la red interna confiable. Si uno de esos servidores resulta comprometido, podría convertirse en un punto de entrada hacia otros sistemas y recursos internos. Sin embargo, tampoco conviene exponer esos servicios directamente a Internet sin controles de protección.
 
 Una solución habitual es implementar una zona desmilitarizada (DMZ). Esta establece una red intermedia o segmento separado que se sitúa entre la red interna confiable (LAN) y la red externa no confiable, generalmente Internet. El *firewall* controla las comunicaciones entre las tres zonas: Internet, DMZ y LAN interna.
 
-##### <a id="reglas-comunes"></a>Reglas comunes
+#### Reglas comunes
 
 Las políticas de comunicación entre las zonas deben definirse de acuerdo con el principio de mínimo privilegio.
 
@@ -247,7 +255,7 @@ Las políticas de comunicación entre las zonas deben definirse de acuerdo con e
 
 No debe habilitarse conectividad general desde la DMZ hacia la LAN interna, ya que ello reduciría considerablemente la capacidad de contención de la arquitectura.
 
-#### <a id="arquitectura-típica-de-una-dmz-con-un-solo-firewall-tres-interfaces"></a>Arquitectura típica de una DMZ con un solo firewall (tres interfaces)
+### Arquitectura típica de una DMZ con un solo firewall (tres interfaces)
 
 En una arquitectura de este tipo, el *firewall* dispone de al menos tres interfaces:
 
@@ -257,9 +265,9 @@ En una arquitectura de este tipo, el *firewall* dispone de al menos tres interfa
 
 De esta manera, el mismo dispositivo controla el tráfico que entra y sale de cada zona, aplicando políticas diferentes según el sentido de la comunicación. La Figura 8.3 muestra un *firewall* de tres interfaces: Internet, DMZ y LAN.
 
-![Figura 8.3](../../../assets/figuras/figura-8-03.svg)
+![](../assets/figuras/1000B7770000606A000025743F1B5393.svg)
 
-##### <a id="servicios-habituales-en-una-dmz"></a>Servicios habituales en una DMZ
+#### Servicios habituales en una DMZ
 
 Entre los servicios que pueden ubicarse en una DMZ se encuentran:
 
@@ -275,7 +283,7 @@ Esta capacidad de contención depende de que las reglas sean estrictas, estén c
 
 La Figura 8.4 compara distintas variantes de arquitectura DMZ.
 
-##### <a id="dmz-con-dos-firewalls"></a>DMZ con dos firewalls
+#### DMZ con dos firewalls
 
 Esta arquitectura utiliza dos dispositivos de seguridad independientes:
 
@@ -284,9 +292,9 @@ Esta arquitectura utiliza dos dispositivos de seguridad independientes:
 
 Puede proporcionar un mayor aislamiento entre las zonas, aunque también aumenta la complejidad de administración, configuración y mantenimiento.
 
-![Figura 8.4](../../../assets/figuras/figura-8-04.svg)
+![](../assets/figuras/1000C13D0000606A00002153DC0D2EDD.svg)
 
-##### <a id="dmz-multicapa"></a>DMZ multicapa
+#### DMZ multicapa
 
 Una arquitectura multicapa utiliza varias zonas desmilitarizadas con distintos niveles de confianza.
 
@@ -294,23 +302,23 @@ Por ejemplo, puede establecerse una DMZ pública para servidores web y otra más
 
 La Tabla 8.3 resume las políticas generales de comunicación entre las zonas.
 
-![Tabla 8.3. Reglas comunes de un firewall con DMZ.](../../../assets/figuras/tabla-8-03.svg)
+![](../assets/figuras/1000F1C60000465000002180EF1BE12C.svg)
 
 Véase la Tabla 8.4.
 
-![Tabla 8.4. Modelos de implementación de DMZ según la arquitectura de firewall.](../../../assets/figuras/tabla-8-04.svg)
+![](../assets/figuras/1000ECC000004650000016066DF16B06.svg)
 
 > **Nota.** Una DMZ reduce la exposición, pero no es una garantía de aislamiento: depende de las reglas, la actualización de los servicios y el monitoreo.
 
-### <a id="acl"></a>8.4 ACL
+## 8.4 ACL
 
 Las listas de control de acceso (ACL) son conjuntos ordenados de reglas que permiten o deniegan tráfico en dispositivos de red, como *routers*, *switches* de capa 3 y *firewalls*. Se aplican a interfaces o puntos de control determinados y evalúan los paquetes que atraviesan el dispositivo. Generalmente utilizan campos de las capas 3 y 4, como direcciones IP, protocolos, puertos y, según la plataforma, determinados *flags* TCP.
 
 Las reglas se procesan de acuerdo con el orden establecido. En muchas implementaciones, la primera regla que coincide con las características del paquete determina la acción que se aplica. La Figura 8.5 representa este proceso de evaluación secuencial.
 
-#### <a id="tipos-de-acl"></a>Tipos de ACL
+### Tipos de ACL
 
-##### <a id="acl-estándar"></a>ACL estándar
+#### ACL estándar
 
 Las ACL estándar filtran principalmente por la dirección IP de origen.
 
@@ -321,13 +329,13 @@ En Cisco IOS, algunos rangos numéricos tradicionales son:
 
 Ejemplo:
 
-```text
+```
 access-list 10 permit 192.168.1.0 0.0.0.255
 ```
 
 Esta instrucción permite el tráfico cuyo origen pertenece a la red *192.168.1.0/24*, utilizando la máscara wildcard correspondiente.
 
-##### <a id="acl-extendida"></a>ACL extendida
+#### ACL extendida
 
 Las ACL extendidas permiten establecer condiciones más específicas. Según la plataforma, pueden evaluar:
 
@@ -342,17 +350,17 @@ En Cisco IOS, algunos rangos numéricos tradicionales son:
 - 100-199.
 - 2000-2699.
 
-![Figura 8.5](../../../assets/figuras/figura-8-05.svg)
+![](../assets/figuras/1000BDF90000606A0000194CFD004500.svg)
 
-##### <a id="acl-con-nombre"></a>ACL con nombre
+#### ACL con nombre
 
 Las ACL con nombre permiten identificar las listas mediante una denominación significativa en lugar de utilizar únicamente un número. Pueden ser estándar o extendidas, según su configuración y la plataforma utilizada. Su principal ventaja es facilitar la lectura, administración y mantenimiento de las políticas de filtrado.
 
-![Tabla 8.5. Tipos de ACL.](../../../assets/figuras/tabla-8-05.svg)
+![](../assets/figuras/1000F478000046500000218000315230.svg)
 
 > **Nota:** los rangos numéricos de ACL estándar y extendidas dependen de la plataforma. Los rangos clásicos indicados corresponden a Cisco IOS y no deben generalizarse a todos los fabricantes.
 
-##### <a id="acl-reflexivas-y-dinámicas"></a>ACL reflexivas y dinámicas
+#### ACL reflexivas y dinámicas
 
 Las ACL reflexivas permiten crear reglas temporales para el tráfico de retorno asociado a comunicaciones iniciadas desde una red autorizada. Su comportamiento puede aproximarse al de determinadas funciones de un *firewall stateful*, aunque su implementación y alcance dependen de la plataforma.
 
@@ -360,7 +368,7 @@ Las ACL dinámicas, también conocidas como *lock-and-key*, permiten abrir tempo
 
 Ambos mecanismos son menos habituales en los despliegues modernos, donde suelen utilizarse controles de estado y políticas de acceso más integradas. La Tabla 8.5 resume los principales tipos de ACL y sus características.
 
-#### <a id="consideraciones-de-diseño-de-acl"></a>Consideraciones de diseño de ACL
+### Consideraciones de diseño de ACL
 
 Al diseñar una ACL deben considerarse los siguientes aspectos:
 
@@ -373,25 +381,25 @@ Al diseñar una ACL deben considerarse los siguientes aspectos:
 
 Véase la Tabla 8.6.
 
-![Tabla 8.6. Ejemplo de evaluación de reglas en una ACL.](../../../assets/figuras/tabla-8-06.svg)
+![](../assets/figuras/1000E28E0000465000001282E38A1C8F.svg)
 
 La lista se evalúa en orden y se aplica la **primera coincidencia**. Por ello el orden de las reglas es determinante, y las plataformas suelen terminar con una denegación implícita. Deben considerarse además la **dirección** (entrada o salida) y la **interfaz** donde se aplica la ACL.
 
-#### <a id="aplicación-de-acl"></a>Aplicación de ACL
+### Aplicación de ACL
 
 Las ACL pueden aplicarse en distintos sentidos respecto de una interfaz.
 
-##### <a id="inbound-entrada"></a>Inbound (entrada)
+#### Inbound (entrada)
 
 Se aplica a los paquetes que llegan a una interfaz, antes de que el dispositivo realice el enrutamiento correspondiente.
 
-##### <a id="outbound-salida"></a>Outbound (salida)
+#### Outbound (salida)
 
 Se aplica a los paquetes que salen por una interfaz, después de que el dispositivo haya determinado la interfaz de salida mediante el proceso de enrutamiento.
 
 Las ACL se utilizan ampliamente en *routers* de borde para filtrar tráfico no deseado. Por ejemplo, pueden bloquear puertos de administración desde Internet o limitar el acceso SSH a determinadas direcciones IP.
 
-### <a id="criptografía"></a>8.5 CRIPTOGRAFÍA
+## 8.5 CRIPTOGRAFÍA
 
 La criptografía es la disciplina que utiliza técnicas matemáticas para proteger la información y las comunicaciones. En redes, permite proporcionar confidencialidad, integridad y autenticación mediante mecanismos de cifrado, funciones criptográficas, intercambio de claves y firmas digitales.
 
@@ -404,7 +412,7 @@ Los protocolos criptográficos se integran en diferentes puntos de la arquitectu
 - **TLS:** protege las comunicaciones de numerosas aplicaciones mediante mecanismos criptográficos negociados entre los extremos.
 - **SSH:** permite establecer sesiones seguras para acceder y administrar dispositivos remotos.
 
-#### <a id="tls"></a>TLS
+### TLS
 
 TLS (*Transport Layer Security*) es el sucesor de SSL, protocolo que fue formalmente declarado obsoleto en todas sus versiones.
 
@@ -415,7 +423,7 @@ SSL no debe utilizarse en nuevas implementaciones.
 
 TLS proporciona mecanismos de confidencialidad, integridad y autenticación para proteger las comunicaciones que se realizan sobre redes no confiables.
 
-#### <a id="diferenciación-de-versiones"></a>Diferenciación de versiones
+### Diferenciación de versiones
 
 La Tabla 8.7 resume el estado de las versiones de SSL y TLS.
 
@@ -423,7 +431,7 @@ TLS 1.0 y TLS 1.1 fueron declarados obsoletos mediante RFC 8996, publicado en 20
 
 TLS 1.2 se definió en el RFC 5246, hoy marcado como obsoleto por el RFC 8446 (TLS 1.3), aunque la versión 1.2 sigue ampliamente desplegada. Continúa utilizándose cuando se configura con suites criptográficas seguras, preferentemente mecanismos de cifrado autenticado como AES-GCM o ChaCha20-Poly1305.
 
-![Tabla 8.7. Estado de las versiones de SSL y TLS.](../../../assets/figuras/tabla-8-07.svg)
+![](../assets/figuras/1000EB440000465000001CA4BA2C8F59.svg)
 
 TLS 1.3 está definido en el RFC 8446, publicado en 2018. Introduce cambios importantes, entre ellos:
 
@@ -437,7 +445,7 @@ En TLS 1.3, el establecimiento completo de una sesión suele requerir un interca
 
 Para nuevos despliegues se recomienda preferir TLS 1.3. TLS 1.2 puede seguir siendo aceptable cuando se configura con suites criptográficas y parámetros seguros.
 
-#### <a id="funcionamiento-resumido-de-una-sesión-tls"></a>Funcionamiento resumido de una sesión TLS
+### Funcionamiento resumido de una sesión TLS
 
 El establecimiento de una comunicación TLS puede comprender las siguientes etapas:
 
@@ -446,7 +454,7 @@ El establecimiento de una comunicación TLS puede comprender las siguientes etap
 - **Transferencia de datos:** los registros TLS protegen la información mediante mecanismos criptográficos. En las suites AEAD modernas, como AES-GCM y ChaCha20-Poly1305, la confidencialidad y la integridad/autenticación se proporcionan de forma conjunta.
 - **Cierre:** los extremos intercambian los mensajes correspondientes para cerrar de forma ordenada la comunicación.
 
-![Figura 8.6](../../../assets/figuras/figura-8-06.svg)
+![](../assets/figuras/1000B5F60000606C00001D9C94F32B3B.svg)
 
 > **Sobre el handshake de TLS.** Los mensajes y las fases del intercambio inicial varían entre versiones del protocolo (por ejemplo, TLS 1.2 y TLS 1.3), por lo que la descripción resumida no debe interpretarse como idéntica en todas ellas.
 
@@ -468,15 +476,15 @@ En estos servicios, la seguridad depende de la configuración del protocolo, la 
 
 > **Conceptos que no deben confundirse.** El **cifrado** protege la confidencialidad; la **autenticación** verifica la identidad; la **integridad** detecta alteraciones; el **intercambio o derivación de claves** establece los secretos compartidos; los **certificados** vinculan una identidad con una clave pública. Del mismo modo, SSH, SFTP, SCP, TLS y FTPS son protocolos distintos, aunque algunos se utilicen para fines parecidos.
 
-#### <a id="ssh"></a>SSH
+### SSH
 
 SSH (*Secure Shell*) es un protocolo que permite acceder de forma segura a dispositivos remotos, generalmente servidores y equipos de red, a través de una infraestructura no confiable. Proporciona autenticación, cifrado e integridad de la sesión, por lo que sustituye a protocolos de acceso remoto inseguros como Telnet, Rlogin y Rsh.
 
-![Figura 8.7](../../../assets/figuras/figura-8-07.svg)
+![](../assets/figuras/1000B00C0000608400001D76C2C22853.svg)
 
 Para la transferencia de archivos pueden utilizarse herramientas y subsistemas asociados a SSH, como SFTP y SCP. Sin embargo, estos mecanismos no deben confundirse con FTP.
 
-##### <a id="componentes-de-ssh"></a>Componentes de SSH
+#### Componentes de SSH
 
 La arquitectura de SSH se organiza en tres capas principales:
 
@@ -484,7 +492,7 @@ La arquitectura de SSH se organiza en tres capas principales:
 - **Capa de autenticación:** permite que el cliente demuestre su identidad mediante contraseña, clave pública o mecanismos como GSSAPI.
 - **Capa de conexión:** administra canales que pueden utilizarse para una *shell* remota, ejecución de comandos, transferencia de archivos y reenvío de puertos.
 
-##### <a id="usos-típicos"></a>Usos típicos
+#### Usos típicos
 
 Entre los usos más habituales de SSH se encuentran:
 
@@ -496,7 +504,7 @@ Entre los usos más habituales de SSH se encuentran:
 
 La seguridad de SSH depende, entre otros factores, de la correcta configuración de los algoritmos, la verificación de las claves de *host*, la gestión de credenciales y la protección de las claves privadas.
 
-##### <a id="transferencia-de-archivos-sftp-y-scp"></a>Transferencia de archivos: SFTP y SCP
+#### Transferencia de archivos: SFTP y SCP
 
 SFTP (*SSH File Transfer Protocol*) es un protocolo de transferencia de archivos que funciona como subsistema de SSH. No debe confundirse con FTPS, que utiliza FTP protegido mediante TLS.
 
@@ -504,7 +512,7 @@ El SCP tradicional, basado en el protocolo heredado SCP/RCP, se considera obsole
 
 La herramienta *ssh-copy-id* puede utilizarse para instalar una clave pública en el sistema remoto y facilitar la autenticación mediante claves. La arquitectura del protocolo SSH se define en el RFC 4251. La Figura 8.7 representa sus capas principales.
 
-### <a id="ipsec"></a>8.6 IPSEC
+## 8.6 IPSEC
 
 IPsec es un conjunto de protocolos y mecanismos de seguridad que opera en la capa de red y permite proteger datagramas IP. Puede proporcionar confidencialidad, integridad, autenticación del origen y protección contra la repetición de paquetes, de acuerdo con los protocolos, algoritmos y parámetros negociados.
 
@@ -513,7 +521,7 @@ IPsec dispone de dos modos principales de funcionamiento:
 - **Transport:** protege la carga útil del paquete IP, mientras que la cabecera IP original permanece visible.
 - **Tunnel:** encapsula y protege el datagrama IP completo, incluida su cabecera original, y añade una nueva cabecera IP exterior para transportar el paquete protegido.
 
-![Figura 8.8](../../../assets/figuras/figura-8-08.svg)
+![](../assets/figuras/1000B43800006084000020430EB1C139.svg)
 
 La Figura 8.8 compara ambos modos y muestra qué partes del paquete permanecen visibles. La arquitectura de IPsec y su utilización en redes privadas virtuales se desarrollan en la sección 9.2.
 
@@ -525,9 +533,9 @@ IKEv2 incorpora un intercambio más eficiente y admite extensiones como MOBIKE, 
 
 Para nuevas implementaciones debe preferirse IKEv2. IKEv1 solo debería mantenerse cuando exista una necesidad de interoperabilidad heredada y se haya evaluado el riesgo correspondiente.
 
-#### <a id="componentes-de-ipsec"></a>Componentes de IPsec
+### Componentes de IPsec
 
-##### <a id="ah-authentication-header"></a>AH (Authentication Header)
+#### AH (Authentication Header)
 
 AH proporciona integridad y autenticación del origen para los datagramas IP, además de protección contra la repetición cuando esta función está habilitada.
 
@@ -537,7 +545,7 @@ Entre los campos que normalmente quedan protegidos se encuentran las direcciones
 
 AH se utiliza mucho menos que ESP en los despliegues actuales, entre otros motivos por las dificultades de compatibilidad que puede presentar con mecanismos como NAT.
 
-##### <a id="esp-encapsulating-security-payload"></a>ESP (Encapsulating Security Payload)
+#### ESP (Encapsulating Security Payload)
 
 ESP proporciona confidencialidad y, según el modo y los algoritmos negociados, integridad, autenticación del origen y protección contra la repetición.
 
@@ -545,19 +553,19 @@ Cuando se utilizan algoritmos AEAD, la autenticación está integrada en el meca
 
 ESP es el protocolo IPsec más utilizado en los despliegues actuales porque permite combinar protección de confidencialidad e integridad de acuerdo con las necesidades de cada comunicación.
 
-##### <a id="ike-internet-key-exchange"></a>IKE (Internet Key Exchange)
+#### IKE (Internet Key Exchange)
 
 IKE es el protocolo utilizado para establecer asociaciones de seguridad (SA) de forma dinámica, autenticar los extremos y negociar los parámetros y las claves criptográficas que protegerán el tráfico.
 
 IKEv2 es la versión moderna y recomendada para nuevas implementaciones.
 
-#### <a id="intercambios-de-ikev2-para-establecer-las-sa"></a>Intercambios de IKEv2 para establecer las SA
+### Intercambios de IKEv2 para establecer las SA
 
-##### <a id="intercambios-iniciales-ike_sa_init-e-ike_auth"></a>Intercambios iniciales: IKE_SA_INIT e IKE_AUTH
+#### Intercambios iniciales: IKE_SA_INIT e IKE_AUTH
 
 El establecimiento de una asociación IKEv2 comienza mediante dos intercambios principales:
 
-##### <a id="ike_sa_init"></a>IKE_SA_INIT
+#### IKE_SA_INIT
 
 Este intercambio permite:
 
@@ -566,7 +574,7 @@ Este intercambio permite:
 - Intercambiar los valores necesarios para el acuerdo de claves Diffie-Hellman.
 - Establecer el material criptográfico inicial.
 
-##### <a id="ike_auth"></a>IKE_AUTH
+#### IKE_AUTH
 
 Este intercambio permite:
 
@@ -577,9 +585,9 @@ Este intercambio permite:
 
 Los modos principal (*Main Mode*, seis mensajes) y agresivo (*Aggressive Mode*, tres mensajes) pertenecen a IKEv1. No forman parte de IKEv2.
 
-![Figura 8.9](../../../assets/figuras/figura-8-09.svg)
+![](../assets/figuras/1000B25C0000606A000019666AA43808.svg)
 
-##### <a id="create_child_sa-sa-adicionales-y-renovación"></a>CREATE_CHILD_SA: SA adicionales y renovación
+#### CREATE_CHILD_SA: SA adicionales y renovación
 
 El intercambio *CREATE_CHILD_SA* permite negociar Child SA adicionales y renovar asociaciones de seguridad existentes.
 
@@ -596,19 +604,19 @@ IPsec está ampliamente soportado en *routers*, *firewalls* y sistemas operativo
 
 En los despliegues actuales también coexiste con otras tecnologías de acceso remoto seguro, como SSL VPN, WireGuard y soluciones basadas en principios *Zero Trust*. Véase la Tabla 8.8.
 
-![Tabla 8.8. Modos de operación de IPsec.](../../../assets/figuras/tabla-8-08.svg)
+![](../assets/figuras/1000DD4E0000465000000BCACA638F2E.svg)
 
 > **Fases de IKEv2:** *IKE_SA_INIT* (negociación de algoritmos e intercambio de claves), *IKE_AUTH* (autenticación y creación de la primera SA hija) y *CREATE_CHILD_SA* (SA adicionales o renovación de claves).
 
-### <a id="amenazas-de-red"></a>8.7 AMENAZAS DE RED
+## 8.7 AMENAZAS DE RED
 
 Las redes están expuestas a diferentes amenazas que pueden comprometer la confidencialidad, la integridad o la disponibilidad de los sistemas y servicios. Se considera amenaza cualquier evento, acción o condición, accidental o intencionada, con potencial para afectar la seguridad de un sistema o una red, por ejemplo, mediante la explotación de una vulnerabilidad.
 
 Una vulnerabilidad es una debilidad de diseño, configuración, implementación o funcionamiento que puede ser aprovechada por una amenaza. El riesgo representa la posibilidad de que una amenaza aproveche una vulnerabilidad y produzca consecuencias negativas. Su evaluación considera la probabilidad de ocurrencia y el impacto potencial.
 
-#### <a id="clasificación-de-amenazas-según-su-naturaleza"></a>Clasificación de amenazas según su naturaleza
+### Clasificación de amenazas según su naturaleza
 
-##### <a id="ataques-pasivos"></a>Ataques pasivos
+#### Ataques pasivos
 
 Los ataques pasivos observan o recopilan información sin modificar directamente los datos ni interrumpir la comunicación. Entre ellos se encuentran:
 
@@ -617,7 +625,7 @@ Los ataques pasivos observan o recopilan información sin modificar directamente
 
 El objetivo principal de estos ataques es obtener información sin alterar directamente la comunicación.
 
-##### <a id="ataques-activos"></a>Ataques activos
+#### Ataques activos
 
 Los ataques activos modifican, interrumpen, bloquean o fabrican tráfico y comunicaciones. Entre los más representativos se encuentran:
 
@@ -629,9 +637,9 @@ Los ataques activos modifican, interrumpen, bloquean o fabrican tráfico y comun
 - **Ataques contra aplicaciones accesibles por red:** incluyen SQL injection e inyección de comandos. Aunque pueden ejecutarse a través de servicios de red, corresponden principalmente a la capa de aplicación y no a un ataque propio de los protocolos de red.
 - **Malware propagado por red:** incluye gusanos (*worms*), *ransomware* y redes de dispositivos comprometidos conocidas como *botnets*.
 
-![Tabla 8.9. Clasificación de las amenazas de red.](../../../assets/figuras/tabla-8-09.svg)
+![](../assets/figuras/1000EC77000046500000192076BF3F2F.svg)
 
-##### <a id="amenazas-específicas-en-redes"></a>Amenazas específicas en redes
+#### Amenazas específicas en redes
 
 Además de los ataques generales, existen amenazas dirigidas a mecanismos y protocolos concretos de las redes.
 
@@ -653,11 +661,11 @@ La Tabla 8.9 resume la clasificación de las amenazas de red según su naturalez
 
 Otros ataques frecuentes en redes locales son el *ARP spoofing* (o envenenamiento ARP), en el que un atacante envía respuestas ARP falsas para asociar su dirección MAC con la IP de otro equipo, por ejemplo la puerta de enlace, y situarse como intermediario; y el *DHCP spoofing*, mediante un servidor DHCP falso. En Internet, los ataques de reflexión y amplificación (por ejemplo, sobre DNS o NTP) falsifican la IP de origen de la víctima para que servidores legítimos le envíen respuestas mucho mayores que la consulta. Entre las contramedidas están *DHCP snooping*, la inspección dinámica de ARP (DAI), el filtrado de direcciones de origen falsificadas (BCP 38, RFC 2827) y el control de acceso a la red con 802.1X, apoyado en servicios AAA como RADIUS.
 
-![Tabla 8.10. Amenaza, vulnerabilidad, evento e incidente.](../../../assets/figuras/tabla-8-10.svg)
+![](../assets/figuras/1000E59D000046500000159CE4401BBC.svg)
 
 La selección de los controles debe basarse en el análisis de riesgos, considerando la probabilidad de explotación, el impacto potencial y las características de los activos protegidos. Véase la Tabla 8.10. Una amenaza puede explotar una vulnerabilidad; si ello ocurre, genera eventos y, según su impacto, puede constituir un incidente.
 
-### <a id="seguridad-en-capas"></a>8.8 SEGURIDAD EN CAPAS
+## 8.8 SEGURIDAD EN CAPAS
 
 Ninguna medida de seguridad es infalible por sí sola.
 
@@ -673,9 +681,9 @@ La implementación de estos controles debe ser coherente con el análisis de rie
 
 A continuación se describen algunas de las capas que suelen encontrarse en una red empresarial.
 
-#### <a id="capas-típicas-en-una-red-empresarial"></a>Capas típicas en una red empresarial
+### Capas típicas en una red empresarial
 
-##### <a id="perímetro-externo"></a>Perímetro externo
+#### Perímetro externo
 
 El perímetro externo constituye una de las primeras barreras de protección entre la infraestructura interna y las redes externas. Puede incorporar:
 
@@ -684,7 +692,7 @@ El perímetro externo constituye una de las primeras barreras de protección ent
 - Filtrado de tráfico malicioso.
 - Controles de acceso a servicios publicados.
 
-##### <a id="segmentación-interna"></a>Segmentación interna
+#### Segmentación interna
 
 La segmentación permite dividir la red en zonas con distintos niveles de confianza y requisitos de seguridad. Puede implementarse mediante:
 
@@ -696,9 +704,9 @@ La segmentación permite dividir la red en zonas con distintos niveles de confia
 
 Su finalidad es limitar las comunicaciones innecesarias y reducir la posibilidad de que un incidente se propague a otros segmentos.
 
-![Figura 8.10](../../../assets/figuras/figura-8-10.svg)
+![](../assets/figuras/1000C8100000606C000023A34D9C3256.svg)
 
-##### <a id="seguridad-de-endpoints"></a>Seguridad de endpoints
+#### Seguridad de endpoints
 
 Los *endpoints* son los dispositivos que se conectan a la red, como computadoras, servidores y otros equipos. Entre los controles habituales se encuentran:
 
@@ -709,7 +717,7 @@ Los *endpoints* son los dispositivos que se conectan a la red, como computadoras
 - Protección de credenciales.
 - Configuraciones seguras de los dispositivos.
 
-##### <a id="seguridad-de-la-red-interna"></a>Seguridad de la red interna
+#### Seguridad de la red interna
 
 La protección de la red interna requiere mecanismos que permitan detectar actividades anómalas y limitar los movimientos no autorizados entre dispositivos y servidores.
 
@@ -721,7 +729,7 @@ Puede incluir:
 - Monitoreo de conexiones.
 - Controles de acceso entre servicios.
 
-##### <a id="seguridad-de-datos"></a>Seguridad de datos
+#### Seguridad de datos
 
 Esta capa protege la información tanto durante su transmisión como durante su almacenamiento.
 
@@ -735,7 +743,7 @@ Puede incluir:
 
 La Figura 8.10 representa las distintas capas de la defensa en profundidad y muestra cómo se superponen los mecanismos de protección.
 
-##### <a id="autenticación-y-control-de-acceso"></a>Autenticación y control de acceso
+#### Autenticación y control de acceso
 
 Esta capa busca garantizar que solo los usuarios, dispositivos y servicios autorizados puedan acceder a los recursos correspondientes. Puede incorporar:
 
@@ -745,7 +753,7 @@ Esta capa busca garantizar que solo los usuarios, dispositivos y servicios autor
 - Control de acceso basado en roles (RBAC).
 - Políticas de mínimo privilegio.
 
-##### <a id="monitoreo-y-respuesta"></a>Monitoreo y respuesta
+#### Monitoreo y respuesta
 
 El monitoreo permite identificar actividades anómalas, registrar eventos y detectar posibles incidentes de seguridad. Entre los mecanismos utilizados se encuentran:
 
@@ -757,7 +765,7 @@ El monitoreo permite identificar actividades anómalas, registrar eventos y dete
 
 El monitoreo debe complementarse con procesos de análisis, escalamiento y respuesta para que las alertas puedan convertirse en acciones concretas.
 
-##### <a id="seguridad-física"></a>Seguridad física
+#### Seguridad física
 
 La seguridad física protege los dispositivos, instalaciones y medios que forman parte de la infraestructura tecnológica.
 
@@ -769,7 +777,7 @@ Puede incluir:
 - Sistemas de detección de incendios.
 - Controles ambientales y de alimentación eléctrica.
 
-##### <a id="políticas-y-formación"></a>Políticas y formación
+#### Políticas y formación
 
 La seguridad también depende de las personas y de los procedimientos de la organización.
 
@@ -782,11 +790,11 @@ Esta capa comprende:
 - Planes de recuperación ante desastres.
 - Protocolos de notificación y respuesta ante incidentes.
 
-#### <a id="ventajas-del-modelo"></a>Ventajas del modelo
+### Ventajas del modelo
 
 La seguridad en capas proporciona varias ventajas:
 
-![Tabla 8.11. Matriz de seguridad en capas.](../../../assets/figuras/tabla-8-11.svg)
+![](../assets/figuras/1000F46B0000465000001C3AC28CA56D.svg)
 
 - **Redundancia de controles:** la superposición de mecanismos puede aumentar el esfuerzo necesario para un ataque y reducir la probabilidad de que un fallo aislado comprometa todo el sistema.
 - **Mitigación de riesgos:** limita el impacto de configuraciones incorrectas, vulnerabilidades desconocidas y fallos individuales.
@@ -799,7 +807,3 @@ Ningún control de los descritos protege por sí solo. Cada capa compensa las li
 La seguridad en redes es, por tanto, un proceso integrado que combina tecnologías, políticas, procedimientos y personas. No debe entenderse como un producto único, sino como una práctica permanente de prevención, detección, respuesta y mejora.
 
 Véase la Tabla 8.11. Véanse el Tema 5 (VLAN), el Tema 13 (monitoreo y SIEM) y el Tema 11 (segmentación corporativa).
-
----
-
-[← Anterior](10_tema_07.md) · [Mapa de conocimientos](00_mapa_conocimientos.md) · [Siguiente →](12_tema_09.md)

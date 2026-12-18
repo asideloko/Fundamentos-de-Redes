@@ -1,6 +1,6 @@
 ---
 title: "NETWORKING"
-description: "Una aproximación técnico-didáctica desde la capa física hasta las arquitecturas modernas (Zero Trust, SASE, SD-WAN), VPN, monitoreo y herramientas Linux."
+description: "NETWORKING — Fundamentos, Arquitecturas y Despliegue Práctico. Edición 1, 2026."
 hide:
   - toc
 ---
