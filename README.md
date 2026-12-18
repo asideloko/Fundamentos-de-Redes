@@ -48,6 +48,7 @@ La publicación está organizada en las siguientes secciones:
 - **Conclusión:** cierre de la publicación.
 - **Glosario y acrónimos:** términos y abreviaturas utilizados a lo largo del contenido.
 
+[![Ruta de Aprendizajes](https://gitdiagram.com/diagram-badge.svg)](https://gitdiagram.com/asideloko/fundamentos-de-redes?utm_source=readme&utm_medium=badge)
 
 ## Elementos del sitio
 
