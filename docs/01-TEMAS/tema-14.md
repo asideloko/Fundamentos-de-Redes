@@ -15,15 +15,13 @@ Las herramientas estudiadas en el Tema 13 se abordan aquí desde la perspectiva 
 
 *Linux* proporciona un amplio conjunto de herramientas nativas que permiten configurar interfaces, administrar tablas de enrutamiento, supervisar conexiones, analizar tráfico y aplicar políticas de seguridad. La Figura 14.1 presenta el mapa de los subtemas.
 
-![](../assets/figuras/1000B74000005F8B000020D18540F6F2.svg)
+![](../assets/figuras/figura-14-01.svg)
 
 Las herramientas de red comprenden tanto utilidades del espacio de usuario como funcionalidades implementadas directamente en el *kernel*. A través de ellas es posible gestionar direcciones IP, rutas, reglas de *firewall*, túneles, conexiones activas y parámetros avanzados de comunicación.
 
 > **Nota de ejecución:** los comandos que modifican la configuración del sistema se muestran generalmente con *sudo*. Los comandos de consulta y diagnóstico pueden ejecutarse sin privilegios elevados, salvo que la plataforma o la operación requieran permisos adicionales.
 
 Estas herramientas interactúan con la pila TCP/IP del *kernel* y permiten cubrir desde la configuración básica de una estación de trabajo hasta funciones de enrutamiento, filtrado y diagnóstico. El recorrido de este tema comienza con *iproute2* y *ss*, continúa con el enrutamiento y el filtrado mediante *nftables* e *iptables*, aborda el diagnóstico por capas y termina con la simulación y emulación de redes mediante GNS3 y EVE-NG.
-
-****
 
 > **Contexto de los ejemplos.** Los comandos de este tema se presentan para Linux. Muchos requieren privilegios de administrador (*sudo*) y utilidades específicas (por ejemplo, *iproute2*, *ethtool*, *nftables*). Conviene distinguir los comandos de **consulta** de los que **modifican** el sistema, y adaptar los nombres de interfaz y las direcciones al entorno real.
 
@@ -43,9 +41,6 @@ Permite consultar y administrar las direcciones IP asociadas a las interfaces de
 
 ```bash
 Networking@SecOpsMX:~$ ip addr show
-```
-
-```
 1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue state UNKNOWN group default qlen 1000
 link/loopback 00:00:00:00:00:00 brd 00:00:00:00:00:00
 inet 127.0.0.1/8 scope host lo
@@ -60,16 +55,13 @@ inet6 fe80::a00:27ff:fe3e:4fa1/64 scope link
 valid_lft forever preferred_lft forever
 ```
 
-![](../assets/figuras/1000B5DC00005F8B000020D1333D2438.svg)
+![](../assets/figuras/figura-14-02.svg)
 
 ##### Asignar una dirección IP a una interfaz:
 
 ```bash
 Networking@SecOpsMX:~$ sudo ip addr add 192.168.1.21/24 dev eth0
 Networking@SecOpsMX:~$ ip addr show eth0
-```
-
-```
 2: eth0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc pfifo_fast state UP group default qlen 1000
 link/ether 08:00:27:3e:4f:a1 brd ff:ff:ff:ff:ff:ff
 inet 192.168.1.20/24 scope global eth0
@@ -84,16 +76,13 @@ En este ejemplo se agrega una segunda dirección IPv4 a la interfaz sin eliminar
 
 La dirección adicional aparece como *secondary*.
 
-![](../assets/figuras/1000E6E800004650000015EC6A009892.svg)
+![](../assets/figuras/tabla-14-01.svg)
 
 ##### Eliminar una dirección IP de una interfaz:
 
 ```bash
 Networking@SecOpsMX:~$ sudo ip addr del 192.168.1.21/24 dev eth0
 Networking@SecOpsMX:~$ ip addr show eth0
-```
-
-```
 2: eth0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc pfifo_fast state UP group default qlen 1000
 link/ether 08:00:27:3e:4f:a1 brd ff:ff:ff:ff:ff:ff
 inet 192.168.1.20/24 brd 192.168.1.255 scope global eth0
@@ -111,9 +100,6 @@ Permite consultar y administrar el estado y diversos parámetros de las interfac
 ```bash
 Networking@SecOpsMX:~$ sudo ip link set eth0 up
 Networking@SecOpsMX:~$ ip link show eth0
-```
-
-```
 2: eth0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc pfifo_fast state UP mode DEFAULT group default qlen 1000
 link/ether 08:00:27:3e:4f:a1 brd ff:ff:ff:ff:ff:ff
 ```
@@ -123,9 +109,6 @@ link/ether 08:00:27:3e:4f:a1 brd ff:ff:ff:ff:ff:ff
 ```bash
 Networking@SecOpsMX:~$ sudo ip link set eth0 down
 Networking@SecOpsMX:~$ ip link show eth0
-```
-
-```
 2: eth0: <BROADCAST,MULTICAST> mtu 1500 qdisc pfifo_fast state DOWN mode DEFAULT group default qlen 1000
 link/ether 08:00:27:3e:4f:a1 brd ff:ff:ff:ff:ff:ff
 ```
@@ -135,9 +118,6 @@ link/ether 08:00:27:3e:4f:a1 brd ff:ff:ff:ff:ff:ff
 ```bash
 Networking@SecOpsMX:~$ sudo ip link set eth0 mtu 9000
 Networking@SecOpsMX:~$ ip link show eth0
-```
-
-```
 2: eth0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 9000 qdisc pfifo_fast state UP mode DEFAULT group default qlen 1000
 link/ether 08:00:27:3e:4f:a1 brd ff:ff:ff:ff:ff:ff
 ```
@@ -148,9 +128,6 @@ La modificación de la MTU debe realizarse considerando las capacidades de los d
 
 ```bash
 Networking@SecOpsMX:~$ ip link show eth0
-```
-
-```
 2: eth0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc pfifo_fast state UP mode DEFAULT group default qlen 1000
 link/ether 08:00:27:3e:4f:a1 brd ff:ff:ff:ff:ff:ff
 ```
@@ -163,9 +140,6 @@ Permite consultar y administrar la tabla de enrutamiento del sistema.
 
 ```bash
 Networking@SecOpsMX:~$ ip route show
-```
-
-```
 default via 192.168.1.1 dev eth0
 192.168.1.0/24 dev eth0 proto kernel scope link src 192.168.1.20
 ```
@@ -175,9 +149,6 @@ default via 192.168.1.1 dev eth0
 ```bash
 Networking@SecOpsMX:~$ sudo ip route add 10.0.0.0/8 via 192.168.1.254 dev eth0
 Networking@SecOpsMX:~$ ip route show
-```
-
-```
 default via 192.168.1.1 dev eth0
 192.168.1.0/24 dev eth0 proto kernel scope link src 192.168.1.20
 10.0.0.0/8 via 192.168.1.254 dev eth0
@@ -192,9 +163,6 @@ Para que pueda utilizarse, el siguiente salto debe ser alcanzable mediante la in
 ```bash
 Networking@SecOpsMX:~$ sudo ip route replace default via 192.168.1.1 dev eth0
 Networking@SecOpsMX:~$ ip route show
-```
-
-```
 default via 192.168.1.1 dev eth0
 192.168.1.0/24 dev eth0 proto kernel scope link src 192.168.1.20
 10.0.0.0/8 via 192.168.1.254 dev eth0
@@ -206,9 +174,6 @@ El comando *ip route replace* modifica una ruta existente o la crea si todavía 
 
 ```bash
 Networking@SecOpsMX:~$ ip route get 8.8.8.8
-```
-
-```
 8.8.8.8 via 192.168.1.1 dev eth0 src 192.168.1.20 uid 1000
 ```
 
@@ -222,9 +187,6 @@ Permite consultar la tabla de vecinos utilizada por IPv4 mediante ARP y por IPv6
 
 ```bash
 Networking@SecOpsMX:~$ ip neigh show
-```
-
-```
 192.168.1.1 dev eth0 lladdr 00:11:22:33:44:55 REACHABLE
 192.168.1.100 dev eth0 lladdr a0:b1:c2:d3:e4:f5 STALE
 192.168.1.200 dev eth0 lladdr b2:c3:d4:e5:f6:a7 DELAY
@@ -246,9 +208,6 @@ Estas reglas determinan qué tabla debe consultarse según criterios como la dir
 
 ```bash
 Networking@SecOpsMX:~$ ip rule show
-```
-
-```
 0: from all lookup local
 32766: from all lookup main
 32767: from all lookup default
@@ -266,9 +225,6 @@ Las reglas predeterminadas consultan las tablas *local*, *main* y *default*, res
 
 ```bash
 Networking@SecOpsMX:~$ ip addr show eth0
-```
-
-```
 2: eth0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc pfifo_fast state UP group default qlen 1000
 link/ether 08:00:27:3e:4f:a1 brd ff:ff:ff:ff:ff:ff
 inet 192.168.1.20/24 scope global eth0
@@ -281,9 +237,6 @@ valid_lft forever preferred_lft forever
 
 ```bash
 Networking@SecOpsMX:~$ ip -4 route show table main
-```
-
-```
 default via 192.168.1.1 dev eth0
 10.0.0.0/8 via 192.168.1.254 dev eth0
 192.168.1.0/24 dev eth0 proto kernel scope link src 192.168.1.20
@@ -293,9 +246,6 @@ default via 192.168.1.1 dev eth0
 
 ```bash
 Networking@SecOpsMX:~$ ip route get 8.8.8.8
-```
-
-```
 8.8.8.8 via 192.168.1.1 dev eth0 src 192.168.1.20 uid 1000
 ```
 
@@ -320,9 +270,6 @@ Networking@SecOpsMX:~$ ip route get 8.8.8.8
 
 ```bash
 Networking@SecOpsMX:~$ ss -tln
-```
-
-```
 State Recv-Q Send-Q Local Address:Port Peer Address:Port
 LISTEN 0 128 0.0.0.0:22 0.0.0.0:*
 LISTEN 0 128 [::]:22 [::]:*
@@ -338,9 +285,6 @@ LISTEN 0 128 0.0.0.0:443 0.0.0.0:*
 
 ```bash
 Networking@SecOpsMX:~$ ss -t -i
-```
-
-```
 State Recv-Q Send-Q Local Address:Port Peer Address:Port
 ESTAB 0 0 192.168.1.20:ssh 10.0.0.5:52234
 cubic wscale:7,7 rto:201 rtt:0.178/0.059 ato:40 mss:1448 pmtu:1500
@@ -355,9 +299,6 @@ La opción *-i* presenta información interna de TCP, como parámetros de contro
 
 ```bash
 Networking@SecOpsMX:~$ sudo ss -tulpn
-```
-
-```
 Netid State Recv-Q Send-Q Local Address:Port Peer Address:Port Process
 udp UNCONN 0 0 0.0.0.0:68 0.0.0.0:* users:(("dhclient",pid=1345,fd=6))
 udp UNCONN 0 0 0.0.0.0:123 0.0.0.0:* users:(("ntpd",pid=1567,fd=5))
@@ -373,9 +314,6 @@ La opción *-u* incluye *sockets* UDP y *-p* muestra los procesos asociados cuan
 
 ```bash
 Networking@SecOpsMX:~$ ss -tn state established
-```
-
-```
 State Recv-Q Send-Q Local Address:Port Peer Address:Port
 ESTAB 0 0 192.168.1.20:22 10.0.0.5:52234
 ESTAB 0 0 192.168.1.20:80 172.16.0.10:54321
@@ -387,9 +325,6 @@ ESTAB 0 0 192.168.1.20:3306 10.0.0.50:59876
 
 ```bash
 Networking@SecOpsMX:~$ ss -tnp 'sport = :443'
-```
-
-```
 State Recv-Q Send-Q Local Address:Port Peer Address:Port Process
 ESTAB 0 0 192.168.1.20:443 203.0.113.5:45678 users:(("nginx",pid=1453,fd=12))
 ESTAB 0 0 192.168.1.20:443 203.0.113.6:50234 users:(("nginx",pid=1454,fd=10))
@@ -409,9 +344,6 @@ La diferencia entre *sport* y *dport* depende del sentido de la comunicación qu
 
 ```bash
 Networking@SecOpsMX:~$ ss -to state established
-```
-
-```
 State Recv-Q Send-Q Local Address:Port Peer Address:Port Timer
 ESTAB 0 0 192.168.1.20:22 10.0.0.5:52234 timer:(keepalive,45sec,0)
 ESTAB 0 0 192.168.1.20:80 172.16.0.10:54321 timer:(on,450ms,0)
@@ -465,9 +397,6 @@ El reenvío IP (*IP forwarding*) permite que un sistema *Linux* procese paquetes
 ```bash
 Networking@SecOpsMX:~$ sudo sysctl -w net.ipv4.ip_forward=1
 Networking@SecOpsMX:~$ cat /proc/sys/net/ipv4/ip_forward
-```
-
-```
 1
 ```
 
@@ -476,11 +405,10 @@ Networking@SecOpsMX:~$ cat /proc/sys/net/ipv4/ip_forward
 ```bash
 Networking@SecOpsMX:~$ sudo sysctl -w net.ipv6.conf.all.forwarding=1
 Networking@SecOpsMX:~$ cat /proc/sys/net/ipv6/conf/all/forwarding
-```
-
-```
 1
 ```
+
+##### 
 
 ##### Configuración permanente mediante un archivo de sysctl
 
@@ -492,7 +420,7 @@ Networking@SecOpsMX:~$ sudo nano /etc/sysctl.d/99-router.conf
 
 Contenido:
 
-```
+```text
 net.ipv4.ip_forward = 1
 net.ipv6.conf.all.forwarding = 1
 ```
@@ -508,9 +436,6 @@ Verificación:
 ```bash
 Networking@SecOpsMX:~$ sysctl net.ipv4.ip_forward
 Networking@SecOpsMX:~$ sysctl net.ipv6.conf.all.forwarding
-```
-
-```
 net.ipv4.ip_forward = 1
 net.ipv6.conf.all.forwarding = 1
 ```
@@ -533,21 +458,15 @@ Networking@SecOpsMX:~$ sudo ip link set eth1 up
 Networking@SecOpsMX:~$ ip addr show eth0
 ```
 
-![](../assets/figuras/1000B53B00005F8B000020D1013636B8.svg)
+![](../assets/figuras/figura-14-03.svg)
 
 > **Nota:** *203.0.113.0/24* pertenece a un bloque reservado para documentación y ejemplos. No debe utilizarse como direccionamiento público real en Internet.
 
-```
+```bash
 2: eth0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc pfifo_fast state UP group default qlen 1000
 inet 203.0.113.1/30 scope global eth0
 valid_lft forever preferred_lft forever
-```
-
-```bash
 Networking@SecOpsMX:~$ ip addr show eth1
-```
-
-```
 3: eth1: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc pfifo_fast state UP group default qlen 1000
 inet 192.168.1.1/24 scope global eth1
 valid_lft forever preferred_lft forever
@@ -557,9 +476,6 @@ valid_lft forever preferred_lft forever
 
 ```bash
 Networking@SecOpsMX:~$ sudo sysctl -w net.ipv4.ip_forward=1
-```
-
-```
 net.ipv4.ip_forward = 1
 ```
 
@@ -568,9 +484,6 @@ net.ipv4.ip_forward = 1
 ```bash
 Networking@SecOpsMX:~$ sudo iptables -t nat -A POSTROUTING -s 192.168.1.0/24 -o eth0 -j MASQUERADE
 Networking@SecOpsMX:~$ sudo iptables -t nat -L -n -v
-```
-
-```
 Chain POSTROUTING (policy ACCEPT 0 packets, 0 bytes)
 pkts bytes target prot opt in out source destination
 0 0 MASQUERADE all -- * eth0 192.168.1.0/24 0.0.0.0/0
@@ -587,16 +500,13 @@ Networking@SecOpsMX:~$ sudo iptables -A FORWARD -i eth1 -o eth0 -s 192.168.1.0/2
 Networking@SecOpsMX:~$ sudo iptables -A FORWARD -i eth0 -o eth1 -d 192.168.1.0/24 -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
 ```
 
-Las reglas deben colocarse antes de cualquier regla anterior que descarte ese tráfico.Su orden es importante porque las reglas de una cadena se procesan secuencialmente.
+Las reglas deben colocarse antes de cualquier regla anterior que descarte ese tráfico. Su orden es importante porque las reglas de una cadena se procesan secuencialmente.
 
 ##### Configurar la ruta por defecto:
 
 ```bash
 Networking@SecOpsMX:~$ sudo ip route add default via 203.0.113.2 dev eth0
 Networking@SecOpsMX:~$ ip route show
-```
-
-```
 default via 203.0.113.2 dev eth0
 192.168.1.0/24 dev eth1 proto kernel scope link src 192.168.1.1
 203.0.113.0/30 dev eth0 proto kernel scope link src 203.0.113.1
@@ -623,7 +533,7 @@ Sobre esta infraestructura operan herramientas como *iptables* y *nftables*, uti
 
 Durante años, *iptables* fue una de las principales interfaces de administración de Netfilter.
 
-![](../assets/figuras/1000B6E100005F8B000026839A21EC54.svg)
+![](../assets/figuras/figura-14-04.svg)
 
 Actualmente, *nftables* es la alternativa recomendada para numerosas implementaciones modernas de *Linux*, debido a su arquitectura unificada y a sus capacidades para gestionar reglas, conjuntos y distintas familias de protocolos. La Figura 14.4 muestra los puntos de enganche (*hooks*) por los que atraviesa un paquete y las tablas asociadas a su procesamiento.
 
@@ -635,9 +545,6 @@ Actualmente, *nftables* es la alternativa recomendada para numerosas implementac
 
 ```bash
 Networking@SecOpsMX:~$ sudo iptables -L -n -v
-```
-
-```
 Chain INPUT (policy DROP 0 packets, 0 bytes)
 pkts bytes target prot opt in out source destination
 156 12345 ACCEPT all -- * * 0.0.0.0/0 0.0.0.0/0 ctstate RELATED,ESTABLISHED
@@ -700,6 +607,8 @@ Networking@SecOpsMX:~$ sudo iptables -A INPUT -m conntrack --ctstate ESTABLISHED
 Networking@SecOpsMX:~$ sudo iptables -A INPUT -p tcp --dport 22 -s 10.0.0.5 -j ACCEPT
 ```
 
+##### 
+
 ##### Permitir HTTP y HTTPS:
 
 ```bash
@@ -741,9 +650,6 @@ Networking@SecOpsMX:~$ sudo iptables -t nat -A POSTROUTING -s 192.168.1.0/24 -o 
 
 ```bash
 Networking@SecOpsMX:~$ sudo iptables -t nat -L -n -v
-```
-
-```
 Chain PREROUTING (policy ACCEPT 0 packets, 0 bytes)
 pkts bytes target prot opt in out source destination
 0 0 DNAT tcp -- eth0 * 0.0.0.0/0 0.0.0.0/0 tcp dpt:8080 to:192.168.1.100:80
@@ -762,9 +668,6 @@ En distribuciones basadas en Debian o Ubuntu se puede utilizar el paquete *iptab
 ```bash
 Networking@SecOpsMX:~$ sudo apt install iptables-persistent
 Networking@SecOpsMX:~$ sudo netfilter-persistent save
-```
-
-```
 run-parts: executing /usr/share/netfilter-persistent/plugins.d/15-ip4tables save
 run-parts: executing /usr/share/netfilter-persistent/plugins.d/25-ip6tables save
 ```
@@ -791,9 +694,6 @@ La segunda regla permite el tránsito del tráfico hacia el servidor y la tercer
 
 ```bash
 Networking@SecOpsMX:~$ sudo nft list ruleset
-```
-
-```
 table inet filter {
 chain input {
 type filter hook input priority 0; policy drop;
@@ -878,9 +778,6 @@ Networking@SecOpsMX:~$ sudo nft add rule inet filter input tcp dport '{ 80, 443 
 
 ```bash
 Networking@SecOpsMX:~$ sudo nft list chain inet filter input
-```
-
-```
 table inet filter {
 chain input {
 type filter hook input priority 0; policy drop;
@@ -925,9 +822,6 @@ Networking@SecOpsMX:~$ sudo nft add rule inet filter input ip saddr @blacklist d
 
 ```bash
 Networking@SecOpsMX:~$ sudo nft list set inet filter blacklist
-```
-
-```
 table inet filter {
 set blacklist {
 type ipv4_addr
@@ -960,9 +854,6 @@ Networking@SecOpsMX:~$ sudo nft add rule ip nat postrouting oifname "eth0" ip sa
 
 ```bash
 Networking@SecOpsMX:~$ sudo nft list table ip nat
-```
-
-```
 table ip nat {
 chain postrouting {
 type nat hook postrouting priority 100;
@@ -993,7 +884,7 @@ En algunos escenarios se utiliza *flush ruleset* al inicio de un archivo de conf
 
 La Tabla 14.2 contrasta *iptables* y *nftables* en arquitectura, organización, familias de protocolos, evaluación de reglas, administración y situación actual. Debe identificarse qué herramienta o servicio administra realmente las reglas del sistema. La combinación de distintos administradores de *firewall* puede generar interacciones inesperadas, reglas duplicadas o bloqueos de tráfico.
 
-![](../assets/figuras/1000FA4D000046500000281F01A5BEA0.svg)
+![](../assets/figuras/tabla-14-02.svg)
 
 #### Aplicaciones habituales
 
@@ -1022,9 +913,6 @@ Los comandos ping, traceroute, tcpdump e iperf3 ya se explicaron en el Tema 13; 
 
 ```bash
 Networking@SecOpsMX:~$ ethtool eth0
-```
-
-```
 Settings for eth0:
 Supported ports: [ TP ]
 Supported link modes: 10baseT/Half 10baseT/Full
@@ -1051,9 +939,6 @@ Link detected: yes
 
 ```bash
 Networking@SecOpsMX:~$ ethtool -S eth0
-```
-
-```
 NIC statistics:
 tx_packets: 1045321
 rx_packets: 985643
@@ -1077,9 +962,6 @@ Los nombres de los contadores no son necesariamente iguales en todos los disposi
 
 ```bash
 Networking@SecOpsMX:~$ ethtool -k eth0
-```
-
-```
 Features for eth0:
 rx-checksumming: on
 tx-checksumming: on
@@ -1106,9 +988,6 @@ Los mecanismos de *offloading* permiten delegar determinadas operaciones de proc
 
 ```bash
 Networking@SecOpsMX:~$ nc -zv 192.168.1.1 22
-```
-
-```
 Connection to 192.168.1.1 22 port [tcp/ssh] succeeded!
 ```
 
@@ -1118,9 +997,6 @@ La opción *-z* realiza una comprobación sin intercambiar datos de aplicación 
 
 ```bash
 Networking@SecOpsMX:~$ nc -zv 192.168.1.1 20-25
-```
-
-```
 Connection to 192.168.1.1 22 port [tcp/ssh] succeeded!
 nc: connect to 192.168.1.1 port 20 (tcp) failed: Connection refused
 nc: connect to 192.168.1.1 port 21 (tcp) failed: Connection refused
@@ -1182,9 +1058,6 @@ Verificar:
 ```bash
 Networking@SecOpsMX:~$ ethtool eth0
 Networking@SecOpsMX:~$ ip link show eth0
-```
-
-```
 Settings for eth0:
 Speed: 1000Mb/s
 Duplex: Full
@@ -1220,9 +1093,6 @@ Networking@SecOpsMX:~$ ip neigh show
 Networking@SecOpsMX:~$ ethtool -S eth0 | grep -E "err|drop"
 Networking@SecOpsMX:~$ bridge vlan show
 Networking@SecOpsMX:~$ bridge fdb show
-```
-
-```
 tx_errors: 0
 rx_errors: 0
 rx_dropped: 0
@@ -1260,9 +1130,6 @@ Networking@SecOpsMX:~$ ip addr show eth0
 Networking@SecOpsMX:~$ ip route show
 Networking@SecOpsMX:~$ ip route get 8.8.8.8
 Networking@SecOpsMX:~$ ping -c 3 192.168.1.1
-```
-
-```
 2: eth0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc pfifo_fast state UP group default qlen 1000
 inet 192.168.1.20/24 scope global eth0
 valid_lft forever preferred_lft forever
@@ -1306,9 +1173,6 @@ PING 192.168.1.1 (192.168.1.1) 56(84) bytes of data.
 Networking@SecOpsMX:~$ sudo ss -tulpn
 Networking@SecOpsMX:~$ nc -zv 192.168.1.1 80
 Networking@SecOpsMX:~$ sudo iptables -L -n -v
-```
-
-```
 tcp LISTEN 0 128 0.0.0.0:22 0.0.0.0:* users:(("sshd",pid=1270,fd=3))
 tcp LISTEN 0 128 *:80 *:* users:(("nginx",pid=1453,fd=6))
 
@@ -1345,9 +1209,6 @@ Si el sistema utiliza *nftables* como herramienta principal, la consulta de las 
 Networking@SecOpsMX:~$ dig google.com
 Networking@SecOpsMX:~$ curl -v http://192.168.1.100
 Networking@SecOpsMX:~$ journalctl -u nginx -n 5
-```
-
-```
 ; <<>> DiG 9.16.1-Ubuntu <<>> google.com
 ;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 12345
 ;; flags: qr rd ra; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 0
@@ -1386,9 +1247,6 @@ Cuando existe conectividad parcial o pérdida de paquetes, es necesario identifi
 
 ```bash
 Networking@SecOpsMX:~$ traceroute -n 8.8.8.8
-```
-
-```
 192.168.1.1 0.321 ms 0.289 ms 0.264 ms
 10.0.0.1 1.123 ms 1.087 ms 1.145 ms
 203.0.113.1 5.678 ms 5.543 ms 5.612 ms
@@ -1396,7 +1254,7 @@ Networking@SecOpsMX:~$ traceroute -n 8.8.8.8
 8.8.8.8 9.876 ms 9.811 ms 9.789 ms
 ```
 
-![](../assets/figuras/1000FF500000465000002A6529FB4B16.svg)
+![](../assets/figuras/tabla-14-03.svg)
 
 Una respuesta sin pérdida en un salto intermedio no demuestra por sí misma que no exista pérdida posterior.
 
@@ -1406,9 +1264,6 @@ Algunos dispositivos pueden limitar o priorizar las respuestas a sondas con TTL 
 
 ```bash
 Networking@SecOpsMX:~$ mtr -n -r -c 10 8.8.8.8
-```
-
-```
 HOST: workstation Loss% Snt Last Avg Best Wrst StDev
 1.|-- 192.168.1.1 0.0% 10 0.3 0.4 0.3 0.6 0.1
 2.|-- 10.0.0.1 0.0% 10 1.1 1.2 1.0 1.5 0.2
@@ -1427,9 +1282,6 @@ HOST: workstation Loss% Snt Last Avg Best Wrst StDev
 
 ```bash
 Networking@SecOpsMX:~$ sudo tcpdump -i eth0
-```
-
-```
 tcpdump: verbose output suppressed, use -v or -vv for full protocol decode
 listening on eth0, link-type EN10MB (Ethernet), capture size 262144 bytes
 10:23:45.123456 IP 192.168.1.20.ssh > 10.0.0.5.52234: Flags [P.], seq 1234:1450, ack 5678, win 288, length 216
@@ -1441,9 +1293,6 @@ listening on eth0, link-type EN10MB (Ethernet), capture size 262144 bytes
 
 ```bash
 Networking@SecOpsMX:~$ sudo tcpdump -i eth0 host 192.168.1.10
-```
-
-```
 10:23:46.123456 IP 192.168.1.20 > 192.168.1.10: ICMP echo request, id 12345, seq 1, length 64
 10:23:46.123512 IP 192.168.1.10 > 192.168.1.20: ICMP echo reply, id 12345, seq 1, length 64
 ```
@@ -1452,9 +1301,6 @@ Networking@SecOpsMX:~$ sudo tcpdump -i eth0 host 192.168.1.10
 
 ```bash
 Networking@SecOpsMX:~$ sudo tcpdump -i eth0 -w captura.pcap
-```
-
-```
 tcpdump: listening on eth0, link-type EN10MB (Ethernet), capture size 262144 bytes
 ^C
 150 packets captured
@@ -1474,9 +1320,6 @@ Los archivos *.pcap* generados pueden examinarse posteriormente mediante *Wiresh
 
 ```bash
 Networking@SecOpsMX:~$ dig ejemplo.com MX
-```
-
-```
 ; <<>> DiG 9.16.1-Ubuntu <<>> ejemplo.com MX
 ;; global options: +cmd
 ;; Got answer:
@@ -1493,15 +1336,14 @@ mail.ejemplo.com. 300 IN A 93.184.216.34
 ;; SERVER: 8.8.8.8#53(8.8.8.8)
 ```
 
+##### 
+
 ##### ARPING
 
 *arping* envía solicitudes ARP para comprobar la respuesta de un dispositivo IPv4 dentro del segmento de red local.
 
 ```bash
 Networking@SecOpsMX:~$ sudo arping -I eth0 192.168.1.1
-```
-
-```
 ARPING 192.168.1.1 from 192.168.1.20 eth0
 Unicast reply from 192.168.1.1 [00:11:22:33:44:55] 0.654ms
 Unicast reply from 192.168.1.1 [00:11:22:33:44:55] 0.612ms
@@ -1515,6 +1357,8 @@ Esta herramienta se utiliza para investigar problemas de resolución ARP y compr
 
 No sustituye las herramientas de diagnóstico NDP para IPv6.
 
+##### 
+
 ##### NMAP
 
 *Nmap* es una herramienta de exploración de redes que permite identificar equipos, puertos abiertos y servicios disponibles.
@@ -1523,9 +1367,6 @@ También puede intentar determinar las versiones de los servicios detectados.
 
 ```bash
 Networking@SecOpsMX:~$ nmap -sV 192.168.1.10
-```
-
-```
 Starting Nmap 7.80 at 10:23 UTC
 Nmap scan report for 192.168.1.10
 Host is up (0.0012s latency).
@@ -1549,9 +1390,6 @@ La opción *-sV* intenta identificar los servicios y sus versiones mediante sond
 
 ```bash
 Networking@SecOpsMX:~$ iperf3 -s
-```
-
-```
 -----------------------------------------------------------
 Server listening on 5201
 -----------------------------------------------------------
@@ -1567,9 +1405,6 @@ Accepted connection from 192.168.1.20, port 45678
 
 ```bash
 Networking@SecOpsMX:~$ iperf3 -c 192.168.1.10
-```
-
-```
 Connecting to host 192.168.1.10, port 5201
 [ 5] local 192.168.1.20 port 45679 connected to 192.168.1.10 port 5201
 [ ID] Interval Transfer Bitrate Retr Cwnd
@@ -1588,21 +1423,13 @@ Las cifras dependen de las capacidades de ambos extremos, de la configuración d
 Ante una incidencia de red, el orden recomendado es:
 
 - Verificar el enlace físico.
-
 - Confirmar la configuración IP.
-
 - Validar el *gateway* y las rutas.
-
 - Comprobar la resolución DNS.
-
 - Verificar los puertos y servicios.
-
 - Revisar las políticas de *firewall*.
-
 - Analizar la ruta.
-
 - Capturar tráfico si el problema persiste.
-
 - Documentar los resultados y las acciones realizadas.
 
 El orden puede adaptarse a la naturaleza de la incidencia. Por ejemplo, cuando existe evidencia de un fallo DNS, puede ser conveniente iniciar directamente con consultas de resolución antes de realizar pruebas más amplias.
@@ -1619,7 +1446,7 @@ Los simuladores reproducen determinados comportamientos de dispositivos mediante
 
 La distinción depende de la tecnología utilizada: una misma plataforma puede incluir dispositivos simulados y otros que ejecutan imágenes reales. Dos de las plataformas utilizadas para laboratorios de redes son GNS3 y EVE-NG. La Figura 14.5 compara sus arquitecturas de trabajo.
 
-![](../assets/figuras/1000BC0300005F8B000024E382487C10.svg)
+![](../assets/figuras/figura-14-05.svg)
 
 ### GNS3
 
@@ -1672,7 +1499,7 @@ Esta arquitectura facilita el acceso centralizado y el trabajo colaborativo cuan
 
 La cantidad de recursos necesarios depende del número y tipo de dispositivos virtualizados, así como de la plataforma de virtualización utilizada. La Tabla 14.4 presenta valores orientativos para un laboratorio básico y otro de mayor tamaño.
 
-![](../assets/figuras/1000EB830000465000001B81C57AAF05.svg)
+![](../assets/figuras/tabla-14-04.svg)
 
 > **Nota:** los requisitos son orientativos. Las necesidades reales dependen de la plataforma, las imágenes de *routers* y *firewalls*, el número de nodos, los servicios ejecutados y el tráfico generado. En determinados escenarios pueden ser significativamente mayores que los valores de la tabla.
 
@@ -1680,7 +1507,7 @@ Las imágenes de *routers*, *firewalls* y sistemas operativos avanzados pueden c
 
 Las capacidades multiusuario y de administración basada en roles también dependen de la edición y de las condiciones de licencia de EVE-NG.
 
-![](../assets/figuras/1000EFFA0000465000001F3A7E92C654.svg)
+![](../assets/figuras/tabla-14-05.svg)
 
 #### Características principales
 

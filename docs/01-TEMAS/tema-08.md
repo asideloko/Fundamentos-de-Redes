@@ -17,7 +17,7 @@ Las redes modernas se enfrentan a amenazas internas y externas. Estas pueden ado
 
 Una amenaza es cualquier evento, acción o condición que tiene el potencial de afectar la seguridad de un sistema o una red. Su relación con las vulnerabilidades y los riesgos se desarrolla en el apartado 8.7.
 
-![](../assets/figuras/1000BE5900005F8B000021A13EE085F8.svg)
+![](../assets/figuras/figura-8-01.svg)
 
 Este tema presenta los principales principios y mecanismos de protección de las redes. El recorrido comienza con la tríada CIA y los *firewalls*, continúa con las zonas desmilitarizadas (DMZ), las listas de control de acceso (ACL) y la criptografía, y aborda posteriormente IPsec, las amenazas de red y la seguridad en capas.
 
@@ -35,7 +35,7 @@ Estos objetivos deben equilibrarse de acuerdo con los requisitos, los riesgos y 
 
 La Figura 8.2 representa los tres objetivos y algunos de los mecanismos que contribuyen a alcanzarlos. La Tabla 8.1 resume estos principios y distingue otros objetivos complementarios de la seguridad de la información.
 
-![](../assets/figuras/1000B9550000606A00001F5853C4134A.svg)
+![](../assets/figuras/figura-8-02.svg)
 
 ### Confidencialidad
 
@@ -79,7 +79,7 @@ Puede mejorarse mediante:
 
 La indisponibilidad no siempre se debe a un ataque. También puede producirse por errores humanos, fallos de diseño, problemas de infraestructura, dependencias externas o tareas de mantenimiento no planificadas.
 
-![](../assets/figuras/1000F25600004650000021809F989A82.svg)
+![](../assets/figuras/tabla-8-01.svg)
 
 ### Otros principios complementarios
 
@@ -135,9 +135,6 @@ El comando *nft list ruleset* muestra la configuración activa de *nftables*, in
 
 ```bash
 Networking@SecOpsMX:~$ sudo nft list ruleset
-```
-
-```
 table inet firewall {
 chain input {
 type filter hook input priority 0; policy drop;
@@ -211,7 +208,7 @@ Ejemplos de fabricantes y soluciones de esta categoría incluyen Palo Alto Netwo
 
 > **Nota.** «NGFW» no es una categoría que reúna necesariamente todas las capacidades en cualquier producto; deben verificarse las funciones de cada solución.
 
-![](../assets/figuras/1000F11C00004650000020285C19203B.svg)
+![](../assets/figuras/tabla-8-02.svg)
 
 Los tipos de *firewall* se distinguen por la información que inspeccionan y por la manera en que toman decisiones. La Tabla 8.2 resume sus características principales.
 
@@ -265,7 +262,7 @@ En una arquitectura de este tipo, el *firewall* dispone de al menos tres interfa
 
 De esta manera, el mismo dispositivo controla el tráfico que entra y sale de cada zona, aplicando políticas diferentes según el sentido de la comunicación. La Figura 8.3 muestra un *firewall* de tres interfaces: Internet, DMZ y LAN.
 
-![](../assets/figuras/1000B7770000606A000025743F1B5393.svg)
+![](../assets/figuras/figura-8-03.svg)
 
 #### Servicios habituales en una DMZ
 
@@ -292,7 +289,7 @@ Esta arquitectura utiliza dos dispositivos de seguridad independientes:
 
 Puede proporcionar un mayor aislamiento entre las zonas, aunque también aumenta la complejidad de administración, configuración y mantenimiento.
 
-![](../assets/figuras/1000C13D0000606A00002153DC0D2EDD.svg)
+![](../assets/figuras/figura-8-04.svg)
 
 #### DMZ multicapa
 
@@ -302,11 +299,11 @@ Por ejemplo, puede establecerse una DMZ pública para servidores web y otra más
 
 La Tabla 8.3 resume las políticas generales de comunicación entre las zonas.
 
-![](../assets/figuras/1000F1C60000465000002180EF1BE12C.svg)
+![](../assets/figuras/tabla-8-03.svg)
 
 Véase la Tabla 8.4.
 
-![](../assets/figuras/1000ECC000004650000016066DF16B06.svg)
+![](../assets/figuras/tabla-8-04.svg)
 
 > **Nota.** Una DMZ reduce la exposición, pero no es una garantía de aislamiento: depende de las reglas, la actualización de los servicios y el monitoreo.
 
@@ -329,7 +326,7 @@ En Cisco IOS, algunos rangos numéricos tradicionales son:
 
 Ejemplo:
 
-```
+```text
 access-list 10 permit 192.168.1.0 0.0.0.255
 ```
 
@@ -350,13 +347,13 @@ En Cisco IOS, algunos rangos numéricos tradicionales son:
 - 100-199.
 - 2000-2699.
 
-![](../assets/figuras/1000BDF90000606A0000194CFD004500.svg)
+![](../assets/figuras/figura-8-05.svg)
 
 #### ACL con nombre
 
 Las ACL con nombre permiten identificar las listas mediante una denominación significativa en lugar de utilizar únicamente un número. Pueden ser estándar o extendidas, según su configuración y la plataforma utilizada. Su principal ventaja es facilitar la lectura, administración y mantenimiento de las políticas de filtrado.
 
-![](../assets/figuras/1000F478000046500000218000315230.svg)
+![](../assets/figuras/tabla-8-05.svg)
 
 > **Nota:** los rangos numéricos de ACL estándar y extendidas dependen de la plataforma. Los rangos clásicos indicados corresponden a Cisco IOS y no deben generalizarse a todos los fabricantes.
 
@@ -381,7 +378,7 @@ Al diseñar una ACL deben considerarse los siguientes aspectos:
 
 Véase la Tabla 8.6.
 
-![](../assets/figuras/1000E28E0000465000001282E38A1C8F.svg)
+![](../assets/figuras/tabla-8-06.svg)
 
 La lista se evalúa en orden y se aplica la **primera coincidencia**. Por ello el orden de las reglas es determinante, y las plataformas suelen terminar con una denegación implícita. Deben considerarse además la **dirección** (entrada o salida) y la **interfaz** donde se aplica la ACL.
 
@@ -431,7 +428,7 @@ TLS 1.0 y TLS 1.1 fueron declarados obsoletos mediante RFC 8996, publicado en 20
 
 TLS 1.2 se definió en el RFC 5246, hoy marcado como obsoleto por el RFC 8446 (TLS 1.3), aunque la versión 1.2 sigue ampliamente desplegada. Continúa utilizándose cuando se configura con suites criptográficas seguras, preferentemente mecanismos de cifrado autenticado como AES-GCM o ChaCha20-Poly1305.
 
-![](../assets/figuras/1000EB440000465000001CA4BA2C8F59.svg)
+![](../assets/figuras/tabla-8-07.svg)
 
 TLS 1.3 está definido en el RFC 8446, publicado en 2018. Introduce cambios importantes, entre ellos:
 
@@ -454,7 +451,7 @@ El establecimiento de una comunicación TLS puede comprender las siguientes etap
 - **Transferencia de datos:** los registros TLS protegen la información mediante mecanismos criptográficos. En las suites AEAD modernas, como AES-GCM y ChaCha20-Poly1305, la confidencialidad y la integridad/autenticación se proporcionan de forma conjunta.
 - **Cierre:** los extremos intercambian los mensajes correspondientes para cerrar de forma ordenada la comunicación.
 
-![](../assets/figuras/1000B5F60000606C00001D9C94F32B3B.svg)
+![](../assets/figuras/figura-8-06.svg)
 
 > **Sobre el handshake de TLS.** Los mensajes y las fases del intercambio inicial varían entre versiones del protocolo (por ejemplo, TLS 1.2 y TLS 1.3), por lo que la descripción resumida no debe interpretarse como idéntica en todas ellas.
 
@@ -480,7 +477,7 @@ En estos servicios, la seguridad depende de la configuración del protocolo, la 
 
 SSH (*Secure Shell*) es un protocolo que permite acceder de forma segura a dispositivos remotos, generalmente servidores y equipos de red, a través de una infraestructura no confiable. Proporciona autenticación, cifrado e integridad de la sesión, por lo que sustituye a protocolos de acceso remoto inseguros como Telnet, Rlogin y Rsh.
 
-![](../assets/figuras/1000B00C0000608400001D76C2C22853.svg)
+![](../assets/figuras/figura-8-07.svg)
 
 Para la transferencia de archivos pueden utilizarse herramientas y subsistemas asociados a SSH, como SFTP y SCP. Sin embargo, estos mecanismos no deben confundirse con FTP.
 
@@ -521,7 +518,7 @@ IPsec dispone de dos modos principales de funcionamiento:
 - **Transport:** protege la carga útil del paquete IP, mientras que la cabecera IP original permanece visible.
 - **Tunnel:** encapsula y protege el datagrama IP completo, incluida su cabecera original, y añade una nueva cabecera IP exterior para transportar el paquete protegido.
 
-![](../assets/figuras/1000B43800006084000020430EB1C139.svg)
+![](../assets/figuras/figura-8-08.svg)
 
 La Figura 8.8 compara ambos modos y muestra qué partes del paquete permanecen visibles. La arquitectura de IPsec y su utilización en redes privadas virtuales se desarrollan en la sección 9.2.
 
@@ -585,7 +582,7 @@ Este intercambio permite:
 
 Los modos principal (*Main Mode*, seis mensajes) y agresivo (*Aggressive Mode*, tres mensajes) pertenecen a IKEv1. No forman parte de IKEv2.
 
-![](../assets/figuras/1000B25C0000606A000019666AA43808.svg)
+![](../assets/figuras/figura-8-09.svg)
 
 #### CREATE_CHILD_SA: SA adicionales y renovación
 
@@ -604,7 +601,7 @@ IPsec está ampliamente soportado en *routers*, *firewalls* y sistemas operativo
 
 En los despliegues actuales también coexiste con otras tecnologías de acceso remoto seguro, como SSL VPN, WireGuard y soluciones basadas en principios *Zero Trust*. Véase la Tabla 8.8.
 
-![](../assets/figuras/1000DD4E0000465000000BCACA638F2E.svg)
+![](../assets/figuras/tabla-8-08.svg)
 
 > **Fases de IKEv2:** *IKE_SA_INIT* (negociación de algoritmos e intercambio de claves), *IKE_AUTH* (autenticación y creación de la primera SA hija) y *CREATE_CHILD_SA* (SA adicionales o renovación de claves).
 
@@ -637,7 +634,7 @@ Los ataques activos modifican, interrumpen, bloquean o fabrican tráfico y comun
 - **Ataques contra aplicaciones accesibles por red:** incluyen SQL injection e inyección de comandos. Aunque pueden ejecutarse a través de servicios de red, corresponden principalmente a la capa de aplicación y no a un ataque propio de los protocolos de red.
 - **Malware propagado por red:** incluye gusanos (*worms*), *ransomware* y redes de dispositivos comprometidos conocidas como *botnets*.
 
-![](../assets/figuras/1000EC77000046500000192076BF3F2F.svg)
+![](../assets/figuras/tabla-8-09.svg)
 
 #### Amenazas específicas en redes
 
@@ -661,7 +658,7 @@ La Tabla 8.9 resume la clasificación de las amenazas de red según su naturalez
 
 Otros ataques frecuentes en redes locales son el *ARP spoofing* (o envenenamiento ARP), en el que un atacante envía respuestas ARP falsas para asociar su dirección MAC con la IP de otro equipo, por ejemplo la puerta de enlace, y situarse como intermediario; y el *DHCP spoofing*, mediante un servidor DHCP falso. En Internet, los ataques de reflexión y amplificación (por ejemplo, sobre DNS o NTP) falsifican la IP de origen de la víctima para que servidores legítimos le envíen respuestas mucho mayores que la consulta. Entre las contramedidas están *DHCP snooping*, la inspección dinámica de ARP (DAI), el filtrado de direcciones de origen falsificadas (BCP 38, RFC 2827) y el control de acceso a la red con 802.1X, apoyado en servicios AAA como RADIUS.
 
-![](../assets/figuras/1000E59D000046500000159CE4401BBC.svg)
+![](../assets/figuras/tabla-8-10.svg)
 
 La selección de los controles debe basarse en el análisis de riesgos, considerando la probabilidad de explotación, el impacto potencial y las características de los activos protegidos. Véase la Tabla 8.10. Una amenaza puede explotar una vulnerabilidad; si ello ocurre, genera eventos y, según su impacto, puede constituir un incidente.
 
@@ -704,7 +701,7 @@ La segmentación permite dividir la red en zonas con distintos niveles de confia
 
 Su finalidad es limitar las comunicaciones innecesarias y reducir la posibilidad de que un incidente se propague a otros segmentos.
 
-![](../assets/figuras/1000C8100000606C000023A34D9C3256.svg)
+![](../assets/figuras/figura-8-10.svg)
 
 #### Seguridad de endpoints
 
@@ -794,7 +791,7 @@ Esta capa comprende:
 
 La seguridad en capas proporciona varias ventajas:
 
-![](../assets/figuras/1000F46B0000465000001C3AC28CA56D.svg)
+![](../assets/figuras/tabla-8-11.svg)
 
 - **Redundancia de controles:** la superposición de mecanismos puede aumentar el esfuerzo necesario para un ataque y reducir la probabilidad de que un fallo aislado comprometa todo el sistema.
 - **Mitigación de riesgos:** limita el impacto de configuraciones incorrectas, vulnerabilidades desconocidas y fallos individuales.

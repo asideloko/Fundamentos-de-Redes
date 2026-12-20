@@ -13,7 +13,7 @@ El enrutamiento es el mecanismo que permite interconectar redes distintas y llev
 
 Las VLAN del Tema 5 delimitan dominios de *broadcast* que, por sí mismos, no pueden comunicarse entre sí: esa comunicación depende de la capa 3. Los protocolos de enrutamiento dinámico permiten que la red se adapte sola cuando cambia la topología, mientras que las rutas estáticas ofrecen control preciso en escenarios pequeños o críticos.
 
-![](../assets/figuras/1000BE5D00005F8B000021A1265301B8.svg)
+![](../assets/figuras/figura-6-01.svg)
 
 La tabla de enrutamiento, el *gateway* por defecto y los túneles como GRE completan el conjunto de herramientas con el que se logra que dos redes se comuniquen. En los equipos que separan ambos planos, la tabla de enrutamiento (RIB) aporta las rutas y la tabla de reenvío (FIB) permite aplicar las decisiones de envío a los paquetes. La Figura 6.1 presenta el mapa de las secciones del tema.
 
@@ -23,7 +23,7 @@ Cuando un *router* recibe un paquete, no necesita conocer todo el camino hasta e
 
 Esta información puede configurarse manualmente o aprenderse mediante protocolos de enrutamiento. De forma general, el proceso de reenvío sigue estos pasos, que resume la Figura 6.2:
 
-![](../assets/figuras/1000C2BA000060A0000015F59F57C8DE.svg)
+![](../assets/figuras/figura-6-02.svg)
 
 - El *router* recibe un paquete IP por una interfaz de entrada.
 - Examina la dirección IP de destino del encabezado.
@@ -37,9 +37,6 @@ Este recorrido puede observarse en la práctica con *traceroute*. Cada línea de
 
 ```bash
 Networking@SecOpsMX:~$ traceroute -n 192.168.20.100
-```
-
-```
 traceroute to 192.168.20.100 (192.168.20.100), 30 hops max, 60 byte packets
 1 10.0.0.2 0.512 ms 0.489 ms 0.476 ms
 2 192.168.20.100 1.234 ms 1.198 ms 1.187 ms
@@ -65,7 +62,7 @@ Si el destino pertenece a una red remota, lo reenvía a la dirección de capa 2 
 
 La ruta por defecto (0.0.0.0/0 en IPv4, ::/0 en IPv6) es la que se utiliza cuando ninguna otra coincide con el destino. El *gateway* por defecto es la dirección IP del siguiente salto asociado a esa ruta. En un dispositivo final, suele ser el *router* al que envía el tráfico destinado a redes externas.
 
-![](../assets/figuras/1000F6DF0000465000002342F6660F5C.svg)
+![](../assets/figuras/tabla-6-01.svg)
 
 ## 6.2 RUTAS ESTÁTICAS
 
@@ -81,21 +78,9 @@ IPv6 dispone de un parámetro de reenvío independiente.
 
 ```bash
 Networking@SecOpsMX:~$ sysctl net.ipv4.ip_forward
-```
-
-```
 net.ipv4.ip_forward = 0
-```
-
-```bash
 Networking@SecOpsMX:~$ sudo sysctl -w net.ipv4.ip_forward=1
-```
-
-```
 net.ipv4.ip_forward = 1
-```
-
-```bash
 Networking@SecOpsMX:~$ sudo ip route add 192.168.10.0/24 via 10.0.0.1 dev eth1
 ```
 
@@ -105,13 +90,13 @@ El reenvío IPv4 puede persistirse mediante un archivo dentro de */etc/sysctl.d/
 
 ##### Cisco IOS
 
-```
+```text
 Router(config)# ip route 192.168.10.0 255.255.255.0 10.0.0.1
 ```
 
 Véase la Tabla 6.2.
 
-![](../assets/figuras/1000E75100004650000014447D6870EF.svg)
+![](../assets/figuras/tabla-6-02.svg)
 
 El comportamiento depende del tipo de enlace y de la plataforma.
 
@@ -123,9 +108,6 @@ La columna *proto* indica quién instaló cada ruta: *kernel* para redes conecta
 
 ```bash
 Networking@SecOpsMX:~$ ip route show
-```
-
-```
 default via 192.168.1.1 dev eth0 proto static
 10.0.0.0/24 dev eth1 proto kernel scope link src 10.0.0.254
 192.168.1.0/24 dev eth0 proto kernel scope link src 192.168.1.10
@@ -135,7 +117,7 @@ default via 192.168.1.1 dev eth0 proto static
 
 ##### Cisco IOS
 
-```
+```text
 Router# show ip route static
 Gateway of last resort is 192.168.1.1 to network 0.0.0.0
 
@@ -153,15 +135,12 @@ Una ruta estática también puede apuntar a una interfaz en lugar de a un siguie
 ```bash
 Networking@SecOpsMX:~$ sudo ip route add 172.16.0.0/16 dev vti0
 Networking@SecOpsMX:~$ ip route show | grep 172.16
-```
-
-```
 172.16.0.0/16 dev vti0 scope link
 ```
 
 ##### Cisco IOS
 
-```
+```text
 Router(config)# ip route 172.16.0.0 255.255.0.0 Tunnel0
 ```
 
@@ -172,11 +151,13 @@ Router(config)# ip route 172.16.0.0 255.255.0.0 Tunnel0
 - Sin adaptación automática: si un enlace falla, la ruta permanece en la tabla y el tráfico se pierde hasta que alguien intervenga, salvo que se complemente con mecanismos de monitoreo como *tracking* o IP SLA.
 - Útiles en redes pequeñas o controladas: topologías simples, rutas por defecto hacia un ISP o rutas de resumen en diseños jerárquicos.
 
-#### Ruta por defecto estát5ica
+#### Ruta por defecto estática
 
 Es la ruta 0.0.0.0/0 (IPv4) o ::/0 (IPv6): captura todo el tráfico cuyo destino no coincida con una ruta más específica.
 
 Es típica en los equipos de borde que salen hacia un ISP.
+
+> **Nota sobre las direcciones de ejemplo.** La dirección *203.0.113.1* pertenece al bloque *203.0.113.0/24* (TEST-NET-3), reservado para documentación y ejemplos por el RFC 5737. No es una dirección pública utilizable en una configuración real. Sustitúyela por la dirección real del siguiente salto de la red donde se implemente la ruta.
 
 ```bash
 Networking@SecOpsMX:~$ sudo ip route add default via 203.0.113.1 dev eth0
@@ -184,7 +165,7 @@ Networking@SecOpsMX:~$ sudo ip route add default via 203.0.113.1 dev eth0
 
 ##### Cisco IOS
 
-```
+```text
 Router(config)# ip route 0.0.0.0 0.0.0.0 203.0.113.1
 ```
 
@@ -204,11 +185,11 @@ Networking@SecOpsMX:~$ sudo ip route add 192.168.10.0/24 via 10.0.0.9 dev eth2 m
 
 ##### Cisco IOS
 
-```
+```text
 Router(config)# ip route 192.168.10.0 255.255.255.0 10.0.0.9 200
 ```
 
-![](../assets/figuras/100105E2000046500000341DFB916E53.svg)
+![](../assets/figuras/tabla-6-03.svg)
 
 Las rutas estáticas no aceptan anuncios de otros routers para modificar su contenido, por lo que evitan ciertos riesgos asociados con la recepción de actualizaciones de enrutamiento.
 
@@ -244,7 +225,7 @@ EIGRP se clasifica con más precisión como un protocolo avanzado de vector de d
 
 Algunos textos introductorios lo llaman «híbrido», pero esa etiqueta no es una clasificación técnica universal.
 
-![](../assets/figuras/1000C25C0000606800002191139BFBC9.svg)
+![](../assets/figuras/figura-6-03.svg)
 
 #### Protocolos de estado de enlace
 
@@ -270,7 +251,7 @@ Muchos protocolos pueden distribuir el tráfico entre varias rutas de igual cost
 
 RIPv2 (RFC 2453) incorpora la máscara de subred y usa la dirección *multicast* 224.0.0.9, a diferencia de RIPv1, que se basa en clases. La redistribución permite inyectar en un protocolo las rutas aprendidas por otro (por ejemplo, rutas estáticas o de BGP en OSPF) y exige definir métricas y filtros para evitar bucles. La sumarización agrupa varios prefijos en uno más corto, normalmente en los ABR o en los límites de un sistema autónomo, y reduce el tamaño de las tablas. BFD (RFC 5880) detecta fallos de enlace en milisegundos y acelera la convergencia de OSPF o BGP.
 
-![](../assets/figuras/1000F6970000465000002180A14AA47E.svg)
+![](../assets/figuras/tabla-6-04.svg)
 
 > **Nota.** Las categorías de la clasificación describen aspectos distintos: el alcance o relación administrativa (IGP/EGP) y el mecanismo de operación (vector distancia/estado de enlace).
 
@@ -280,7 +261,7 @@ OSPF (*Open Shortest Path First*) es un protocolo IGP de estado de enlace. Calcu
 
 El tiempo de convergencia depende del diseño, de los temporizadores, de la escala y de la implementación, por lo que no puede considerarse un valor garantizado.
 
-![](../assets/figuras/1000BFE40000606C00001E13407F043F.svg)
+![](../assets/figuras/figura-6-04.svg)
 
 Los *routers* OSPF descubren a sus vecinos mediante mensajes Hello, que se transportan directamente sobre IP mediante el protocolo número 89. En redes de tipo *broadcast* y punto a punto, los valores predeterminados habituales son un intervalo *Hello* de 10 segundos y un *Dead Interval* de 40 segundos; pueden variar según el tipo de red y la configuración.
 
@@ -296,7 +277,7 @@ Se calcula como el cociente entre un ancho de banda de referencia y el ancho de 
 
 Con el valor de referencia predeterminado de 100 Mb/s, cualquier interfaz de 100 Mb/s o más obtiene el costo mínimo, 1. Por eso, en redes con enlaces de 1 Gb/s, 10 Gb/s o superiores, el protocolo no logra distinguir entre ellos por velocidad. La Tabla 6.5 muestra el efecto de ajustar la referencia.
 
-![](../assets/figuras/1000E2D700004650000010C0CAAB26E4.svg)
+![](../assets/figuras/tabla-6-05.svg)
 
 Para resolverlo, se aumenta el ancho de banda de referencia de forma coherente en todos los *routers* del dominio OSPF.
 
@@ -306,9 +287,6 @@ Por ejemplo, con enlaces de hasta 10 Gb/s se configura una referencia de 10 000 
 
 ```bash
 Networking@SecOpsMX:~$ sudo vtysh
-```
-
-```
 Router# configure terminal
 Router(config)# router ospf
 Router(config-router)# ospf router-id 10.0.0.1
@@ -318,7 +296,7 @@ Router(config-router)# network 192.168.1.0/24 area 0
 
 ##### Cisco IOS
 
-```
+```text
 Router(config)# router ospf 1
 Router(config-router)# router-id 10.0.0.1
 Router(config-router)# auto-cost reference-bandwidth 10000
@@ -351,7 +329,7 @@ En una red Ethernet con varios *routers*, formar una adyacencia completa entre t
 
 El DR se elige por la prioridad OSPF de la interfaz (gana el valor más alto; el valor predeterminado es 1 y el 0 impide ser DR) y, en caso de empate, por el mayor *router ID*. La elección no es expulsora: un router con mejor prioridad que se incorpore después no desplaza al DR vigente mientras este siga activo.
 
-![](../assets/figuras/1000C2F60000608600001CE2BBA65DE1.svg)
+![](../assets/figuras/figura-6-05.svg)
 
 ### Autenticación
 
@@ -359,7 +337,7 @@ Para OSPFv2, el RFC 5709 define la autenticación criptográfica mediante HMAC-S
 
 El mecanismo heredado de autenticación Keyed-MD5 está definido en el RFC 2328 y se conserva por compatibilidad en algunas implementaciones, pero no es la opción recomendada para nuevos despliegues. Conviene preferir un algoritmo HMAC-SHA robusto, como HMAC-SHA-256, siempre que los equipos sean compatibles.
 
-![](../assets/figuras/1000BB2E000060840000235B05CAC03A.svg)
+![](../assets/figuras/figura-6-06.svg)
 
 ### Verificación de OSPF
 
@@ -367,9 +345,6 @@ Para consultar el estado de los vecinos en un *router* con FRRouting basta con e
 
 ```bash
 Networking@SecOpsMX:~$ sudo vtysh -c "show ip ospf neighbor"
-```
-
-```
 Neighbor ID Pri State Up Time Dead Time Address Interface RXmtL RqstL DBsmL
 10.0.0.2 1 Full/DR 15m32s 31.482s 192.168.1.2 eth0:192.168.1.1 0 0 0
 10.0.0.3 1 Full/BDR 15m30s 37.915s 192.168.1.3 eth0:192.168.1.1 0 0 0
@@ -382,9 +357,6 @@ El vecino 10.0.0.4 permanece en 2-Way/DROther: es el comportamiento esperado de 
 
 ```bash
 Networking@SecOpsMX:~$ sudo vtysh -c "show ip route ospf"
-```
-
-```
 Codes: K - kernel route, C - connected, S - static, R - RIP,
 O - OSPF, I - IS-IS, B - BGP, E - EIGRP, N - NHRP,
 > - selected route, * - FIB route
@@ -396,7 +368,7 @@ O>* 172.20.0.0/16 [110/50] via 192.168.1.2, eth0, weight 1, 00:15:32
 
 ##### Cisco IOS
 
-```
+```text
 Router# show ip ospf neighbor
 Neighbor ID Pri State Dead Time Address Interface
 10.0.0.2 1 FULL/DR 00:00:32 192.168.1.2 GigabitEthernet0/0
@@ -412,7 +384,7 @@ OSPF ofrece convergencia eficiente, soporte de VLSM y CIDR y escalabilidad media
 
 En entornos de gran escala, como Internet o las redes de los grandes proveedores, se necesita un protocolo capaz de gestionar rutas entre distintos sistemas autónomos. BGP (*Border Gateway Protocol*), en su versión 4 definida en el RFC 4271, es el estándar de facto para el enrutamiento entre dominios.
 
-![](../assets/figuras/1000BB1800006068000027C61939C2E9.svg)
+![](../assets/figuras/figura-6-07.svg)
 
 Es un protocolo de enrutamiento exterior (EGP) de vector de rutas (*path vector*): conserva información de los sistemas autónomos atravesados en el atributo AS_PATH. A diferencia de los IGP, no selecciona el camino solo por una métrica, sino mediante atributos y políticas configurables por el administrador. La Figura 6.7 muestra las sesiones eBGP e iBGP entre sistemas autónomos.
 
@@ -422,9 +394,6 @@ Con FRRouting se comprueba el estado de los vecinos con *show bgp summary*. La c
 
 ```bash
 Networking@SecOpsMX:~$ sudo vtysh -c "show bgp ipv4 unicast summary"
-```
-
-```
 IPv4 Unicast Summary (VRF default):
 BGP router identifier 10.0.0.1, local AS number 65001 vrf-id 0
 BGP table version 5
@@ -483,7 +452,7 @@ En eBGP, el atributo AS_PATH previene bucles: un *router* rechaza los anuncios q
 
 En iBGP se emplean además ORIGINATOR_ID y CLUSTER_LIST cuando hay *route reflectors*.
 
-![](../assets/figuras/1000B3F60000608600001DA1EE8879D0.svg)
+![](../assets/figuras/figura-6-08.svg)
 
 ### Uso típico de BGP
 
@@ -491,15 +460,12 @@ Los ISP lo usan para intercambiar rutas entre sí. Las empresas con varias conex
 
 A diferencia de OSPF, BGP no busca la ruta más corta en ancho de banda o latencia, sino la mejor ruta según criterios administrativos. La Tabla 6.6 compara ambos protocolos.
 
-![](../assets/figuras/1000FDBE0000465000002D158F1BC0EA.svg)
+![](../assets/figuras/tabla-6-06.svg)
 
 ##### Verificar rutas BGP
 
 ```bash
 Networking@SecOpsMX:~$ sudo vtysh -c "show bgp ipv4 unicast"
-```
-
-```
 BGP table version is 5, local router ID is 10.0.0.1, vrf id 0
 Default local pref 100, local AS 65001
 Status codes: s suppressed, d damped, h history, * valid, > best, = multipath,
@@ -516,7 +482,7 @@ Displayed 3 routes and 3 total paths
 
 ##### Cisco IOS
 
-```
+```text
 Router# show ip bgp summary
 BGP router identifier 10.0.0.1, local AS number 65001
 BGP table version is 5, main routing table version 5
@@ -536,9 +502,16 @@ La tabla de enrutamiento contiene las rutas que el sistema usa para decidir cóm
 - La métrica o costo de la ruta.
 - La distancia administrativa, cuando la plataforma la utiliza. Es un valor local, dependiente del fabricante, para preferir una fuente de rutas frente a otra; no es un campo universal de las tablas IP ni equivale a la métrica.
 
+En la arquitectura del plano de control y del plano de datos conviene distinguir dos estructuras relacionadas:
+
+- **RIB (*****Routing Information Base*****):** reúne las rutas conocidas por el dispositivo, procedentes de redes conectadas, configuración estática y protocolos de enrutamiento. Puede conservar varias rutas candidatas para un mismo prefijo y aplica los criterios de selección de la plataforma —como distancia administrativa, métricas y atributos del protocolo— para determinar cuáles son las rutas preferidas. La RIB representa la información de enrutamiento utilizada por el plano de control.
+- **FIB (*****Forwarding Information Base*****):** se construye a partir de las rutas seleccionadas de la RIB y contiene la información optimizada que necesita el plano de datos para reenviar paquetes, como el prefijo, la interfaz de salida y el siguiente salto o la información de adyacencia correspondiente. La búsqueda en la FIB aplica la coincidencia de prefijo más largo (*longest prefix match*) para resolver el reenvío con rapidez.
+
+Por tanto, la RIB responde principalmente a qué rutas conoce y selecciona el dispositivo; la FIB, a qué información debe consultar para reenviar cada paquete. La implementación y el grado de separación entre ambas estructuras varían según el sistema operativo, el fabricante y la arquitectura del equipo. En algunos sistemas, los comandos de consulta muestran la tabla de rutas de la RIB, mientras que otros permiten inspeccionar también la FIB o sus entradas instaladas en hardware.
+
 La Figura 6.9 descompone, campo por campo, una entrada de la tabla de enrutamiento en el formato tradicional de *Cisco*, de modo que cada atributo de la ruta pueda leerse por separado.
 
-![](../assets/figuras/1000B9A50000604F0000186F9D3664F7.svg)
+![](../assets/figuras/figura-6-09.svg)
 
 ### Proceso de búsqueda
 
@@ -554,29 +527,20 @@ La Tabla 6.7 recoge las distancias administrativas predeterminadas de *Cisco IOS
 - Si no hay coincidencia, se usa la ruta por defecto (0.0.0.0/0).
 - Si tampoco existe una ruta por defecto, el *router* descarta el paquete. Según la implementación y las políticas de filtrado, puede responder con un mensaje ICMP de destino inalcanzable.
 
-![](../assets/figuras/1000ED210000465000002804F58DE089.svg)
+![](../assets/figuras/tabla-6-07.svg)
 
 En *Linux* no hace falta deducir esa decisión: el comando *ip route get* indica qué ruta usaría el sistema para un destino concreto.
 
 ```bash
 Networking@SecOpsMX:~$ ip route get 8.8.8.8
-```
-
-```
 8.8.8.8 via 192.168.1.1 dev eth0 src 192.168.1.10 uid 1000
 cache
-```
-
-```bash
 Networking@SecOpsMX:~$ ip route get 192.168.10.25
-```
-
-```
 192.168.10.25 via 10.0.0.1 dev eth1 src 10.0.0.254 uid 1000
 cache
 ```
 
-![](../assets/figuras/1000B92A0000608400002650CA9DB231.svg)
+![](../assets/figuras/figura-6-10.svg)
 
 ### Ver la tabla de enrutamiento
 
@@ -586,9 +550,6 @@ En la salida, el campo *proto* identifica quién instaló cada una (*kernel*, *s
 
 ```bash
 Networking@SecOpsMX:~$ ip route show
-```
-
-```
 default via 192.168.1.1 dev eth0 proto static metric 100
 10.0.0.0/24 dev eth1 proto kernel scope link src 10.0.0.254
 172.16.0.0/16 via 10.0.0.1 dev eth1 proto static metric 10
@@ -599,7 +560,7 @@ default via 192.168.1.1 dev eth0 proto static metric 100
 
 ##### Cisco IOS
 
-```
+```text
 Router# show ip route
 Codes: L - local, C - connected, S - static, R - RIP, M - mobile, B - BGP
 D - EIGRP, EX - EIGRP external, O - OSPF, IA - OSPF inter area
@@ -624,7 +585,7 @@ B 192.168.20.0/24 [20/0] via 10.0.0.2, 00:28:42
 
 ##### Windows
 
-```
+```text
 C:\> route print -4
 ===========================================================================
 Tabla de rutas IPv4
@@ -636,7 +597,7 @@ Destino de red Máscara de red Puerta de acceso Interfaz Métrica
 ===========================================================================
 ```
 
-![](../assets/figuras/1000B7780000606A0000227B74579E81.svg)
+![](../assets/figuras/figura-6-11.svg)
 
 #### Formas de poblar la tabla
 
@@ -661,7 +622,7 @@ Para dar redundancia a esa salida se pueden utilizar protocolos como VRRP, HSRP 
 
 Sea un *host* con IP 192.168.1.10/24 que quiere enviar un paquete a 8.8.8.8. El *host* compara la dirección destino con su propia subred (192.168.1.0/24); como 8.8.8.8 no pertenece a ella, concluye que debe entregar el paquete al *gateway*.
 
-![](../assets/figuras/1000B9EF0000608600001B23521AF6D6.svg)
+![](../assets/figuras/figura-6-12.svg)
 
 Para ello resuelve la MAC del *gateway* y le envía la trama. El *router* recibe la trama, extrae el paquete, consulta su tabla de enrutamiento y lo reenvía hacia el destino. La Figura 6.12 resume el proceso.
 
@@ -669,9 +630,6 @@ Para ello resuelve la MAC del *gateway* y le envía la trama. El *router* recibe
 
 ```bash
 Networking@SecOpsMX:~$ ping -c 3 8.8.8.8
-```
-
-```
 PING 8.8.8.8 (8.8.8.8) 56(84) bytes of data.
 64 bytes from 8.8.8.8: icmp_seq=1 ttl=117 time=12.3 ms
 64 bytes from 8.8.8.8: icmp_seq=2 ttl=117 time=11.8 ms
@@ -690,15 +648,12 @@ Para confirmar qué *gateway* usa el equipo:
 
 ```bash
 Networking@SecOpsMX:~$ ip route show default
-```
-
-```
 default via 192.168.1.1 dev eth0 proto static metric 100
 ```
 
 ##### Windows
 
-```
+```text
 C:\> ipconfig | findstr /i "Puerta"
 Puerta de enlace predeterminada . . . . . . . . . : 192.168.1.1
 ```
@@ -707,7 +662,7 @@ Puerta de enlace predeterminada . . . . . . . . . : 192.168.1.1
 
 A veces hace falta transportar paquetes de un protocolo a través de una infraestructura que no lo admite de forma nativa, o conectar dos redes privadas a través de una red pública como Internet. Para esos casos se utilizan los túneles, y uno de los más sencillos es GRE (*Generic Routing Encapsulation*).
 
-![](../assets/figuras/1000B1D50000608600001EAE430A1EA8.svg)
+![](../assets/figuras/figura-6-13.svg)
 
 GRE, definido en el RFC 2784 y ampliado en el RFC 2890, encapsula paquetes de un protocolo de red (la carga útil) dentro de paquetes IP (el protocolo de transporte).
 
@@ -719,7 +674,7 @@ Cabe subrayar que GRE no proporciona cifrado ni autenticación.
 
 La Tabla 6.8 resume las características de GRE. Las cifras de MTU suponen cabeceras IP sin opciones ni extensiones, GRE básico y ninguna otra encapsulación; si se añaden etiquetas, IPsec u otros encabezados, la MTU efectiva será menor.
 
-![](../assets/figuras/1000FCAD0000465000002BBDB1B3773A.svg)
+![](../assets/figuras/tabla-6-08.svg)
 
 De esa tabla conviene subrayar dos ideas.
 
@@ -737,7 +692,7 @@ Un túnel IPsec convencional protege flujos IP definidos por sus selectores y, p
 - El paquete encapsulado viaja por la red de transporte hasta el extremo de destino.
 - El *router* de destino lo desencapsula, es decir, retira el encabezado IP exterior y el GRE, y reenvía la carga útil según su protocolo nativo.
 
-![](../assets/figuras/1000B5C4000060860000250FE2EDF287.svg)
+![](../assets/figuras/figura-6-14.svg)
 
 #### Sobrecarga (overhead) de un túnel GRE sobre IPv4
 
@@ -763,6 +718,8 @@ En *Linux*, el método actual es *ip link add* con el tipo *gre*. El comando *ip
 
 El núcleo calcula la MTU del túnel a partir de la MTU de la ruta exterior y de la sobrecarga de encapsulación; con una ruta exterior de 1500 bytes y GRE básico sobre IPv4, el resultado habitual es 1476 bytes, como se ilustra en la Figura 6.14.
 
+> **Nota sobre las direcciones de ejemplo.** *198.51.100.1* pertenece al bloque TEST-NET-2 (*198.51.100.0/24*) y *203.0.113.1* al bloque TEST-NET-3 (*203.0.113.0/24*). Ambos están reservados para documentación y ejemplos por el RFC 5737; no son direcciones públicas utilizables para establecer un túnel real. En una implementación, deben sustituirse por las direcciones reales de las interfaces externas de ambos extremos.
+
 ```bash
 Networking@SecOpsMX:~$ sudo ip link add gre1 type gre local 198.51.100.1 remote 203.0.113.1 ttl 255
 Networking@SecOpsMX:~$ sudo ip link set gre1 up
@@ -771,7 +728,7 @@ Networking@SecOpsMX:~$ sudo ip addr add 10.255.0.1/30 dev gre1
 
 ##### Cisco IOS
 
-```
+```text
 Router(config)# interface Tunnel0
 Router(config-if)# ip address 10.255.0.1 255.255.255.252
 Router(config-if)# tunnel source 198.51.100.1
@@ -784,26 +741,11 @@ Router(config-if)# ip tcp adjust-mss 1436
 
 ```bash
 Networking@SecOpsMX:~$ ip -br addr show gre1
-```
-
-```
 gre1@NONE UNKNOWN 10.255.0.1/30
-```
-
-```bash
 Networking@SecOpsMX:~$ ip link show gre1
-```
-
-```
 5: gre1@NONE: <POINTOPOINT,NOARP,UP,LOWER_UP> mtu 1476 qdisc noqueue state UNKNOWN mode DEFAULT group default qlen 1000
 link/gre 198.51.100.1 peer 203.0.113.1
-```
-
-```bash
 Networking@SecOpsMX:~$ ip tunnel show
-```
-
-```
 gre0: gre/ip remote any local any ttl inherit nopmtudisc
 gre1: gre/ip remote 203.0.113.1 local 198.51.100.1 ttl 255
 ```
@@ -816,9 +758,6 @@ Para comprobar la conectividad a través del túnel, se hace *ping* a la direcci
 
 ```bash
 Networking@SecOpsMX:~$ ping -c 3 10.255.0.2
-```
-
-```
 PING 10.255.0.2 (10.255.0.2) 56(84) bytes of data.
 64 bytes from 10.255.0.2: icmp_seq=1 ttl=64 time=8.45 ms
 64 bytes from 10.255.0.2: icmp_seq=2 ttl=64 time=8.12 ms
@@ -853,9 +792,6 @@ Networking@SecOpsMX:~$ sudo ip link add gre3 type gre local 198.51.100.1 remote 
 Networking@SecOpsMX:~$ sudo ip link set gre3 up
 Networking@SecOpsMX:~$ sudo ip addr add 10.255.2.1/30 dev gre3
 Networking@SecOpsMX:~$ ip tunnel show
-```
-
-```
 gre0: gre/ip remote any local any ttl inherit nopmtudisc
 gre1: gre/ip remote 203.0.113.1 local 198.51.100.1 ttl 255
 gre2: gre/ip remote 203.0.113.2 local 198.51.100.1 ttl 255

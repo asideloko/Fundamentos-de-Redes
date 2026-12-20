@@ -11,11 +11,11 @@ description: "Direccionamiento IP y subredes: IPv4, IPv6, representación binari
 
 El direccionamiento IP es el mecanismo que permite identificar dispositivos y organizar la comunicación dentro de redes locales y globales. Los componentes del Tema 3 necesitan identificarse para comunicarse. El direccionamiento IP proporciona esa identificación lógica y es la base para segmentar y encaminar en los temas siguientes.
 
-La evolución desde IPv4 hacia IPv6 responde al agotamiento del espacio de direcciones de 32 bits y a la necesidad de simplificar el encabezado, incorporar autoconfiguración y restablecer el modelo de comunicación extremo a extremo.
+La evolución desde IPv4 hacia IPv6 responde al agotamiento del espacio de direcciones de 32 bits y a la necesidad de disponer de un espacio mucho mayor, simplificar la cabecera base e incorporar mecanismos de autoconfiguración. IPv6 facilita el direccionamiento global y evita que NAT sea necesario como solución al agotamiento de direcciones, pero no garantiza por sí mismo la comunicación extremo a extremo: los *firewalls*, las políticas de filtrado, el enrutamiento y la configuración de los sistemas pueden restringirla. IPv4 e IPv6 tampoco son directamente interoperables; durante la transición suelen coexistir mediante mecanismos como *dual stack*, túneles o traducción.
 
 Dominar la representación binaria y decimal, la notación hexadecimal y los mecanismos de autoconfiguración es necesario para diseñar esquemas de direccionamiento eficientes, diagnosticar problemas de conectividad y planificar el crecimiento ordenado de una red. La Figura 4.1 presenta el mapa de las secciones del tema.
 
-![](../assets/figuras/1000BCBB00005F8B000021A1C0F2A102.svg)
+![](../assets/figuras/figura-4-01.svg)
 
 ## 4.1 IPv4 ESTRUCTURA DE 32 BITS
 
@@ -23,7 +23,7 @@ El Protocolo de Internet versión 4 (IPv4) es el esquema de direccionamiento má
 
 IPv4 utiliza direcciones de 32 bits, representadas generalmente en notación decimal punteada, para identificar interfaces en redes IP.
 
-![](../assets/figuras/1000B3220000540300001A7B70C460DA.svg)
+![](../assets/figuras/figura-4-02.svg)
 
 La unicidad depende del ámbito de direccionamiento: las direcciones públicas deben ser únicas globalmente para el enrutamiento público, mientras que las direcciones privadas pueden reutilizarse en redes distintas y una interfaz puede tener varias direcciones.
 
@@ -41,7 +41,7 @@ Identifica la red a la que pertenece el dispositivo. Todos los dispositivos de u
 
 Identifica la interfaz dentro de la subred, siempre que la dirección se haya asignado correctamente y no exista un conflicto.
 
-![](../assets/figuras/1000FBEF00004650000026C68A63D91A.svg)
+![](../assets/figuras/tabla-4-01.svg)
 
 Cabe mencionar que la IANA agotó su inventario central de bloques IPv4 en febrero de 2011, aunque los registros regionales continuaron asignando direcciones durante años posteriores. El agotamiento de direcciones IPv4 ha impulsado el uso de técnicas como NAT (*Network Address Translation*) y la transición hacia IPv6.
 
@@ -55,7 +55,7 @@ Las direcciones IPv4 se clasifican tradicionalmente en categorías funcionales. 
 
 Asignadas por la IANA (*Internet Assigned Numbers Authority*) a través de los registros regionales (RIR). Son únicas en Internet y permiten la comunicación global.
 
-![](../assets/figuras/1000B6AD00005F5100001350DA2E29DB.svg)
+![](../assets/figuras/figura-4-03.svg)
 
 #### Direcciones privadas
 
@@ -79,18 +79,16 @@ Además de estas categorías, el espacio IPv4 reserva otros bloques. El bloque 2
 
 La representación binaria es la forma en que los dispositivos interpretan las direcciones IP: una secuencia de 32 bits (unos y ceros). Para las personas resulta más práctica la representación decimal, que facilita su lectura e interpretación.
 
-En la representación decimal, usada habitualmente por los usuarios, los 32 bits se
+En la representación decimal, usada habitualmente por los usuarios, los 32 bits se dividen en cuatro octetos (grupos de 8 bits) y cada uno se convierte en un valor decimal comprendido entre 0 y 255. Comprender ambas notaciones y su equivalencia es condición para hacer *subnetting* (sección 4.3), configurar equipos manualmente y diagnosticar redes.
 
-dividen en cuatro octetos (grupos de 8 bits) y cada uno se convierte en un valor decimal comprendido entre 0 y 255. Comprender ambas notaciones y su equivalencia es condición para hacer *subnetting* (sección 4.3), configurar equipos manualmente y diagnosticar redes.
-
-![](../assets/figuras/1000B64900005F6900001939F4BFB9D4.svg)
+![](../assets/figuras/figura-4-04.svg)
 
 Ejemplo de conversión:
 
 - Decimal: 192.168.1.10
 - Binario: 11000000.10101000.00000001.00001010
 
-Cada octeto se obtiene mediante la suma de potencias de dos.
+Cada octeto se obtiene mediante la suma de potencias de dos. Para calcular la dirección de red se aplica una operación lógica **AND** entre cada bit de la dirección y el bit correspondiente de la máscara: 1 AND 1 produce 1; cualquier otra combinación produce 0. Por ejemplo, 192.168.10.70/26 utiliza la máscara 255.255.255.192; en el último octeto, 70 (01000110) AND 192 (11000000) = 64 (01000000), por lo que la dirección de red es 192.168.10.64/26. El bloque contiene 64 direcciones, desde .64 hasta .127; en una subred IPv4 convencional, .65–.126 son las direcciones de host y .127 es el broadcast.
 
 - Primer octeto: 128 + 64 = 192
 - Segundo octeto: 128 + 32 + 8 = 168
@@ -126,7 +124,7 @@ Las cuatro subredes resultantes son 192.168.10.0/26, 192.168.10.64/26, 192.168.1
 
 A medida que las redes crecen en tamaño, es necesario dividirlas en segmentos más pequeños para mejorar su administración, rendimiento y seguridad. Este proceso, denominado *subnetting* (subredes), consiste en dividir lógicamente una red IP en múltiples subredes más pequeñas.
 
-![](../assets/figuras/1000E7E40000465000001218EE0BAE07.svg)
+![](../assets/figuras/tabla-4-02.svg)
 
 El *subnetting* crea múltiples subredes IP tomando bits de la porción de host para ampliar el prefijo de red y ajustar el tamaño de cada segmento a sus necesidades. Cuando cada subred se implementa en un segmento de capa 2 separado y el tráfico se enruta entre ellas, también se delimitan los dominios de broadcast y se simplifica la aplicación de políticas de control.
 
@@ -158,7 +156,7 @@ La Figura 4.5 resume el proceso en cinco pasos; conviene recorrerlo siempre en e
 
 Por ejemplo: 192.168.1.0/24.
 
-![](../assets/figuras/1000B0FF00005F6C00000F0D65E88FB9.svg)
+![](../assets/figuras/figura-4-05.svg)
 
 #### 2. Determinar el requisito
 
@@ -168,7 +166,7 @@ Establecer el número de subredes necesarias o la cantidad de hosts requerida po
 
 Se toman prestados *n* bits de la porción de host para satisfacer el requisito de segmentación.
 
-![](../assets/figuras/1000EF6A00004650000020C74625FB3C.svg)
+![](../assets/figuras/tabla-4-03.svg)
 
 #### 4. Obtener la nueva máscara de subred
 
@@ -186,17 +184,21 @@ La evolución de las redes impulsó la implementación de esquemas de direcciona
 
 La notación CIDR se define formalmente en el RFC 4632 (*Classless Inter-domain Routing (CIDR): The Internet Address Assignment and Aggregation Plan*, 2006), que deja obsoleto al RFC 1519 (1993).
 
-![](../assets/figuras/1000B1BD00005F55000019A994672B63.svg)
+![](../assets/figuras/figura-4-06.svg)
 
 Red base: 192.168.0.0/24.
 
 - 60 hosts → /26 (64 direcciones): 192.168.0.0/26.
 - 30 hosts → /27 (32 direcciones): 192.168.0.64/27.
-- Enlace serial (2 hosts) → /30 (4 direcciones): 192.168.0.96/30.
+- Enlace serial (2 hosts) → /30 (4 direcciones): 192.168.0.96/30. En enlaces IPv4 punto a punto compatibles también puede utilizarse /31 (RFC 3021), que proporciona dos direcciones utilizables sin reservar una dirección de red y otra de broadcast. El prefijo /32 identifica una sola dirección y se utiliza, entre otros casos, para rutas de host o interfaces de loopback; no representa una subred LAN convencional con hosts múltiples.
 
 Las máscaras son diferentes, pero todas las subredes pertenecen a la misma red base.
 
 Este esquema permite expresar redes de cualquier tamaño mediante la notación de prefijo (CIDR). La Figura 4.6 muestra cómo se reparten las direcciones de la red base.
+
+**Diferencia entre CIDR y VLSM.** CIDR es el método de direccionamiento sin clases que representa redes mediante prefijos de longitud variable y permite anunciar o agregar bloques contiguos cuando se cumplen las condiciones de alineación y cobertura. VLSM es la técnica de planificación que utiliza diferentes longitudes de prefijo dentro de un bloque asignado para ajustar cada subred a su necesidad de direcciones. Están relacionados, pero no son sinónimos: CIDR describe el esquema de prefijos y agregación; VLSM describe cómo se subdivide un bloque con máscaras de distinto tamaño.
+
+**Agregación de rutas.** Por ejemplo, las redes 192.168.0.0/24, 192.168.1.0/24, 192.168.2.0/24 y 192.168.3.0/24 pueden resumirse como 192.168.0.0/22 porque son cuatro bloques contiguos, alineados y cubren exactamente ese prefijo. Los routers aplican la regla de *longest prefix match*: cuando varias rutas coinciden con una dirección de destino, se utiliza la ruta coincidente con el prefijo más largo, es decir, la más específica. La agregación solo es válida si el bloque resumido no incluye redes que deban encaminarse por otro camino.
 
 #### Máscara de subred de longitud variable
 
@@ -218,7 +220,7 @@ Véase la Tabla 4.4.
 
 > **Verificación:** cada bloque comienza donde termina el anterior (.0–.127, .128–.191, .192–.223, .224–.227) y ninguno se superpone. Queda libre el espacio desde 10.0.0.228 para crecimiento futuro.
 
-![](../assets/figuras/1000EBC80000465000001218D59D4BC8.svg)
+![](../assets/figuras/tabla-4-04.svg)
 
 ## 4.5 IPv6 ESTRUCTURA DE 128 BITS
 
@@ -228,7 +230,7 @@ La aplicación práctica de IPv6 en una topología de red se muestra en el **Ane
 
 El Protocolo de Internet versión 6 (IPv6), estandarizado en el RFC 8200 (que sustituye al RFC 2460), proporciona un espacio de direcciones de 128 bits, equivalente a aproximadamente $3{,}4\times 10^{38}$.
 
-![](../assets/figuras/1000AD4000005F4D00001361BE9CD23A.svg)
+![](../assets/figuras/figura-4-07.svg)
 
 Ese espacio alcanza para asignar múltiples direcciones a cada dispositivo sin riesgo de agotamiento previsible. IPv6 se diseñó para sustituir a IPv4.
 
@@ -241,6 +243,8 @@ Las direcciones *multicast* (ff00::/8) identifican un grupo de interfaces y sust
 Un esquema habitual de planificación IPv6 (por ejemplo, un sitio con prefijo /48 y subredes /64) puede representarse mediante tres partes. Esta división es un modelo frecuente, no una estructura obligatoria para todas las asignaciones IPv6; la Figura 4.7 la muestra con una dirección de ejemplo.
 
 IPv6 ofrece un espacio de direcciones mucho mayor, una cabecera base simplificada y mecanismos de autoconfiguración como SLAAC. También contempla el uso de IPsec, pero su utilización no es obligatoria ni exclusiva de IPv6.
+
+**Coexistencia y transición.** IPv6 no reemplaza automáticamente a IPv4 en una red existente. Durante la transición pueden utilizarse *dual stack* (ambos protocolos operan en paralelo), túneles (un protocolo se transporta encapsulado sobre otro) o mecanismos de traducción entre IPv4 e IPv6. La elección depende de la arquitectura, de los servicios disponibles y de la compatibilidad de los extremos; no existe interoperabilidad nativa directa entre paquetes IPv4 e IPv6.
 
 ### Características principales de IPv6
 
@@ -276,7 +280,7 @@ En el ejemplo de un prefijo /48 subdividido en subredes /64, quedan 16 bits para
 
 Las direcciones IPv6 tienen 128 bits; en binario serían demasiado extensas y en decimal, poco prácticas. La notación hexadecimal resuelve ese inconveniente y resulta más fácil de leer y manipular. El formato de las direcciones IPv6 divide los 128 bits en ocho bloques de 16 bits cada uno, expresados en base 16 (hexadecimal) y separados por dos puntos (:) (Figura 4.8).
 
-![](../assets/figuras/1000BB4E00005F650000241C2FF416B9.svg)
+![](../assets/figuras/figura-4-08.svg)
 
 ### Reglas básicas de la notación
 
@@ -300,7 +304,7 @@ Esta operación solo puede aplicarse una vez por dirección para evitar ambigüe
 
 Aplicando ambas reglas al ejemplo anterior: fe80::202:b3ff:fe1e:8329.
 
-![](../assets/figuras/1000EA150000465000001E66CB070DB6.svg)
+![](../assets/figuras/tabla-4-05.svg)
 
 Ejemplos adicionales:
 
@@ -337,7 +341,7 @@ La Figura 4.9 muestra que la dirección formada no entra en uso de inmediato: an
 
 Antes de utilizar la dirección, el *host* ejecuta el proceso de Detección de Direcciones Duplicadas (DAD, *Duplicate Address Detection*, RFC 4862), enviando un mensaje *Neighbor Solicitation* para verificar que la dirección generada no esté siendo utilizada por otro dispositivo del mismo enlace.
 
-![](../assets/figuras/1000AED800005F6C000020DD0882CA79.svg)
+![](../assets/figuras/figura-4-09.svg)
 
 ### DHCPv6
 
@@ -353,9 +357,13 @@ El servidor asigna direcciones IPv6 y mantiene información sobre las concesione
 
 Complementa a SLAAC proporcionando información adicional, como servidores DNS o NTP, sin asignar la dirección IPv6.
 
-El *router* indica al *host* qué modalidad utilizar mediante los indicadores M (*Managed*) y O (*Other*) del mensaje *Router Advertisement*. DHCPv6 no distribuye la puerta de enlace predeterminada, que el *host* obtiene siempre de los mensajes RA. La Tabla 4.6 compara los métodos de autoconfiguración. La autoconfiguración reduce la complejidad administrativa y es uno de los pilares del despliegue masivo de IPv6.
+El *router* indica al *host* qué modalidad utilizar mediante los indicadores M (*Managed*) y O (*Other*) del mensaje *Router Advertisement*. De forma general, M=1 indica que hay configuración de direcciones disponible mediante DHCPv6 con estado; O=1 indica que hay otros parámetros disponibles mediante DHCPv6. Los indicadores orientan el comportamiento del host, pero la política concreta también depende del sistema operativo y de la configuración. DHCPv6 no distribuye la puerta de enlace predeterminada: el *host* aprende los routers predeterminados a partir de los mensajes RA, incluso cuando utiliza DHCPv6 para obtener una dirección.
 
-![](../assets/figuras/1000F4880000465000001D0E17FA156E.svg)
+El flujo típico comienza con el descubrimiento de routers mediante Router Solicitation (RS) o la recepción periódica de Router Advertisement (RA). El RA anuncia el prefijo y otros parámetros del enlace; el host puede formar una dirección mediante SLAAC, comprobarla mediante DAD y, si los indicadores y la política lo requieren, consultar DHCPv6 para obtener una dirección o información adicional. Neighbor Discovery también resuelve direcciones de enlace y detecta la disponibilidad de vecinos; no debe confundirse con DHCPv6.
+
+La Tabla 4.6 compara los métodos de autoconfiguración. La autoconfiguración reduce la complejidad administrativa y es uno de los pilares del despliegue masivo de IPv6.
+
+![](../assets/figuras/tabla-4-06.svg)
 
 > **Nota.** SLAAC y DHCPv6 no son excluyentes en todas las redes: pueden combinarse, y los indicadores M y O del *Router Advertisement* determinan qué modalidad se anuncia.
 
@@ -379,13 +387,13 @@ Es una subdivisión lógica de la red principal, creada mediante *subnetting* o 
 
 Ejemplos: 10.1.0.0/16 y 10.2.0.0/16.
 
-![](../assets/figuras/1000AE4900003E42000026B0192508C7.svg)
+![](../assets/figuras/figura-4-10.svg)
 
 ### Host
 
-Es un dispositivo individual dentro de una subred. Cada *host* posee una dirección única dentro del rango asignado a dicha subred.
+Es un sistema o dispositivo que participa en la comunicación de red. No debe confundirse con una dirección IP: un host puede disponer de varias interfaces y cada interfaz puede tener varias direcciones. En IPv4, las direcciones de host asignables dependen del prefijo y de las reglas del tipo de subred; en IPv6, una interfaz puede mantener simultáneamente direcciones globales, *link-local*, temporales u otras según la configuración.
 
-Ejemplo: 10.1.0.25/16.
+Ejemplo: un servidor puede tener una interfaz Ethernet con 10.1.0.25/16 y una dirección IPv6 *link-local* en esa misma interfaz. La dirección IPv4 identifica el punto de conexión lógico dentro de su prefijo; no implica que el equipo solo tenga una dirección.
 
 Dentro de una misma red base, un prefijo más largo toma prestados más bits para identificar subredes y deja menos bits para *hosts*; por el contrario, un prefijo más corto conserva más bits de *host*, pero genera menos subredes. Esta comparación solo es válida respecto de la misma red base: por sí sola, la longitud del prefijo describe el tamaño de cada red, no cuántas subredes existen.
 
@@ -394,7 +402,7 @@ Dentro de una misma red base, un prefijo más largo toma prestados más bits par
 - Número de subredes posibles: $2^{n}$, donde n representa la cantidad de bits prestados de la porción de host.
 - Número de hosts por subred: 2ᵐ − 2, donde m corresponde a los bits restantes para host.
 
-Se restan dos direcciones, ya que una identifica la red y la otra corresponde al broadcast. Como excepción, en enlaces punto a punto IPv4 pueden utilizarse prefijos /31, con dos direcciones utilizables y sin dirección de red ni de broadcast (RFC 3021).
+En subredes IPv4 convencionales se restan dos direcciones, ya que una identifica la red y la otra corresponde al broadcast. Esta regla no debe aplicarse mecánicamente a todos los prefijos: en enlaces punto a punto IPv4 pueden utilizarse /31, con dos direcciones utilizables y sin dirección de red ni de broadcast (RFC 3021); /32 identifica una sola dirección y se emplea como ruta de host o loopback. Las redes /31 y /32 requieren interpretar el propósito del prefijo, no aplicar la fórmula general de una LAN.
 
 IPv6 no utiliza una dirección de broadcast, por lo que no se aplica la regla de restar la dirección de red y la de broadcast usada en las subredes IPv4 convencionales.
 
@@ -415,10 +423,8 @@ Con las direcciones ya organizadas, el siguiente tema examina cómo se conmuta e
 
 ### Ejemplo de representación jerárquica
 
-Considérese la dirección *172.16.20.37/24* dentro de una red corporativa *172.16.0.0/16*: Véase la Tabla 4.7
+Considérese la dirección *172.16.20.37/24* dentro de una red corporativa *172.16.0.0/16*. Véase la Tabla 4.7.
 
-.
-
-![](../assets/figuras/1000E09A0000465000000EFE0F86A4C4.svg)
+![](../assets/figuras/tabla-4-07.svg)
 
 El prefijo delimita la red, los bits prestados identifican la subred y los bits restantes identifican al *host*.

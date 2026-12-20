@@ -13,7 +13,7 @@ La comunicación en redes no depende únicamente de la infraestructura física n
 
 Una vez establecidos el direccionamiento y el enrutamiento, el tráfico puede alcanzar la red de destino. Los protocolos y servicios abordados en este tema determinan cómo se establece la comunicación entre aplicaciones, cómo se transportan los datos y cómo se proporcionan funciones esenciales, como la resolución de nombres, la asignación automática de direcciones y la traducción de direcciones de red.
 
-![](../assets/figuras/1000BBC800005F8B000021A104272B9A.svg)
+![](../assets/figuras/figura-7-01.svg)
 
 Un protocolo define las reglas que deben seguir los dispositivos para intercambiar información. Estas reglas pueden especificar el formato de los mensajes, la sincronización, los mecanismos de control de errores y los procedimientos de inicio, mantenimiento y finalización de la comunicación.
 
@@ -25,7 +25,7 @@ En la capa de transporte del modelo TCP/IP, equivalente a la capa 4 del modelo O
 
 La elección entre ambos depende de los requisitos de la aplicación y de las características que necesita la comunicación.
 
-![](../assets/figuras/1000C55600006086000029AF1B03AEF2.svg)
+![](../assets/figuras/figura-7-02.svg)
 
 **TCP** proporciona un flujo de bytes confiable y ordenado, además de mecanismos de retransmisión, control de flujo y control de congestión.
 
@@ -41,7 +41,7 @@ La Figura 7.2 representa el establecimiento de una conexión TCP mediante los me
 
 La Tabla 7.1 resume las principales diferencias entre ambos protocolos.
 
-![](../assets/figuras/1000FA8600004650000029FB62C2CF7E.svg)
+![](../assets/figuras/tabla-7-01.svg)
 
 ### TCP
 
@@ -93,9 +93,6 @@ Para mostrar los puertos TCP y UDP en escucha, junto con los procesos asociados,
 
 ```bash
 Networking@SecOpsMX:~$ sudo ss -tulpn
-```
-
-```
 Netid State Recv-Q Send-Q Local Address:Port Peer Address:Port Process
 udp UNCONN 0 0 127.0.0.53%lo:53 0.0.0.0:*
 users:(("systemd-resolve",pid=567,fd=13))
@@ -148,7 +145,7 @@ $$
 \text{MSS}=1500-20-20=1460\text{ bytes}
 $$
 
-![](../assets/figuras/1000B2440000608600001A5ABD36D04C.svg)
+![](../assets/figuras/figura-7-03.svg)
 
 En IPv6, con una cabecera básica de 40 bytes y una cabecera TCP de 20 bytes:
 
@@ -174,7 +171,7 @@ Algunos valores habituales son:
 
 La Tabla 7.2 resume estos valores.
 
-![](../assets/figuras/1000E3850000465000000EFE0C1901C3.svg)
+![](../assets/figuras/tabla-7-02.svg)
 
 > **Nota:** los valores suponen cabeceras IPv4 de 20 bytes o IPv6 de 40 bytes y una cabecera TCP básica de 20 bytes, sin considerar opciones IPv4 ni encabezados de extensión IPv6. La MTU y el MSS efectivos pueden variar debido a encapsulaciones, túneles y opciones de cabecera.
 
@@ -210,7 +207,7 @@ Sus principales versiones presentan las siguientes características:
 - **HTTP/2:** introduce la multiplexación de múltiples solicitudes y respuestas dentro de una misma conexión TCP, compresión de encabezados mediante HPACK y *server push*, mecanismo que actualmente se encuentra en desuso en los principales entornos de implementación.
 - **HTTP/3:** utiliza QUIC sobre UDP, de acuerdo con RFC 9114 y RFC 9000. QUIC integra seguridad basada en TLS 1.3 y permite transportar múltiples flujos independientes. Esto evita que la pérdida de un paquete de un flujo bloquee necesariamente la entrega de datos de los demás flujos en la capa de transporte.
 
-![](../assets/figuras/1000B4CA0000606A00001A74CFD2CB83.svg)
+![](../assets/figuras/figura-7-04.svg)
 
 ### HTTPS
 
@@ -240,7 +237,7 @@ Entre sus alternativas se encuentran:
 - **FTPS:** es FTP protegido mediante TLS.
 - **SFTP:** es el protocolo de transferencia de archivos que funciona sobre SSH. No es una variante de FTP ni utiliza su mismo mecanismo de canales.
 
-![](../assets/figuras/1000FE7700004650000026C67B6162A1.svg)
+![](../assets/figuras/tabla-7-03.svg)
 
 > **Precaución.** El número de puerto no demuestra por sí solo qué servicio está activo, y un servicio puede utilizar un puerto distinto del convencional.
 
@@ -281,7 +278,7 @@ El procedimiento general es el siguiente:
 - El resolvedor consulta al servidor autoritativo, que proporciona el registro solicitado o la información necesaria para continuar la resolución.
 - El resolvedor puede almacenar la respuesta en caché durante el tiempo indicado por el TTL (*Time To Live*) y devuelve el resultado al cliente.
 
-![](../assets/figuras/1000BC570000608600002808714CD6A9.svg)
+![](../assets/figuras/figura-7-05.svg)
 
 Por tanto, el servidor raíz y el servidor TLD normalmente no proporcionan la dirección IP final del nombre consultado: ayudan al resolvedor a localizar los servidores responsables de la información solicitada.
 
@@ -299,7 +296,7 @@ Networking@SecOpsMX:~$ dig google.com
 
 Ejemplo ilustrativo de salida:
 
-```
+```text
 ; <<>> DiG 9.16.1-Ubuntu <<>> google.com
 ;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 12345
 ;; flags: qr rd ra; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 0
@@ -345,7 +342,7 @@ Networking@SecOpsMX:~$ dig -t MX gmail.com
 
 Ejemplo ilustrativo de salida:
 
-```
+```text
 ; <<>> DiG 9.16.1-Ubuntu <<>> -t MX gmail.com
 ;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 54321
 ;; flags: qr rd ra; QUERY: 1, ANSWER: 5, AUTHORITY: 0, ADDITIONAL: 0
@@ -356,7 +353,7 @@ Ejemplo ilustrativo de salida:
 
 Véase la Tabla 7.4.
 
-```
+```text
 ;; ANSWER SECTION:
 gmail.com. 3600 IN MX 30 alt3.gmail-smtp-in.l.google.com.
 gmail.com. 3600 IN MX 20 alt2.gmail-smtp-in.l.google.com.
@@ -365,7 +362,7 @@ gmail.com. 3600 IN MX 40 alt4.gmail-smtp-in.l.google.com.
 gmail.com. 3600 IN MX 5 gmail-smtp-in.l.google.com.
 ```
 
-![](../assets/figuras/1000EEB90000465000001DAD12A944BB.svg)
+![](../assets/figuras/tabla-7-04.svg)
 
 La salida muestra los servidores de correo asociados al dominio y sus prioridades. Los valores de prioridad y los nombres de los servidores son ilustrativos y pueden variar según la configuración DNS vigente.
 
@@ -377,7 +374,7 @@ Además de UDP 53, DNS puede utilizar TCP 53. Este último se emplea, entre otro
 
 La asignación manual de direcciones IP en redes de gran tamaño resulta poco eficiente y aumenta la probabilidad de errores de configuración y conflictos de direccionamiento. DHCP (*Dynamic Host Configuration Protocol*) automatiza la configuración de los dispositivos, permitiéndoles obtener parámetros de red cuando se conectan.
 
-![](../assets/figuras/1000B6B70000608600002735874E76AA.svg)
+![](../assets/figuras/figura-7-06.svg)
 
 En IPv4, DHCP puede asignar automáticamente:
 
@@ -409,7 +406,7 @@ DHCPv4 contempla diferentes métodos de asignación de direcciones:
 
 La asignación manual o reserva permite mantener una dirección predecible sin tener que configurar manualmente todos los parámetros del dispositivo.
 
-![](../assets/figuras/1000F67E0000465000002180BF62CDEC.svg)
+![](../assets/figuras/tabla-7-05.svg)
 
 ##### Observación del intercambio DHCP mediante tcpdump
 
@@ -417,9 +414,6 @@ El intercambio de mensajes puede observarse mediante una captura de tráfico:
 
 ```bash
 Networking@SecOpsMX:~$ sudo tcpdump -i eth0 port 67 or port 68 -n -v
-```
-
-```
 tcpdump: listening on eth0, link-type EN10MB (Ethernet), capture size 262144 bytes
 
 10:23:45.123456 IP 0.0.0.0.68 > 255.255.255.255.67: BOOTP/DHCP, Request
@@ -482,7 +476,7 @@ Los puertos UDP de DHCPv6 son:
 - UDP 546: cliente.
 - UDP 547: servidor.
 
-En IPv6, la puerta de enlace predeterminada se obtiene mediante los mensajes RA (*Router Advertisements*) de ICMPv6, no mediante DHCPv6 El cliente DHCPv6 utiliza un identificador DUID (*DHCP Unique Identifier*), que no equivale necesariamente a una dirección MAC. La Tabla 7.5 resume los métodos de asignación.
+En IPv6, la puerta de enlace predeterminada se obtiene mediante los mensajes RA (*Router Advertisements*) de ICMPv6, no mediante DHCPv6. El cliente DHCPv6 utiliza un identificador DUID (*DHCP Unique Identifier*), que no equivale necesariamente a una dirección MAC. La Tabla 7.5 resume los métodos de asignación.
 
 #### Funcionamiento detallado de DHCPv4
 
@@ -535,7 +529,7 @@ Este mecanismo permite aprovechar una cantidad reducida de direcciones IPv4 púb
 
 En la práctica, la traducción se describe según el campo que modifica. SNAT (*source NAT*) traduce la dirección de origen de los paquetes salientes, como hacen PAT y *masquerade*; DNAT (*destination NAT*) traduce la dirección o el puerto de destino de los paquetes entrantes y se usa para el reenvío de puertos (*port forwarding*) hacia servidores internos. Los operadores aplican además CGNAT (*Carrier-Grade NAT*), que comparte una misma dirección pública entre muchos clientes usando el bloque 100.64.0.0/10 (RFC 6598), lo que dificulta alojar servicios y complica algunas aplicaciones entre pares.
 
-![](../assets/figuras/1000EA9900004650000017C8AA416288.svg)
+![](../assets/figuras/tabla-7-06.svg)
 
 #### Funcionamiento de PAT
 
@@ -558,7 +552,7 @@ Entre sus principales ventajas se encuentran:
 - Facilita la conexión de redes privadas a Internet.
 - Permite mantener determinadas asociaciones de direccionamiento mediante traducciones estáticas o dinámicas.
 
-![](../assets/figuras/1000B5730000606A0000230F08BD2A41.svg)
+![](../assets/figuras/figura-7-07.svg)
 
 Sin embargo, también presenta limitaciones:
 
@@ -584,7 +578,7 @@ Los *hosts* informan a los *routers* locales qué grupos desean recibir. Los rou
 
 El proceso básico se representa en la Figura 7.8.
 
-![](../assets/figuras/1000B48B000060860000186D7A2B8A6A.svg)
+![](../assets/figuras/figura-7-08.svg)
 
 ### Direcciones multicast
 
@@ -606,14 +600,8 @@ Las direcciones del bloque *224.0.0.0/24* se utilizan para tráfico de control d
 
 Cada dirección IPv4 *multicast* se corresponde con una dirección MAC *multicast* Ethernet dentro del rango:
 
-```
-01:00:5e:00:00:00
-```
-
-a
-
-```
-01:00:5e:7f:ff:ff
+```text
+01:00:5e:00:00:00 a 01:00:5e:7f:ff:ff
 ```
 
 La correspondencia no es uno a uno.
@@ -664,7 +652,7 @@ A partir de esa información, el *switch* aprende en qué puertos existen recept
 
 De esta manera, evita que todos los dispositivos de una VLAN reciban indiscriminadamente flujos multicast que no necesitan.
 
-![](../assets/figuras/1000CBA70000606A000024F5FBA092C9.svg)
+![](../assets/figuras/figura-7-09.svg)
 
 > **Delimitación.** IGMP gestiona la membresía de grupos *multicast* IPv4 en el segmento. IGMP *snooping* observa esos mensajes en los *switches* para restringir la distribución de tramas *multicast* en capa 2, pero no reemplaza el enrutamiento *multicast* entre redes.
 

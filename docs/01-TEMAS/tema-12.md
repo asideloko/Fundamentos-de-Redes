@@ -15,7 +15,7 @@ Los modelos tradicionales se apoyaban principalmente en perímetros físicos y l
 
 Por esta razón, las arquitecturas actuales priorizan la agilidad, la escalabilidad, la automatización y la aplicación de políticas de acceso basadas en identidad, contexto y riesgo.
 
-![](../assets/figuras/1000B7DB00005F8B000020D1CD029C69.svg)
+![](../assets/figuras/figura-12-01.svg)
 
 En este tema se estudian las principales tecnologías y enfoques que permiten esta evolución: redes en la nube (*Cloud Networking*), seguridad de confianza cero (*Zero Trust*), acceso de confianza cero a la red (ZTNA), acceso seguro en el borde (SASE), microsegmentación y modernización de redes mediante automatización, programabilidad y virtualización. La Figura 12.1 presenta el mapa general de estas arquitecturas.
 
@@ -32,22 +32,15 @@ La Figura 12.2 muestra un ejemplo de implementación de recursos de red virtuali
 Entre los elementos habituales de una arquitectura de red en la nube se encuentran:
 
 - **Redes privadas virtuales (VPC o Virtual Private Cloud):** entornos de red lógicos aislados dentro de una plataforma de nube. En algunos proveedores se utilizan denominaciones equivalentes, como VNet.
-
 - **Subredes públicas y privadas:** divisiones lógicas de una red virtual que permiten organizar recursos según sus necesidades de conectividad y exposición.
-
 - **Tablas de enrutamiento virtuales:** determinan los siguientes saltos y los caminos disponibles para el tráfico entre redes, subredes y destinos externos.
-
 - **Gateways de Internet y NAT:** proporcionan conectividad hacia Internet o permiten traducir direcciones privadas, según la arquitectura y el servicio utilizado.
-
 - **VPN e interconexiones dedicadas:** conectan redes locales con entornos de nube mediante túneles cifrados o enlaces privados.
-
 - **Grupos de seguridad y listas de control de acceso:** establecen reglas para permitir o bloquear tráfico hacia recursos y segmentos.
-
 - **Balanceadores de carga:** distribuyen solicitudes entre múltiples instancias para mejorar la disponibilidad y la capacidad de procesamiento.
-
 - **Service Mesh:** proporciona mecanismos de comunicación, observabilidad y aplicación de políticas entre servicios, especialmente en arquitecturas de microservicios.
 
-![](../assets/figuras/1000C3DD00005C27000028F428A83C69.svg)
+![](../assets/figuras/figura-12-02.svg)
 
 > **Nota.** El reparto de responsabilidades entre proveedor y cliente varía según el modelo de servicio (IaaS, PaaS, SaaS) y el servicio concreto; no es idéntico en todos los casos.
 
@@ -107,7 +100,7 @@ La continuidad operativa en la nube requiere diseñar mecanismos de redundancia 
 
 En los modelos tradicionales, la pertenencia a la red corporativa podía interpretarse como una señal suficiente de confianza. Sin embargo, la distribución de los servicios y el aumento de las amenazas internas y externas hacen necesario evaluar cada solicitud de acceso mediante políticas explícitas.
 
-![](../assets/figuras/1000C51F00005F8B0000227288324B51.svg)
+![](../assets/figuras/figura-12-03.svg)
 
 Su principio suele resumirse como:
 
@@ -129,7 +122,7 @@ Una arquitectura *Zero Trust* se apoya en los siguientes principios:
 - Registrar y supervisar los accesos.
 - Reevaluar las autorizaciones cuando cambien las condiciones relevantes.
 
-![](../assets/figuras/1000C21D00005F8B000022721904BA46.svg)
+![](../assets/figuras/figura-12-04.svg)
 
 #### Atributos de evaluación
 
@@ -181,7 +174,7 @@ Es un modelo de seguridad que puede implementarse mediante diferentes herramient
 
 ZTNA (*Zero Trust Network Access*) aplica principios de confianza cero al acceso de usuarios y dispositivos a aplicaciones y recursos privados.
 
-![](../assets/figuras/1000BBBA00005F8B00001BEF465B226D.svg)
+![](../assets/figuras/figura-12-05.svg)
 
 > **Precaución.** ZTNA no reemplaza a la VPN en todos los escenarios: la elección depende del tipo de aplicaciones, del alcance de acceso requerido y de la infraestructura existente.
 
@@ -208,7 +201,7 @@ La Figura 12.5 representa el flujo general de acceso. La aplicación puede perma
 
 Ambos mecanismos permiten proporcionar acceso remoto, pero utilizan modelos de conectividad y autorización diferentes. La comparación no implica que una VPN carezca necesariamente de controles avanzados ni que ZTNA elimine todos los riesgos de acceso remoto. Una VPN correctamente configurada puede incorporar MFA, segmentación y controles de acceso estrictos.
 
-![](../assets/figuras/1000F5DA00004650000024D0860D4637.svg)
+![](../assets/figuras/tabla-12-01.svg)
 
 Del mismo modo, una implementación ZTNA requiere una adecuada gestión de identidades, dispositivos, políticas y sesiones. La selección depende del tipo de recurso, el modelo de acceso, los requisitos operativos y el nivel de seguridad requerido. Véase la Tabla 12.1.
 
@@ -220,7 +213,7 @@ El concepto fue introducido por Gartner en 2019 para describir la convergencia d
 
 En lugar de desplegar múltiples soluciones independientes, SASE integra capacidades de conectividad y protección mediante servicios distribuidos y políticas coordinadas.
 
-![](../assets/figuras/1000F11C0000465000001F3A512401FD.svg)
+![](../assets/figuras/tabla-12-02.svg)
 
 Entre sus componentes habituales se encuentran:
 
@@ -249,7 +242,7 @@ La selección del PoP puede considerar:
 
 La Figura 12.6 muestra un ejemplo de arquitectura SASE.
 
-![](../assets/figuras/1000C2B800005E5B00002683E0A28EAB.svg)
+![](../assets/figuras/figura-12-06.svg)
 
 ### Relación entre SASE y SSE
 
@@ -299,7 +292,7 @@ La microsegmentación puede implementarse mediante distintas tecnologías y plat
 
 Es importante distinguir los mecanismos de encapsulación de los sistemas que aplican políticas de seguridad. Véase la Tabla 12.3.
 
-![](../assets/figuras/1000F176000046500000211716FD6B64.svg)
+![](../assets/figuras/tabla-12-03.svg)
 
 > **Nota:** VXLAN y Geneve son mecanismos de encapsulación para redes overlay. No constituyen por sí mismos motores de políticas de microsegmentación. La aplicación de políticas depende de la plataforma de virtualización, el firewall o el sistema de segmentación utilizado.
 
@@ -341,7 +334,7 @@ Las políticas de microsegmentación pueden definirse según diferentes atributo
 - Contexto de seguridad.
 - Relaciones de dependencia entre aplicaciones.
 
-![](../assets/figuras/1000C07100005F8B000020D11AA77842.svg)
+![](../assets/figuras/figura-12-07.svg)
 
 > **VXLAN y Geneve.** Estos protocolos encapsulan tráfico de superposición (*overlay*) y no son, por sí solos, motores de política de microsegmentación.
 
@@ -359,7 +352,7 @@ La modernización de redes es un proceso continuo mediante el cual las infraestr
 
 Esta evolución incorpora automatización, infraestructura como código, telemetría avanzada, redes definidas por software y virtualización de funciones de red.
 
-![](../assets/figuras/1000F4330000465000002642DC5A2657.svg)
+![](../assets/figuras/tabla-12-04.svg)
 
 #### Automatización e infraestructura como código
 
@@ -395,7 +388,7 @@ Es importante distinguir sus funciones:
 
 NETCONF, RESTCONF y gNMI pueden utilizar modelos de datos estructurados, como YANG, según las especificaciones y capacidades de la implementación.
 
-![](../assets/figuras/1000EF7000004650000022F35F54AF91.svg)
+![](../assets/figuras/tabla-12-05.svg)
 
 La telemetría en streaming permite recibir información de manera continua o mediante suscripciones, en lugar de depender exclusivamente de consultas periódicas.
 
@@ -409,7 +402,7 @@ En SDN, el controlador se comunica con los dispositivos mediante la interfaz sur
 
 La separación de planos facilita la automatización y la aplicación coherente de políticas, aunque no significa que todos los dispositivos deban depender de un único controlador físico. Las arquitecturas modernas pueden incorporar controladores distribuidos, redundantes o jerárquicos.
 
-![](../assets/figuras/1000D2E000005F8B000026836D888908.svg)
+![](../assets/figuras/figura-12-08.svg)
 
 #### Seguridad integrada
 
@@ -444,7 +437,7 @@ La configuración de red y los recursos de infraestructura pueden describirse me
 
 La automatización debe incorporar validaciones, pruebas y controles de seguridad antes de aplicar cambios en entornos de producción.
 
-![](../assets/figuras/1000B99E00005F8B00001E602F584DF4.svg)
+![](../assets/figuras/figura-12-09.svg)
 
 ### Automatización y orquestación
 
@@ -468,7 +461,7 @@ Entre las funciones que pueden virtualizarse se encuentran:
 
 Estas funciones pueden ejecutarse como máquinas virtuales mediante funciones de red virtualizadas (VNF).
 
-![](../assets/figuras/100100B40000465000002977E9278F27.svg)
+![](../assets/figuras/tabla-12-06.svg)
 
 En arquitecturas nativas de nube también pueden implementarse funciones de red en contenedores, conocidas como CNF (*Cloud-Native Network Functions*). NFV permite separar determinadas funciones de red del hardware especializado, aunque requiere planificar adecuadamente el rendimiento, la disponibilidad, la orquestación y la integración con la infraestructura subyacente. Véase la Figura 12.9.
 

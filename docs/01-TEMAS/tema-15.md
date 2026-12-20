@@ -15,7 +15,7 @@ Los conceptos de los catorce temas anteriores se reúnen aquí en un laboratorio
 
 El objetivo no es solo ejecutar comandos, sino establecer una metodología reproducible: identificar el estado inicial, formular una hipótesis técnica, realizar una prueba que permita discriminar entre causas posibles, aplicar una corrección y comprobar posteriormente que el problema ha desaparecido. La Figura 15.2 resume este ciclo.
 
-![](../assets/figuras/1000BE9E00005F8B000020D11454B19E.svg)
+![](../assets/figuras/figura-15-01.svg)
 
 Los ejemplos utilizan principalmente *Linux* y herramientas estándar como iproute2, tcpdump, nftables, dnsmasq, keepalived y FRRouting. Algunos valores son deliberadamente didácticos y deben adaptarse a la topología real.
 
@@ -38,7 +38,7 @@ La configuración de una red *Linux* debe entenderse como la interacción de var
 
 Una interfaz puede estar físicamente activa y, sin embargo, no disponer de una configuración IP válida. Del mismo modo, un equipo puede alcanzar una dirección IP y no poder resolver nombres DNS. Por esta razón, la verificación debe realizarse por capas.
 
-![](../assets/figuras/1000BBEB00005F8B00001B1FA1821E47.svg)
+![](../assets/figuras/figura-15-02.svg)
 
 Los ejemplos utilizan nombres como eth0 y eth1 por simplicidad.
 
@@ -52,9 +52,6 @@ El primer paso consiste en determinar qué interfaces existen y cuál es su esta
 
 ```bash
 Networking@SecOpsMX:~$ ip link show
-```
-
-```
 lo: <LOOPBACK,UP,LOWER_UP>
 eth0: <BROADCAST,MULTICAST,UP,LOWER_UP>
 eth1: <BROADCAST,MULTICAST>
@@ -70,7 +67,7 @@ Networking@SecOpsMX:~$ ip -br link
 
 Ejemplo (salida simplificada; el formato real incluye además la dirección MAC y los *flags* entre *\<\>*):
 
-```
+```text
 lo UNKNOWN
 eth0 UP
 eth1 DOWN
@@ -99,13 +96,13 @@ Networking@SecOpsMX:~$ ip -br addr
 
 Debe aparecer una dirección semejante a (salida resumida):
 
-```
+```text
 eth0 UP 192.168.10.10/24
 ```
 
 El prefijo /24 corresponde a la máscara:
 
-```
+```text
 255.255.255.0
 ```
 
@@ -123,7 +120,7 @@ Networking@SecOpsMX:~$ ip route
 
 En este ejemplo de dnsmasq, el servidor tiene una interfaz en la misma subred del rango que administra, por ejemplo 192.168.20.1. En otras arquitecturas, un servidor DHCP puede encontrarse en otra subred y recibir las solicitudes mediante un agente *relay* DHCP.
 
-```
+```text
 192.168.10.0/24 dev eth0 proto kernel scope link src 192.168.10.10
 default via 192.168.10.1 dev eth0
 ```
@@ -134,15 +131,12 @@ default via 192.168.10.1 dev eth0
 Networking@SecOpsMX:~$ sudo ip route add default via 192.168.10.1 dev eth0
 ```
 
-![](../assets/figuras/1000B0E300005F8B000020D1BBBD743C.svg)
+![](../assets/figuras/figura-15-03.svg)
 
 La ruta concreta que utilizará *Linux* para alcanzar una dirección determinada puede consultarse con:
 
 ```bash
 Networking@SecOpsMX:~$ ip route get 8.8.8.8
-```
-
-```
 8.8.8.8 via 192.168.10.1 dev eth0 src 192.168.10.10
 ```
 
@@ -160,7 +154,7 @@ Networking@SecOpsMX:~$ ip neigh show
 
 Ejemplo:
 
-```
+```text
 192.168.10.1 dev eth0 lladdr 00:11:22:33:44:55 REACHABLE
 ```
 
@@ -254,7 +248,7 @@ VLSM, *Variable Length Subnet Mask*, permite dividir un bloque de direcciones en
 
 Supóngase la red:
 
-```
+```text
 10.0.0.0/22
 ```
 
@@ -271,25 +265,25 @@ La asignación debe comenzar por la red que requiere mayor cantidad de *hosts*.
 
 La Figura 15.4 muestra el reparto del bloque y la Tabla 15.1 resume el plan de direccionamiento.
 
-![](../assets/figuras/1000B0BF00005F8B00001AB7A71A15E0.svg)
+![](../assets/figuras/figura-15-04.svg)
 
 ### Segmento A
 
 ##### Para 200 hosts se necesita:
 
-```
+```text
 2^8 - 2 = 254 hosts
 ```
 
 Por tanto:
 
-```
+```text
 10.0.0.0/24
 ```
 
 Rango:
 
-```
+```text
 Red: 10.0.0.0
 Hosts: 10.0.0.1 -- 10.0.0.254
 Broadcast: 10.0.0.255
@@ -299,19 +293,19 @@ Broadcast: 10.0.0.255
 
 ##### Para 100 hosts:
 
-```
+```text
 2^7 - 2 = 126 hosts
 ```
 
 Se utiliza:
 
-```
+```text
 10.0.1.0/25
 ```
 
 Rango:
 
-```
+```text
 Red: 10.0.1.0
 Hosts: 10.0.1.1 -- 10.0.1.126
 Broadcast: 10.0.1.127
@@ -321,19 +315,19 @@ Broadcast: 10.0.1.127
 
 ##### Para 50 hosts:
 
-```
+```text
 2^6 - 2 = 62 hosts
 ```
 
 Se utiliza:
 
-```
+```text
 10.0.1.128/26
 ```
 
 Rango:
 
-```
+```text
 Red: 10.0.1.128
 Hosts: 10.0.1.129 -- 10.0.1.190
 Broadcast: 10.0.1.191
@@ -343,19 +337,19 @@ Broadcast: 10.0.1.191
 
 Para 20 *hosts*:
 
-```
+```text
 2^5 - 2 = 30 hosts
 ```
 
 Se utiliza:
 
-```
+```text
 10.0.1.192/27
 ```
 
 Rango:
 
-```
+```text
 Red: 10.0.1.192
 Hosts: 10.0.1.193 -- 10.0.1.222
 Broadcast: 10.0.1.223
@@ -363,13 +357,13 @@ Broadcast: 10.0.1.223
 
 Quedan disponibles 544 direcciones en el rango 10.0.1.224 – 10.0.3.255 para futuras ampliaciones.
 
-![](../assets/figuras/1000EFF100004650000012B7B68F2C60.svg)
+![](../assets/figuras/tabla-15-01.svg)
 
 ### Verificación matemática
 
 ##### La regla general para IPv4 es:
 
-```
+```text
 Hosts utilizables = 2^(bits de host) - 2
 ```
 
@@ -394,7 +388,7 @@ Networking@SecOpsMX:~$ ip route
 
 La tabla de rutas debe reflejar (de forma simplificada; la salida real incluye proto *kernel* scope link src 10.0.1.130):
 
-```
+```text
 10.0.1.128/26 dev eth0
 ```
 
@@ -452,13 +446,13 @@ Networking@SecOpsMX:~$ ip -d link show eth0.20
 Networking@SecOpsMX:~$ ip -d link show eth0.30
 ```
 
-![](../assets/figuras/1000E3BA0000465000000F8372E4E165.svg)
+![](../assets/figuras/tabla-15-02.svg)
 
 #### Puerto trunk
 
 El enlace que transporta varias VLAN debe configurarse como *trunk* en el equipo Ethernet correspondiente. El *trunk* debe utilizar encapsulación IEEE 802.1Q para transportar las etiquetas VLAN. Conceptualmente:
 
-```
+```text
 Switch
 |
 802.1Q trunk
@@ -469,7 +463,7 @@ Linux
 └── eth0.30
 ```
 
-![](../assets/figuras/1000C0A700005EBB000024E32516428D.svg)
+![](../assets/figuras/figura-15-05.svg)
 
 Cada trama transportada puede incorporar una etiqueta 802.1Q que identifica la VLAN.
 
@@ -505,7 +499,7 @@ Networking@SecOpsMX:~$ sysctl net.ipv4.ip_forward
 
 Debe obtenerse:
 
-```
+```text
 net.ipv4.ip_forward = 1
 ```
 
@@ -523,7 +517,7 @@ Networking@SecOpsMX:~$ ip route
 
 Ejemplo:
 
-```
+```text
 10.0.10.0/24 dev eth1
 10.0.20.0/24 dev eth2
 default via 10.0.10.1 dev eth1
@@ -553,7 +547,7 @@ Networking@SecOpsMX:~$ sudo sysctl -w net.ipv4.ip_forward=1
 
 La configuración persistente puede establecerse en /etc/sysctl.d/99-router.conf con:
 
-```
+```text
 net.ipv4.ip_forward=1
 ```
 
@@ -595,7 +589,7 @@ En redes mayores puede utilizarse un protocolo de *routing* dinámico. La Figura
 
 ##### Con FRRouting, la configuración conceptual de OSPF puede incluir:
 
-```
+```text
 router ospf
 network 10.0.10.0/24 area 0
 network 10.0.20.0/24 area 0
@@ -603,7 +597,7 @@ network 10.0.20.0/24 area 0
 
 La verificación dependerá de la configuración concreta de FRRouting.
 
-![](../assets/figuras/1000B32700005F8B00001E6033884B77.svg)
+![](../assets/figuras/figura-15-06.svg)
 
 > **Alcance del ejemplo.** La configuración de OSPF es una ilustración conceptual: depende de las interfaces, las áreas y las redes anunciadas del laboratorio, y no constituye una implementación completa. Verifique el resultado con los comandos de vecindad y de tabla de rutas del protocolo.
 
@@ -615,7 +609,7 @@ Networking@SecOpsMX:~$ vtysh
 
 *vtysh* es el *shell* integrado de FRRouting. Los siguientes comandos se ejecutan dentro de él:
 
-```
+```text
 show ip ospf neighbor
 show ip route ospf
 ```
@@ -735,7 +729,7 @@ Networking@SecOpsMX:~$ sudo nft list ruleset
 
 Véase la Figura 15.7.
 
-![](../assets/figuras/1000B79A00005F8B00001D90E38D0782.svg)
+![](../assets/figuras/figura-15-07.svg)
 
 > **Seguridad al aplicar las reglas.** Aplique la política de forma gradual: inicie con una política permisiva, agregue las reglas necesarias y restrinja después. Verifique especialmente ICMP e ICMPv6, el reenvío y el NAT, y conserve acceso por consola o un método de recuperación para revertir el conjunto de reglas.
 
@@ -829,7 +823,7 @@ simultáneamente para determinar si el paquete entra y sale del *router*.
 
 Ante un bloqueo debe determinarse primero si:
 
-```
+```text
 paquete llega
 ↓
 firewall lo acepta
@@ -851,7 +845,7 @@ Una implementación sencilla del servicio DHCP puede utilizar *dnsmasq*.
 
 Supóngase:
 
-```
+```text
 Red: 192.168.20.0/24
 Gateway: 192.168.20.1
 DHCP: 192.168.20.100 -- 192.168.20.200
@@ -866,7 +860,7 @@ La configuración de *dnsmasq* se encuentra habitualmente en /etc/dnsmasq.conf o
 
 Una configuración puede contener:
 
-```
+```text
 interface=eth0.20
 dhcp-range=192.168.20.100,192.168.20.200,255.255.255.0,12h
 dhcp-option=3,192.168.20.1
@@ -885,7 +879,7 @@ Networking@SecOpsMX:~$ sudo ss -lunp | grep ':67'
 
 El intercambio DHCPv4 clásico, conocido como DORA, comprende:
 
-```
+```text
 DHCPDISCOVER
 ↓
 DHCPOFFER
@@ -921,7 +915,7 @@ El cliente debe obtener IP, prefijo, *gateway* y DNS. No basta con comprobar que
 
 Si el cliente no recibe IP:
 
-```
+```text
 Cliente
 |
 DHCPDISCOVER
@@ -939,7 +933,7 @@ Si aparece pero no existe respuesta: servicio DHCP, interfaz configurada, *firew
 
 Una red completa puede quedar estructurada así:
 
-```
+```text
 INTERNET
 |
 Router
@@ -960,7 +954,7 @@ Gestión Usuarios Servidores
 
 > **DHCP, VLAN y *****relay*****.** Cada VLAN o segmento requiere un ámbito (*scope*) propio. Si el servidor DHCP no se encuentra en el mismo segmento que el cliente, es necesario un agente *relay* en el *gateway* de ese segmento. Debe indicarse en el diagrama la ubicación del servidor, el segmento, el cliente y el *relay*, cuando aplique.
 
-![](../assets/figuras/1000B37E000057D000002683EA2BC89C.svg)
+![](../assets/figuras/figura-15-08.svg)
 
 En esta arquitectura deben verificarse independientemente Ethernet, VLAN, IP, *Routing*, *Firewall*, DHCP, DNS y Aplicación. Una red parcialmente integrada con asignación dinámica de direcciones y servicios básicos operativos se representa en el **Anexo XI.**
 
@@ -970,7 +964,7 @@ Cuando la continuidad del servicio es un requisito, un único *router* o *gatewa
 
 Una arquitectura simplificada puede ser:
 
-```
+```text
 INTERNET
 |
 +---------+---------+
@@ -984,11 +978,11 @@ Red interna
 
 Para proporcionar una puerta de enlace virtual puede utilizarse VRRP mediante *keepalived*. Cuando el nodo asume la VIP, debe aparecer en su interfaz. VRRP suele anunciar el cambio mediante mecanismos como *gratuitous ARP* en IPv4 o *Neighbor Advertisement* no solicitado en IPv6, para ayudar a actualizar las cachés de los vecinos.
 
-La continuidad real también depende de que el nodo de respaldo tenga rutas, NAT, reglas de *firewall* y estado de servicios correctamente configurados; VRRP por sí solo solo proporciona redundancia de *gateway* virtual en el segmento correspondiente.
+La continuidad real también depende de que el nodo de respaldo tenga rutas, NAT, reglas de *firewall* y estado de servicios correctamente configurados; VRRP por sí mismo solo proporciona redundancia de *gateway* virtual en el segmento correspondiente.
 
 Ejemplo:
 
-```
+```text
 Router A → 192.168.10.2
 Router B → 192.168.10.3
 VIP → 192.168.10.1
@@ -1000,7 +994,7 @@ Los clientes utilizan solo 192.168.10.1 como *gateway*.
 
 Mientras Router A sea el nodo activo:
 
-```
+```text
 Cliente
 |
 192.168.10.1
@@ -1010,7 +1004,7 @@ Router A
 
 Si Router A deja de prestar servicio, Router B puede asumir la dirección virtual:
 
-```
+```text
 Cliente
 |
 192.168.10.1
@@ -1026,7 +1020,7 @@ La configuración de *keepalived* se encuentra en /etc/keepalived/keepalived.con
 
 Una estructura semejante a:
 
-```
+```text
 vrrp_instance VI_1 {
 state BACKUP
 interface eth0
@@ -1041,7 +1035,7 @@ virtual_ipaddress {
 
 En el segundo *router* se utilizaría una prioridad inferior, por ejemplo:
 
-```
+```text
 priority 100
 ```
 
@@ -1061,7 +1055,7 @@ Networking@SecOpsMX:~$ ip addr show
 
 ##### Cuando el nodo es propietario de la VIP debe aparecer:
 
-```
+```text
 192.168.10.1/24
 ```
 
@@ -1073,7 +1067,7 @@ Networking@SecOpsMX:~$ sudo tcpdump -ni eth0 ip proto 112
 
 El filtro *ip proto 112* observa VRRP sobre IPv4. Para una implementación con IPv6, adapte la captura para filtrar el protocolo 112 sobre IPv6. La configuración de ambos nodos debe utilizar *state BACKUP* y prioridades coherentes si se adopta el esquema recomendado en la nota anterior.
 
-![](../assets/figuras/1000C0A200005F8B00002683D5F97537.svg)
+![](../assets/figuras/figura-15-09.svg)
 
 > **Nota**: en despliegues modernos se recomienda usar state *BACKUP* con prioridad para ambos nodos y dejar que la prioridad determine el maestro. Esto evita conflictos si el nodo primario se recupera.
 
@@ -1137,7 +1131,7 @@ Una consulta directa mediante *dig* al servidor DNS sí puede separar conectivid
 
 Los siguientes cinco casos cubren mecanismos diferentes: PMTU, seguimiento de conexiones, resolución DNS, *routing* asimétrico y tabla de vecinos. De ellos, el caso de la tabla de vecinos corresponde a un incidente documentado públicamente; los demás son escenarios didácticos construidos con comportamientos reales y valores ilustrativos.
 
-![](../assets/figuras/1000C69D00005F8B00002863FA8E3461.svg)
+![](../assets/figuras/figura-15-10.svg)
 
 #### CASO DE ESTUDIO 1
 
@@ -1149,7 +1143,7 @@ Una aplicación situada detrás de una VPN funciona correctamente para operacion
 
 Los síntomas típicos pueden ser:
 
-```
+```text
 ping → funciona
 SSH → conecta
 HTTP → abre
@@ -1171,7 +1165,7 @@ Networking@SecOpsMX:~$ ping -c 4 10.20.0.10
 
 Resultado:
 
-```
+```text
 bytes from 10.20.0.10: icmp_seq=1 ttl=62 time=...
 ```
 
@@ -1193,7 +1187,7 @@ Networking@SecOpsMX:~$ ping -M do -s 1472 10.20.0.10
 
 Los 1472 bytes corresponden a:
 
-```
+```text
 ICMP payload + 8 ICMP + 20 IPv4 = 1500 bytes
 ```
 
@@ -1201,7 +1195,7 @@ Si el camino solamente permite 1438 bytes, el paquete no puede atravesarlo mante
 
 Una respuesta posible en un laboratorio sería:
 
-```
+```text
 Frag needed and DF set (mtu = 1438)
 ```
 
@@ -1211,7 +1205,7 @@ El valor de 1438 representa la PMTU observada en ese escenario.
 
 Para TCP sobre IPv4, el MSS teórico derivado de una PMTU de 1438 sería:
 
-```
+```text
 - 20 IP - 20 TCP = 1398 bytes
 ```
 
@@ -1237,7 +1231,7 @@ La finalidad es comprobar si aparece el mensaje ICMP necesario para que el emiso
 
 La corrección preferida es resolver la causa:
 
-```
+```text
 PMTU incorrecta
 ↓
 permitir ICMP necesario
@@ -1397,7 +1391,7 @@ Networking@SecOpsMX:~$ getent hosts example.com
 
 La validación debe realizarse en tres niveles:
 
-```
+```text
 IP directa
 ↓
 DNS directo
@@ -1467,7 +1461,7 @@ Networking@SecOpsMX:~$ dmesg | grep -i 'neighbor'
 
 Un mensaje característico de agotamiento es:
 
-```
+```text
 neighbor table overflow!
 ```
 
@@ -1479,7 +1473,7 @@ Entre los síntomas apareció un problema de tabla de vecinos y el *kernel* regi
 
 La corrección aplicada incluyó aumentar los umbrales de *garbage collection*:
 
-```
+```text
 net.ipv4.neigh.default.gc_thresh1 = 80000
 net.ipv4.neigh.default.gc_thresh2 = 90000
 net.ipv4.neigh.default.gc_thresh3 = 100000
@@ -1551,7 +1545,7 @@ En una infraestructura Kubernetes deben comprobarse también DNS, *service disco
 
 #### Aprendizaje
 
-Confundir ambas estructuras conduce a aplicar una corrección incorrecta.Este caso es diferente de nf_conntrack.
+Confundir ambas estructuras conduce a aplicar una corrección incorrecta. Este caso es diferente de nf_conntrack.
 
 Ambos pueden parecer problemas de “tabla llena”, pero representan estructuras diferentes:
 
@@ -1566,7 +1560,7 @@ Ambos pueden parecer problemas de “tabla llena”, pero representan estructura
 
 Una organización utiliza dos enlaces de salida:
 
-```
+```text
 ISP-A
 ISP-B
 ```
@@ -1575,7 +1569,7 @@ El tráfico puede salir por ISP-A y regresar por ISP-B.
 
 Desde la perspectiva del *routing*:
 
-```
+```text
 IDA: Cliente → Router → ISP-A → Internet
 RETORNO: Internet → ISP-B → Router → Cliente
 ```
@@ -1688,7 +1682,7 @@ Una entrada INVALID admite múltiples causas y, por sí sola, no prueba que exis
 
 La solución arquitectónica preferida consiste en hacer que la selección de ruta sea coherente. Por ejemplo:
 
-```
+```text
 origen/red interna
 ↓
 regla ip rule
@@ -1769,7 +1763,7 @@ Networking@SecOpsMX:~$ sysctl net.netfilter.nf_conntrack_max
 
 Ejemplo de laboratorio:
 
-```
+```text
 net.netfilter.nf_conntrack_max = 65536
 ```
 
@@ -1973,7 +1967,7 @@ Networking@SecOpsMX:~$ iperf3
 
 o las aplicaciones concretas utilizadas por la organización.
 
-![](../assets/figuras/100101730000465000003590754A29B1.svg)
+![](../assets/figuras/tabla-15-03.svg)
 
 Los cinco casos de *troubleshooting* muestran por qué una prueba aislada puede resultar engañosa.
 
@@ -1984,7 +1978,7 @@ Los cinco casos de *troubleshooting* muestran por qué una prueba aislada puede 
 
 Una red funcional debe demostrar que:
 
-```
+```text
 Ethernet
 ↓
 VLAN
@@ -1994,7 +1988,7 @@ IP
 
 La Tabla 15.4 resume los casos de estudio, el problema que plantea cada uno y la verificación que los diagnostica.
 
-```
+```text
 ↓
 ARP/Neighbor
 ↓
@@ -2025,7 +2019,7 @@ La diferencia fundamental entre configurar una red y operar una red consiste pre
 
 ### Metodología aplicada en los casos de estudio
 
-![](../assets/figuras/100112B600004650000031D7D437DABF.svg)
+![](../assets/figuras/tabla-15-04.svg)
 
 La metodología debe evitar modificar varios componentes simultáneamente. Si se cambia *routing*, *firewall*, MTU y DNS al mismo tiempo, se pierde la capacidad de determinar cuál modificación resolvió el problema.
 

@@ -15,7 +15,7 @@ Estas infraestructuras deben proporcionar capacidad suficiente, disponibilidad, 
 
 Las VPN estudiadas en el Tema 9 permiten conectar sedes a través de redes que la organización no controla. La infraestructura WAN proporciona los medios de transporte sobre los que pueden establecerse esas conexiones, mientras que el *core* concentra y distribuye grandes volúmenes de tráfico entre los distintos segmentos de la red.
 
-![](../assets/figuras/1000B67700005F8B000021A1E1D9F3E4.svg)
+![](../assets/figuras/figura-10-01.svg)
 
 En términos generales, una WAN interconecta redes ubicadas en distintas áreas geográficas. El *core* es la parte central de alta capacidad que transporta el tráfico agregado entre redes de acceso, distribución, centros de datos y otros puntos de interconexión.
 
@@ -81,7 +81,7 @@ Retira la encapsulación MPLS que corresponda y entrega el tráfico al siguiente
 
 En determinadas arquitecturas, la última etiqueta se elimina antes de que el paquete llegue al Egress LSR. Este mecanismo se conoce como *Penultimate Hop Popping* (PHP) y consiste en que el penúltimo salto retira la etiqueta antes de entregar el paquete al extremo de salida.
 
-![](../assets/figuras/1000C7710000607A00001ABAD60D59B8.svg)
+![](../assets/figuras/figura-10-02.svg)
 
 > **Plano de control y de reenvío.** La distribución de etiquetas (plano de control) es independiente de la operación de reenvío (plano de datos), que consulta únicamente la etiqueta.
 
@@ -89,7 +89,7 @@ En determinadas arquitecturas, la última etiqueta se elimina antes de que el pa
 
 Véase la Tabla 10.1.
 
-![](../assets/figuras/1000DD160000465000000EFE3696D24E.svg)
+![](../assets/figuras/tabla-10-01.svg)
 
 #### Push
 
@@ -117,7 +117,7 @@ LDP (*Label Distribution Protocol*) distribuye asociaciones entre etiquetas y FE
 
 Por tanto, LDP distribuye las etiquetas necesarias para el reenvío, pero no está diseñado por sí mismo para establecer trayectorias explícitas con restricciones de ingeniería de tráfico.
 
-![](../assets/figuras/1000ECAC0000465000001B4C6EE824C4.svg)
+![](../assets/figuras/tabla-10-02.svg)
 
 #### RSVP-TE
 
@@ -226,7 +226,7 @@ Muchas implementaciones SD-WAN establecen túneles cifrados entre dispositivos d
 
 La protección efectiva depende del producto y de la configuración desplegada. No debe suponerse que todos los flujos quedan cifrados automáticamente ni que el cifrado es necesariamente de extremo a extremo hasta la aplicación final.
 
-![](../assets/figuras/1000F8DE000046500000234282068BCE.svg)
+![](../assets/figuras/tabla-10-03.svg)
 
 > **Nota:** el cifrado depende de la solución y de la configuración desplegada. Deben verificarse los túneles activos, los algoritmos, la autenticación y los segmentos de tráfico protegidos.
 
@@ -256,7 +256,7 @@ Una arquitectura SD-WAN puede separar funciones de gestión, orquestación, cont
 
 La Figura 10.3 muestra una distribución funcional simplificada. La división exacta de responsabilidades y la denominación de los componentes dependen del fabricante.
 
-![](../assets/figuras/1000BDF000005F8200002F612F0CB558.svg)
+![](../assets/figuras/figura-10-03.svg)
 
 #### Controlador
 
@@ -276,7 +276,7 @@ Gestiona funciones como:
 
 En algunas arquitecturas, las funciones de orquestación se integran con la plataforma de gestión.
 
-![](../assets/figuras/1000DF580000465000001218C8B678CF.svg)
+![](../assets/figuras/tabla-10-04.svg)
 
 > **Nota.** Los nombres y la división de funciones varían entre proveedores; no son componentes idénticos en todas las soluciones.
 
@@ -355,7 +355,7 @@ SD-WAN supervisa los enlaces disponibles y puede seleccionar rutas según umbral
 
 Estos mecanismos pueden mejorar la experiencia de las aplicaciones, pero no convierten un enlace de Internet en un transporte con garantías equivalentes a las de un servicio administrado con SLA específicos. La capacidad y calidad del medio subyacente siguen siendo determinantes.
 
-![](../assets/figuras/1001010A000046500000309998413910.svg)
+![](../assets/figuras/tabla-10-05.svg)
 
 ### Disponibilidad y mantenimiento
 
@@ -434,7 +434,7 @@ Un *backbone* puede organizarse mediante distintas topologías, entre ellas:
 - Jerarquía de tres niveles: núcleo, distribución y acceso.
 - Arquitecturas *spine-leaf*, frecuentes en centros de datos.
 
-![](../assets/figuras/1000D58C0000608600001E1F5A7421B1.svg)
+![](../assets/figuras/figura-10-04.svg)
 
 La Figura 10.4 muestra algunas de estas alternativas.
 
@@ -446,7 +446,7 @@ Conviene distinguir la topología del modo de redundancia. Una red *spine-leaf* 
 
 El modo activo-activo o activo-pasivo depende del diseño de los equipos, enlaces, clústeres y mecanismos de balanceo o recuperación. Véase la Tabla 10.6.
 
-![](../assets/figuras/1000DF4000004650000012186AF61C32.svg)
+![](../assets/figuras/tabla-10-06.svg)
 
 La arquitectura empresarial asociada se trata en el Tema 11.
 
@@ -503,7 +503,7 @@ Pueden incorporar multiplexación por longitud de onda, amplificación óptica, 
 
 Estos objetivos requieren dimensionamiento, redundancia, supervisión, diversidad de rutas y pruebas periódicas. La topología por sí sola no garantiza el cumplimiento de los requisitos.
 
-![](../assets/figuras/1000C2EA000060650000249890BBCFDC.svg)
+![](../assets/figuras/figura-10-05.svg)
 
 ### Tecnologías utilizadas
 
@@ -517,7 +517,7 @@ Entre las tecnologías y protocolos utilizados en redes troncales se encuentran:
 
 La Figura 10.5 representa una arquitectura DWDM.
 
-![](../assets/figuras/1001030200004650000037A17375A157.svg)
+![](../assets/figuras/tabla-10-07.svg)
 
 #### Tecnologías de transporte y servicios
 
@@ -563,7 +563,7 @@ El intercambio de información de encaminamiento suele realizarse mediante BGP, 
 
 No debe interpretarse que todo *peering* es gratuito. Pueden existir costos de instalación, puertos, enlaces, transporte y acuerdos comerciales. La modalidad económica depende del acuerdo entre los participantes.
 
-![](../assets/figuras/1000B91A0000607F00002650BE8C9CF7.svg)
+![](../assets/figuras/figura-10-06.svg)
 
 ### Tipos de peering
 
@@ -621,7 +621,7 @@ Entre los requisitos habituales se encuentran:
 
 En muchos casos, los participantes evalúan el volumen de tráfico, la distribución geográfica, la capacidad de red y el beneficio mutuo antes de establecer una relación de *peering*.
 
-![](../assets/figuras/1000E9680000465000001606B6FC12A1.svg)
+![](../assets/figuras/tabla-10-08.svg)
 
 El crecimiento de los IXP y de las grandes plataformas de contenido ha convertido al *peering* en un elemento estratégico para mejorar la interconexión entre redes, distribuir tráfico y reducir la dependencia de rutas de tránsito indirectas.
 
@@ -662,7 +662,7 @@ Entre los objetivos habituales se encuentran:
 
 Los objetivos deben convertirse en indicadores verificables. Por ejemplo, pueden establecerse criterios de latencia, pérdida, disponibilidad, tiempo de recuperación, costo por sede y experiencia de usuario.
 
-![](../assets/figuras/1000BA880000606A00001B76C4E8EDF1.svg)
+![](../assets/figuras/figura-10-07.svg)
 
 #### Fase 1. Evaluación y planificación
 
@@ -829,7 +829,7 @@ Estas competencias pueden diferir considerablemente de las utilizadas en entorno
 
 Es recomendable capacitar a los equipos de operación, documentar los nuevos procedimientos y definir responsabilidades para la gestión de fallos, cambios y actualizaciones. La Tabla 10.9 resume los desafíos habituales y las acciones recomendadas.
 
-![](../assets/figuras/1000F7E600004650000023423C1052E0.svg)
+![](../assets/figuras/tabla-10-09.svg)
 
 ### Arquitectura híbrida de referencia
 
@@ -847,7 +847,7 @@ La Figura 10.8 representa una arquitectura híbrida de referencia.
 
 Este enfoque permite aprovechar simultáneamente la conectividad administrada de MPLS y la flexibilidad de SD-WAN.
 
-![](../assets/figuras/1000B7430000606A00001C89104AD4C3.svg)
+![](../assets/figuras/figura-10-08.svg)
 
 La evolución de las WAN empresariales no implica necesariamente la desaparición inmediata de MPLS. En muchos escenarios, SD-WAN actúa como una capa de gestión, control y automatización que coordina distintos medios de transporte, mientras MPLS continúa formando parte de la infraestructura disponible.
 

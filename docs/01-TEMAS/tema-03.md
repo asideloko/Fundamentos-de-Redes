@@ -13,13 +13,13 @@ El funcionamiento de una red de computadoras no se limita a la transmisión de d
 
 Desde una perspectiva estructural, los componentes de red se clasifican según su función dentro del proceso de comunicación, distinguiéndose entre dispositivos que generan o consumen información, dispositivos que la transportan o gestionan y los elementos físicos que permiten su interconexión. La Figura 3.1 presenta el mapa de las secciones del tema y la Tabla 3.1 resume la clasificación.
 
-![](../assets/figuras/1000BAC500005F8B000021A14A0FADCB.svg)
+![](../assets/figuras/figura-3-01.svg)
 
 ## 3.1 DISPOSITIVOS FINALES
 
 En toda red existen elementos cuya función principal consiste en actuar como origen o destino de la información. Estos dispositivos representan los extremos del proceso de comunicación y son utilizados directamente por usuarios o aplicaciones. Constituyen el propósito de la red: el intercambio de información entre entidades finales.
 
-![](../assets/figuras/1000F0F70000465000001E66A857CFED.svg)
+![](../assets/figuras/tabla-3-01.svg)
 
 Los dispositivos finales abarcan equipos muy distintos entre sí: la Figura 3.2 los agrupa por tipo y la Tabla 3.1 sitúa cada categoría de componentes (finales, intermedios, interfaces e infraestructura) dentro del proceso de comunicación.
 
@@ -29,11 +29,13 @@ En el contexto de las arquitecturas *Zero Trust* (Tema 12), el término *endpoin
 
 Un dispositivo final (también denominado *host* o sistema final) es cualquier equipo capaz de generar, enviar, recibir o procesar datos dentro de una red. Entre sus características principales se encuentran la capacidad para ejecutar aplicaciones de usuario, la generación y consumo de tráfico de red, la interacción directa con el usuario y la asociación a una o varias direcciones IP.
 
+Conviene distinguir tres conceptos: **host** es el sistema que participa en la comunicación; **interfaz de red** es el punto lógico o físico mediante el cual ese sistema se conecta a un enlace o red; y **dirección IP** es un identificador lógico configurado en una interfaz para un ámbito y prefijo determinados. Un host puede tener varias interfaces y cada interfaz puede disponer de varias direcciones IPv4 o IPv6. Por ello, no es correcto afirmar que cada host posee necesariamente una única dirección IP. La dirección identifica una interfaz o punto de conexión lógico, no la identidad física permanente del equipo.
+
 Estos dispositivos operan en los extremos del flujo de datos, encapsulando o desencapsulando la información conforme a los protocolos utilizados, y pueden operar con distintos sistemas operativos y pilas de protocolos.
 
 La estandarización de TCP/IP facilita la interoperabilidad, independientemente del fabricante o de la plataforma.
 
-![](../assets/figuras/1000B69D00005F6B000011BF3D46BDF4.svg)
+![](../assets/figuras/figura-3-02.svg)
 
 Dentro de esta categoría se incluyen los siguientes tipos de equipos:
 
@@ -71,7 +73,7 @@ Entre sus funciones están el reenvío entre segmentos de red, la selección de 
 
 También pueden realizar control de acceso y registro de eventos. Entre los dispositivos intermedios más representativos se encuentran:
 
-![](../assets/figuras/1000C0B900005F6600002DBBDD024449.svg)
+![](../assets/figuras/figura-3-03.svg)
 
 #### Switches (conmutadores)
 
@@ -135,7 +137,7 @@ Implementa los mecanismos necesarios para regular el acceso al canal de comunica
 
 Con la adopción generalizada de *switches* y enlaces *full-duplex*, cada puerto pasó a operar como un enlace punto a punto dedicado, lo que elimina las colisiones.
 
-![](../assets/figuras/1000B2CD00005F690000157DF2E90031.svg)
+![](../assets/figuras/figura-3-04.svg)
 
 > **Nota.** Una dirección MAC no es un identificador inmutable: puede administrarse localmente por software.
 
@@ -190,11 +192,13 @@ Networking@SecOpsMX:~$ ethtool -k eth0
 
 Estas funciones mejoran el rendimiento efectivo (*throughput*) en redes con anchos de banda elevados.
 
+En una NIC PCIe moderna, la transferencia de datos suele coordinarse mediante **DMA** (*Direct Memory Access*): el controlador prepara descriptores en memoria y la NIC lee o escribe datos sin que la CPU tenga que copiar cada byte individualmente. Las colas o anillos de transmisión y recepción contienen referencias a buffers y descriptores que describen los paquetes pendientes. La NIC puede notificar eventos mediante interrupciones; en Linux, NAPI combina interrupciones y sondeo para procesar lotes de paquetes y reducir la sobrecarga cuando el tráfico es elevado. En equipos con varias colas, **RSS** (*Receive Side Scaling*) distribuye flujos entre colas y núcleos de CPU para mejorar el paralelismo. La disponibilidad y los detalles dependen del hardware, del controlador y del sistema operativo.
+
 Sin embargo, una configuración inadecuada o controladores defectuosos pueden provocar errores aparentes (por ejemplo, *checksums* incorrectos en las capturas de tráfico) o pérdidas de rendimiento.
 
 A su vez, los fallos físicos en la interfaz o direcciones MAC duplicadas en un mismo segmento pueden impedir completamente la comunicación.
 
-> **Al interpretar capturas.** Las funciones de *offloading* (como TSO, GSO, LRO o GRO) pueden hacer que una captura realizada en el propio equipo muestre segmentos o paquetes de tamaño distinto al que realmente circula por el medio. Este aspecto se retoma en el Tema 13.
+> **Al interpretar capturas.** Las funciones de *offloading* (como TSO, GSO, LRO o GRO) pueden hacer que una captura realizada en el propio equipo muestre segmentos o paquetes de tamaño distinto al que realmente circula por el medio. Por ejemplo, una captura tomada antes de que TSO fragmente un bloque grande puede mostrar un segmento TCP mayor que la MTU; la NIC lo dividirá posteriormente en tramas compatibles. De forma inversa, GRO puede agrupar paquetes recibidos antes de entregarlos a la pila de red. Para comprobar lo que realmente circula por el enlace, conviene capturar desde otro equipo o desde un punto externo, o desactivar temporalmente las funciones pertinentes con *ethtool* durante una prueba controlada. No deben interpretarse automáticamente como errores de red los tamaños o *checksums* observados en una captura local. Este aspecto se retoma en el Tema 13.
 
 #### TSO / GSO
 
@@ -216,7 +220,7 @@ LRO lo hace en el *hardware* de la NIC y GRO en el *kernel*; como LRO puede alte
 
 La NIC es el punto de intercambio entre el dispositivo y la infraestructura de red.
 
-Las funciones y mecanismos de optimización de una NIC se ilustran en el **Anexo I**
+Las funciones y mecanismos de optimización de una NIC se ilustran en el **Anexo I**.
 
 ## 3.4 UNIDAD MÁXIMA DE TRANSMISIÓN
 
@@ -224,7 +228,7 @@ La Unidad Máxima de Transmisión (*Maximum Transmission Unit*, MTU) define el t
 
 En el caso de Ethernet con IP, se trata de la MTU de capa 3: el tamaño máximo del paquete IP que puede transportarse en la trama, sin contar la cabecera ni el FCS de la propia trama. Cada tecnología de enlace establece un tamaño máximo de transmisión determinado por sus características de funcionamiento. La relación entre VLAN, MTU, *jumbo frames* y fragmentación se muestra en la Figura 3.5.
 
-![](../assets/figuras/1000B59D00005F6A000021DB953F97D8.svg)
+![](../assets/figuras/figura-3-05.svg)
 
 Entre los valores más utilizados se encuentran los siguientes:
 
@@ -234,9 +238,7 @@ Utiliza una MTU de 1492 bytes, debido a que incorpora una sobrecarga adicional d
 
 #### Ethernet
 
-Utiliza normalmente una MTU de 1500 bytes para paquetes IP. Este valor no incluye la cabecera Ethernet de 14 bytes ni el campo de verificación de errores FCS (*Frame Check*
-
-*Sequence*) de 4 bytes. Es el tamaño estándar empleado en la mayoría de redes LAN basadas en Ethernet.
+Utiliza normalmente una MTU de 1500 bytes para paquetes IP. Este valor no incluye la cabecera Ethernet de 14 bytes ni el campo de verificación de errores FCS (*Frame Check* *Sequence*) de 4 bytes. Es el tamaño estándar empleado en la mayoría de redes LAN basadas en Ethernet.
 
 #### Mensajes ICMP para descubrimiento de MTU
 
@@ -274,11 +276,17 @@ El MSS anunciado por un extremo indica la cantidad máxima de datos de segmento 
 
 Conviene notar que el MSS no garantiza por sí solo que el segmento atraviese toda la ruta sin exceder la MTU de algún enlace intermedio; para detectar o evitar ese problema se utilizan mecanismos como PMTUD o PLPMTUD.
 
+### Ejemplo de diagnóstico de un problema de MTU
+
+Supóngase que dos equipos pueden completar el establecimiento TCP y transferir datos pequeños, pero determinadas páginas o transferencias se quedan detenidas cuando se intercambian bloques grandes. Una posible causa es que un enlace intermedio tenga una MTU inferior a la que supone el emisor y que los mensajes ICMP necesarios para PMTUD estén filtrados. El paquete grande se descarta, el emisor no recibe la indicación de reducir su tamaño y la comunicación queda parcialmente bloqueada.
+
+El diagnóstico debe comprobar, en orden, la MTU configurada en las interfaces, la MTU de los enlaces intermedios conocidos, la negociación MSS de TCP, la recepción de ICMPv4 *Fragmentation Needed* o ICMPv6 *Packet Too Big* y la posibilidad de realizar pruebas con tamaños de paquete controlados. En IPv4 pueden utilizarse pruebas con DF activado; en IPv6 deben respetarse las reglas de fragmentación en el origen y los mensajes *Packet Too Big*. Un fallo selectivo con paquetes grandes orienta hacia MTU/PMTUD, pero debe confirmarse mediante capturas y pruebas, ya que también puede deberse a filtrado, pérdida o problemas de ruta.
+
 #### Redes con VLAN (IEEE 802.1Q)
 
 La etiqueta VLAN añade 4 bytes adicionales a la trama Ethernet. Aunque esta modificación incrementa el tamaño de la trama, muchos dispositivos mantienen una MTU IP efectiva de 1500 bytes mediante soporte para tramas ligeramente mayores.
 
-![](../assets/figuras/1000EE0E0000465000001DFCE070FA05.svg)
+![](../assets/figuras/tabla-3-02.svg)
 
 #### Fragmentación del paquete IP
 
@@ -298,7 +306,7 @@ Cuando un paquete excede la MTU disponible, el dispositivo puede fragmentarlo o,
 
 La comunicación en una red requiere una infraestructura física que permita la interconexión de todos sus componentes. Esta infraestructura está conformada por los elementos tangibles que soportan la transmisión de datos, más allá de los dispositivos activos encargados del procesamiento y direccionamiento de la información. La Figura 3.6 resume sus componentes.
 
-![](../assets/figuras/1000C13F00005F6A0000294FEBCB8524.svg)
+![](../assets/figuras/figura-3-06.svg)
 
 Aunque con frecuencia se la considera un elemento secundario frente a los equipos activos, de ella depende el funcionamiento de toda la red. Su diseño e implementación determinan la confiabilidad, el rendimiento máximo alcanzable, la escalabilidad y la facilidad de mantenimiento de la red.
 
@@ -406,7 +414,7 @@ Un *router* analiza la dirección IP de destino, consulta su tabla de enrutamien
 
 El dispositivo intermedio transmite nuevamente la información por la interfaz adecuada hacia el siguiente nodo de la trayectoria.
 
-![](../assets/figuras/1000C8F800005F6900001AE14EE29B3F.svg)
+![](../assets/figuras/figura-3-07.svg)
 
 #### 5. Repetición de saltos intermedios
 

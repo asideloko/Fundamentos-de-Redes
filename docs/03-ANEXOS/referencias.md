@@ -161,4 +161,4 @@ Las referencias se agrupan según su naturaleza para que cada afirmación técni
 
 - Srisuresh, P., & Egevang, K. (2001). *Traditional IP Network Address Translator (Traditional NAT)*. RFC 3022. IETF.
 
-![](../assets/figuras/100000010000018900000188D8FF079B.png)![](../assets/figuras/1000105B00003B04000014C6361CF099.svg)
+![](../assets/figuras/100000010000018900000188D8FF079B.png)![](../assets/figuras/10002EB900003AE9000014AC4119BEB7.svg)

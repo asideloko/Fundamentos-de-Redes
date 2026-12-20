@@ -15,7 +15,7 @@ Los temas anteriores presentan las tecnologías de red de forma individual. La a
 
 Una arquitectura bien diseñada organiza los recursos mediante modelos jerárquicos, políticas de seguridad y mecanismos de redundancia, con el propósito de soportar aplicaciones críticas, usuarios distribuidos y servicios corporativos.
 
-![](../assets/figuras/1000BBB700005F8B000020D12F55456C.svg)
+![](../assets/figuras/figura-11-01.svg)
 
 Los modelos empresariales tradicionales suelen adoptar arquitecturas jerárquicas con capas de acceso, distribución y núcleo (*core*).
 
@@ -45,7 +45,7 @@ Fue ampliamente utilizada en las primeras implementaciones Ethernet, como 10BASE
 
 Una interrupción del medio principal o una terminación incorrecta podía afectar la comunicación de todo el segmento.
 
-![](../assets/figuras/1001103D00004650000038DF68245241.svg)
+![](../assets/figuras/tabla-11-01.svg)
 
 ### Topología en anillo
 
@@ -66,9 +66,9 @@ Puede implementarse de dos formas:
 
 Es habitual en redes troncales, centros de datos y redes inalámbricas malladas. Su principal ventaja es la disponibilidad de caminos alternativos, aunque el costo y la complejidad aumentan conforme se agregan conexiones.
 
-![](../assets/figuras/1000D4CE00005F8B00001E60418F7D5B.svg)
+![](../assets/figuras/figura-11-02.svg)
 
-![](../assets/figuras/1000C7A700005F8B000020D1F3052A37.svg)
+![](../assets/figuras/figura-11-03.svg)
 
 ### Topología en árbol
 
@@ -94,7 +94,7 @@ En las redes Ethernet modernas, la topología física suele adoptar estructuras 
 
 Es importante distinguir la topología lógica de la segmentación: una VLAN define un dominio de difusión de capa 2, mientras que una subred IP representa un segmento de direccionamiento de capa 3. Su correspondencia es habitual, pero no constituye una equivalencia obligatoria en todos los diseños. La Figura 11.3 ilustra la diferencia entre organización física y lógica.
 
-![](../assets/figuras/1000DD330000465000000F835D32C9E4.svg)
+![](../assets/figuras/tabla-11-02.svg)
 
 > **Nota:** SONET/SDH utiliza arquitecturas de anillo de transporte para proporcionar mecanismos de protección y resiliencia. No debe confundirse con una topología de LAN Ethernet. Las topologías de bus y anillo se presentan principalmente como modelos históricos o de aplicación específica.
 
@@ -143,7 +143,7 @@ Muestra las relaciones y conexiones entre los nodos de una infraestructura. Pued
 
 Su nivel de detalle puede variar: algunos diagramas muestran únicamente las conexiones principales, mientras que otros incorporan información sobre protocolos, interfaces y mecanismos de recuperación.
 
-![](../assets/figuras/1000B46C00005F8B00001A4EA247DDE3.svg)
+![](../assets/figuras/figura-11-04.svg)
 
 ### Diagrama de flujo de datos
 
@@ -167,7 +167,7 @@ También pueden incorporar información complementaria, como números de puerto,
 
 La información representada debe corresponder al propósito del diagrama. Un esquema general de arquitectura no necesita mostrar todos los puertos y direcciones IP, mientras que un diagrama técnico de implementación puede requerir ese nivel de detalle.
 
-![](../assets/figuras/1000FCD80000465000002377DF3F63D7.svg)
+![](../assets/figuras/tabla-11-03.svg)
 
 #### Herramientas de diagramación
 
@@ -191,7 +191,7 @@ Su principio consiste en dividir la infraestructura en capas funcionales con res
 
 La arquitectura clásica se compone de tres capas: acceso, distribución y núcleo (*core*). La Figura 11.5 representa el modelo y la Tabla 11.4 resume las funciones de cada capa.
 
-![](../assets/figuras/1000D87300005F8B00003389DD2B2A78.svg)
+![](../assets/figuras/figura-11-05.svg)
 
 ### Capa de acceso
 
@@ -205,7 +205,7 @@ Es la capa más cercana a los dispositivos finales y constituye el punto de entr
 
 En esta capa predominan los *switches* de acceso con alta densidad de puertos y capacidades de administración local.
 
-![](../assets/figuras/1000F57B00005F8B00002824CB3091E8.svg)
+![](../assets/figuras/figura-11-06.svg)
 
 ### Capa de distribución
 
@@ -221,7 +221,7 @@ Actúa como punto de agregación para múltiples *switches* de acceso y represen
 
 La capa de distribución concentra buena parte de las decisiones de control del tráfico y de aplicación de políticas corporativas.
 
-![](../assets/figuras/1000F4CE0000465000001AAD3F9518E9.svg)
+![](../assets/figuras/tabla-11-04.svg)
 
 > **Aplicabilidad.** El modelo jerárquico es un patrón de diseño, no una regla obligatoria. Las arquitecturas colapsadas u otras variantes pueden ser adecuadas según la escala y los requerimientos de la organización.
 
@@ -260,7 +260,7 @@ Este diseño reduce costos y complejidad, aunque debe dimensionarse de acuerdo c
 
 El modelo jerárquico de tres capas es una arquitectura de referencia, no una obligación para todas las redes. Algunas infraestructuras utilizan capa 3 directamente en el acceso u otras variantes según su escala y sus necesidades.
 
-Dos criterios de dimensionamiento son relevantes en este modelo. La sobresuscripción (*oversubscription*) es la relación entre la capacidad de los puertos de acceso y la de los enlaces de subida; por ejemplo, 48 puertos de 1 Gb/s con dos enlaces de subida de 10 Gb/s implican una relación de 2,4:1 (48 Gb/s frente a 20 Gb/s). Una relación alta es aceptable en el acceso, pero debe disminuir hacia el núcleo. La planificación de capacidad debe considerar además el crecimiento previsto y las clases de tráfico que requieren QoS (voz, video y datos críticos), que se marcan en el acceso con DSCP y se respetan en la distribución y el núcleo.
+Dos criterios de dimensionamiento son relevantes en este modelo. La sobresuscripción (*oversubscription*) es la relación entre la capacidad de los puertos de acceso y la de los enlaces de subida; por ejemplo, 48 puertos de 1 Gb/s con dos enlaces de subida de 10 Gb/s implican una relación de 2.4:1 (48 Gb/s frente a 20 Gb/s). Una relación alta es aceptable en el acceso, pero debe disminuir hacia el núcleo. La planificación de capacidad debe considerar además el crecimiento previsto y las clases de tráfico que requieren QoS (voz, video y datos críticos), que se marcan en el acceso con DSCP y se respetan en la distribución y el núcleo.
 
 La red inalámbrica forma parte de la capa de acceso: los puntos de acceso (AP) se conectan a *switches* de acceso con PoE y pueden administrarse mediante un controlador inalámbrico (WLC), local o en la nube, que centraliza la configuración, los canales y la potencia de transmisión, y asocia cada SSID a una VLAN.
 
@@ -278,7 +278,7 @@ En entornos empresariales, la disponibilidad es uno de los indicadores de calida
 
 La disponibilidad suele expresarse como porcentaje de tiempo operativo durante un periodo determinado. La Tabla 11.5 presenta valores de referencia calculados sobre un año de 365 días.
 
-![](../assets/figuras/1000E60200004650000011C9FAA7AAAF.svg)
+![](../assets/figuras/tabla-11-06.svg)
 
 > **Nota:** los valores son aproximaciones calculadas sobre un año de 365 días. El tiempo de inactividad contractual puede excluir mantenimientos programados y depender de las condiciones específicas del SLA.
 
@@ -294,15 +294,13 @@ Un MTBF mayor suele indicar que los fallos ocurren con menor frecuencia, aunque 
 
 Representa el tiempo medio necesario para reparar un componente o restaurar el servicio después de una falla. Un MTTR menor indica que el servicio puede recuperarse con mayor rapidez. Véase la Tabla 11.6.
 
-![](../assets/figuras/1000E3C000004650000012B754B8D28F.svg)
+![](../assets/figuras/tabla-11-05.svg)
 
 ### Cálculo aproximado de disponibilidad
 
 En un sistema reparable, bajo condiciones de operación relativamente estables y considerando el tiempo de reparación, puede utilizarse la siguiente aproximación:
 
-$$
-A_{i}=\frac{\text{MTBF}}{\text{MTBF}+\text{MTTR}}\times 100\text{ \%}
-$$
+$$A_{i} = \frac{\text{MTBF}}{\text{MTBF} + \text{MTTR}} \times 100\,\%$$
 
 Donde:
 
@@ -313,11 +311,11 @@ Esta expresión estima la disponibilidad inherente del sistema bajo los supuesto
 
 La Figura 11.7 muestra ambos conceptos sobre la línea de tiempo de un servicio.
 
-![](../assets/figuras/1000B17A00005F8B00001E60791EFC5D.svg)
+![](../assets/figuras/figura-11-07.svg)
 
 > **Supuestos.** Las fórmulas de disponibilidad combinada suponen que los componentes fallan de forma independiente. En la práctica, las fallas comunes (energía, software, configuración) y el mantenimiento reducen la disponibilidad real del sistema respecto de la calculada.
 
-Cuando varios componentes se combinan, la disponibilidad total depende de su arreglo. En serie, donde todos deben funcionar para que el servicio opere, la disponibilidad es el producto de las individuales: A = A₁ × A₂ × … × Aₙ; por ejemplo, dos equipos de 99,9 % en serie ofrecen 99,8 % (0,999 × 0,999 ≈ 0,998). En paralelo, donde basta con que uno funcione, la indisponibilidad total es el producto de las indisponibilidades individuales: A = 1 − (1 − A₁)(1 − A₂); dos equipos de 99,9 % en paralelo ofrecen 99,9999 % (1 − 0,001 × 0,001). Este valor es un límite superior, porque supone fallas independientes y no considera el tiempo de conmutación ni los puntos comunes de falla.
+Cuando varios componentes se combinan, la disponibilidad total depende de su arreglo. En serie, donde todos deben funcionar para que el servicio opere, la disponibilidad es el producto de las individuales: A = A₁ × A₂ × … × Aₙ; por ejemplo, dos equipos de 99.9 % en serie ofrecen 99.8 % (0.999 × 0.999 ≈ 0.998). En paralelo, donde basta con que uno funcione, la indisponibilidad total es el producto de las indisponibilidades individuales: A = 1 − (1 − A₁)(1 − A₂); dos equipos de 99.9 % en paralelo ofrecen 99.9999 % (1 − 0.001 × 0.001). Este valor es un límite superior, porque supone fallas independientes y no considera el tiempo de conmutación ni los puntos comunes de falla.
 
 Diseñar para alta disponibilidad exige reducir los tiempos de recuperación, aumentar la confiabilidad de los componentes críticos y comprobar que los mecanismos de respaldo funcionen correctamente.
 
@@ -365,7 +363,7 @@ Consiste en incorporar equipos alternativos para reducir el impacto de la falla 
 
 Entre los esquemas habituales se encuentran los modos activo-pasivo y activo-activo, representados en la Figura 11.8.
 
-![](../assets/figuras/1000C03700005F8B000026836EC305D5.svg)
+![](../assets/figuras/figura-11-08.svg)
 
 #### Activo-pasivo
 
@@ -390,7 +388,7 @@ Múltiples dispositivos procesan tráfico simultáneamente y comparten la carga 
 
 El modo activo-activo puede aumentar la capacidad y la disponibilidad, pero exige mecanismos adecuados de distribución de tráfico, sincronización y control de fallos. Véase la Tabla 11.7.
 
-![](../assets/figuras/1000E88A00004650000019A59CDE76D1.svg)
+![](../assets/figuras/tabla-11-07.svg)
 
 ### Otros niveles de redundancia
 
@@ -412,7 +410,7 @@ La redundancia efectiva depende de que los enlaces no compartan un mismo punto d
 
 Para evitar que STP bloquee enlaces redundantes entre dos *switches* de distribución se emplean tecnologías que los presentan como un único dispositivo lógico: el apilamiento (*stacking*), el *chassis* virtual (por ejemplo, VSS) y MLAG o vPC (*Multi-Chassis Link Aggregation*), que permiten formar un EtherChannel con enlaces hacia dos equipos físicos distintos. Así, ambos enlaces transportan tráfico y la falla de un equipo no interrumpe la agregación.
 
-![](../assets/figuras/1000B68900005F8B0000200172F65196.svg)
+![](../assets/figuras/figura-11-09.svg)
 
 #### Redundancia de rutas
 
@@ -470,7 +468,7 @@ Es importante distinguir las funciones de estos mecanismos:
 
 La redundancia mejora la disponibilidad, pero también aumenta los costos, el consumo de recursos y la complejidad operativa.
 
-![](../assets/figuras/1000F5A1000046500000281F136E9EE5.svg)
+![](../assets/figuras/tabla-11-08.svg)
 
 Un buen diseño equilibra esos factores para evitar arquitecturas innecesariamente complejas. Además, los componentes de respaldo deben mantenerse sincronizados, monitorizados y probados periódicamente para comprobar que pueden asumir la operación cuando ocurre una falla real.
 
@@ -527,9 +525,9 @@ Extiende el concepto de segmentación hasta cargas de trabajo individuales, máq
 
 Las políticas se aplican directamente sobre los flujos de comunicación, independientemente de la ubicación física de los sistemas. Por ejemplo, puede configurarse una política para que un servidor web únicamente pueda comunicarse con un servidor de aplicaciones mediante TCP 8080, sin permitir conexiones generales hacia otros sistemas.
 
-![](../assets/figuras/1000FBF1000046500000255459E362F6.svg)
+![](../assets/figuras/tabla-11-09.svg)
 
-![](../assets/figuras/1000B8B700005F8B000020D136294063.svg)
+![](../assets/figuras/figura-11-10.svg)
 
 ### Beneficios principales
 
@@ -567,7 +565,7 @@ La DMZ (*Demilitarized Zone*) es un segmento de red especializado destinado a al
 
 Su propósito es establecer una zona intermedia de seguridad donde los servicios públicos puedan operar bajo controles estrictos, reduciendo el riesgo de que un compromiso externo afecte a los sistemas corporativos. La DMZ es uno de los mecanismos utilizados en las arquitecturas perimetrales y forma parte de los principios de defensa en profundidad.
 
-![](../assets/figuras/1000C15800005F8B00002D060981CB2E.svg)
+![](../assets/figuras/figura-11-11.svg)
 
 ### Objetivos de una DMZ
 
@@ -628,7 +626,7 @@ Por ejemplo, si un servidor de la DMZ necesita consultar una base de datos inter
 
 No debe habilitarse conectividad general desde la DMZ hacia la red interna. La Tabla 11.10 resume los cuatro sentidos principales de comunicación entre las zonas.
 
-![](../assets/figuras/1000EEF30000465000001A29A1CBA3A2.svg)
+![](../assets/figuras/tabla-11-10.svg)
 
 > **Nota:** la tabla presenta las cuatro relaciones principales entre las zonas. La comunicación desde la red interna hacia Internet también debe definirse mediante políticas específicas, normalmente con controles de salida y, cuando corresponda, NAT.
 
@@ -642,7 +640,7 @@ Todos los servicios públicos comparten un mismo segmento de red. Es una impleme
 
 Su principal limitación es que los servicios comparten el mismo dominio de exposición, por lo que puede requerirse segmentación adicional.
 
-![](../assets/figuras/1000E94300004650000018D107F40028.svg)
+![](../assets/figuras/tabla-11-11.svg)
 
 > **Referencias cruzadas.** Véanse el Tema 5 (VLAN y trunking), el Tema 8 (*firewalls*), el Tema 10 (WAN), el Tema 12 (microsegmentación) y el Tema 15 (laboratorio integral).
 

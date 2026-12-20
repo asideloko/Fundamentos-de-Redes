@@ -13,7 +13,7 @@ La transmisión de datos es el fundamento físico sobre el cual operan todas las
 
 Estos principios permiten comprender por qué una tecnología alcanza determinada velocidad, por qué la integridad de la información puede degradarse con la distancia y cómo se compensan los efectos del entorno (Figura 2.1).
 
-![](../assets/figuras/1000C66700005F71000023F8A2592060.svg)
+![](../assets/figuras/figura-2-01.svg)
 
 ## 2.1 EL BIT COMO UNIDAD MÍNIMA DE INFORMACIÓN
 
@@ -23,7 +23,7 @@ En los sistemas de comunicación, los bits se representan físicamente mediante 
 
 **Un byte (B) equivale a 8 bits (b).** Es importante distinguir ambos símbolos: la letra b minúscula representa bits, mientras que la B mayúscula representa bytes. Véase la Figura 2.2.
 
-![](../assets/figuras/1000B36900005F6A0000165AA07DC7B0.svg)
+![](../assets/figuras/figura-2-02.svg)
 
 Las velocidades de transmisión de las redes suelen expresarse en bits por segundo, mientras que el tamaño de los archivos y muchas velocidades de transferencia de las aplicaciones se expresan en bytes por segundo.
 
@@ -53,10 +53,10 @@ Esta representación permite establecer mecanismos comunes para transmitir, reci
 
 Las velocidades de transmisión se expresan en bits por segundo (b/s) y sus múltiplos decimales:
 
-- kb/s: 10 <sup>3</sup> b/s.
-- Mb/s: 10 <sup>6</sup> b/s.
-- Gb/s: 10 <sup>9</sup> b/s.
-- Tb/s: 10 <sup>12</sup> b/s.
+- kb/s: 10 3 b/s.
+- Mb/s: 10 6 b/s.
+- Gb/s: 10 9 b/s.
+- Tb/s: 10 12 b/s.
 
 En el contexto de la capa física, el bit se materializa como una señal que puede ser eléctrica, óptica o electromagnética. La representación concreta depende del medio y de la tecnología utilizada.
 
@@ -89,7 +89,7 @@ Una señal analógica representa la información mediante variaciones continuas 
 - Experimentan degradación progresiva por efectos como la atenuación y la distorsión.
 - Pueden amplificarse, aunque la amplificación también puede aumentar el ruido presente en la señal.
 
-![](../assets/figuras/1000C23800005F5D00003B034C9300FC.svg)
+![](../assets/figuras/figura-2-03.svg)
 
 La Figura 2.3 contrapone ambas representaciones. Una misma información binaria puede transportarse mediante diferentes formas de señalización, dependiendo del sistema y del medio utilizado.
 
@@ -99,16 +99,6 @@ Esto ocurre, por ejemplo, en las comunicaciones inalámbricas, donde los bits se
 
 Véase la Tabla 2.1.
 
-![](../assets/figuras/1000FB7700004650000026C6F0C44482.svg)
-
-#### Modulación
-
-La modulación modifica una o varias propiedades de una señal portadora para representar la información que se desea transmitir.
-
-Entre las propiedades que pueden modificarse se encuentran la amplitud, la frecuencia y la fase.
-
-En muchos sistemas digitales, los datos se representan mediante símbolos modulados sobre una portadora. Sin embargo, no toda transmisión digital requiere una portadora sinusoidal independiente: también existen sistemas de transmisión en banda base.
-
 #### Demodulación
 
 La demodulación recupera la información a partir de la señal recibida. Para ello, el receptor estima los símbolos transmitidos y los convierte en los datos correspondientes.
@@ -117,6 +107,15 @@ Incluso en medios guiados como la fibra óptica, los datos digitales se represen
 
 La distinción entre información digital y señal física depende, por tanto, del nivel de análisis: la información puede ser digital mientras que su representación física utiliza magnitudes que varían continuamente.
 
+![](../assets/figuras/tabla-2-01.svg)
+
+#### Modulación
+
+La modulación modifica una o varias propiedades de una señal portadora para representar la información que se desea transmitir.
+
+Entre las propiedades que pueden modificarse se encuentran la amplitud, la frecuencia y la fase.
+
+En muchos sistemas digitales, los datos se representan mediante símbolos modulados sobre una portadora. Sin embargo, no toda transmisión digital requiere una portadora sinusoidal independiente: también existen sistemas de transmisión en banda base.
 
 ## 2.3 CODIFICACIÓN Y MODULACIÓN DE SEÑALES
 
@@ -182,7 +181,7 @@ Sus principales ventajas son la simplicidad de implementación y un uso relativa
 
 Sin embargo, presenta una limitación: las secuencias largas de ceros o unos pueden generar una señal sin transiciones, lo que dificulta la recuperación del reloj por parte del receptor.
 
-![](../assets/figuras/1000F4C40000465000001B4C541EA889.svg)
+![](../assets/figuras/tabla-2-02.svg)
 
 > **Codificación frente a modulación.** La codificación de línea representa bits mediante patrones de señalización (niveles o transiciones) en banda base. La modulación, en cambio, modifica propiedades de una portadora (amplitud, frecuencia o fase) para transmitir la información. Ambas no son equivalentes y su uso depende del sistema de transmisión.
 
@@ -240,16 +239,12 @@ La modulación PSK (*Phase Shift Keying*) transmite información mediante cambio
 La modulación QAM (*Quadrature Amplitude Modulation*) combina variaciones de amplitud y fase para representar múltiples bits por símbolo. Algunos ejemplos son:
 
 - 16-QAM: 4 bits por símbolo.
-
 - 64-QAM: 6 bits por símbolo.
-
 - 256-QAM: 8 bits por símbolo.
-
 - 1024-QAM: 10 bits por símbolo.
-
 - 4096-QAM: 12 bits por símbolo.
 
-![](../assets/figuras/1000F25500004650000020282472D9EC.svg)
+![](../assets/figuras/tabla-2-03.svg)
 
 Los órdenes superiores permiten aumentar la eficiencia espectral, pero requieren mejores condiciones de señal porque los símbolos quedan más próximos entre sí y son más sensibles al ruido y a la distorsión.
 
@@ -277,7 +272,7 @@ La multiplexación combina varios flujos de información sobre un canal de trans
 
 Las principales técnicas son las siguientes.
 
-![](../assets/figuras/1000B93000005F5100001CAE5E5E8F11.svg)
+![](../assets/figuras/figura-2-04.svg)
 
 #### TDM
 
@@ -332,7 +327,7 @@ La tasa de error de bit (BER, *Bit Error Rate*) representa la proporción de bit
 
 Una SNR insuficiente puede incrementar la BER, pero no existe un umbral universal aplicable a todos los sistemas. Véase la Tabla 2.4. Una SNR insuficiente puede producir una tasa de error incompatible con el funcionamiento normal de una aplicación.
 
-![](../assets/figuras/1000EE2B0000465000001B4CB6A934B8.svg)
+![](../assets/figuras/tabla-2-04.svg)
 
 El resultado depende de la modulación, la codificación y los mecanismos de corrección de errores. Los principales efectos que degradan una señal durante la transmisión se representan en la Figura 2.5.
 
@@ -380,13 +375,17 @@ Puede presentarse, por ejemplo, en la fibra óptica mediante dispersión modal y
 
 #### Precisiones sobre degradación y regeneración
 
-****Ejemplo de BER.**** Si en una transmisión de 1 000 000 de bits se detectan 100 bits erróneos, la tasa de error de bit es:
+**Ejemplo de BER.** Si en una transmisión de 1 000 000 de bits se detectan 100 bits erróneos, la tasa de error de bit es:
 
 *BER = 100 / 1 000 000 = 10⁻⁴*
 
 Este valor es una medición observada bajo condiciones específicas de canal, equipo y momento; no constituye una característica fija del medio.
 
-![](../assets/figuras/1000D95D00005F6B000048122BA1B770.svg)
+La **relación señal-ruido (SNR)** compara la potencia de la señal útil con la potencia del ruido. En escala lineal se expresa como una razón de potencias; en decibelios se calcula como SNR(dB) = 10 log₁₀(Pseñal/Pruido). Una SNR mayor suele facilitar la detección correcta de los símbolos, aunque el resultado depende de la modulación, la codificación, el ancho de banda y las características del receptor. La **tasa de error de bit (BER)** expresa la proporción de bits recibidos incorrectamente respecto del total evaluado. No existe una correspondencia única entre SNR y BER para todos los sistemas: cada modulación y esquema de codificación presenta una curva de desempeño distinta.
+
+Por ejemplo, una modulación de orden elevado puede transportar más bits por símbolo, pero suele requerir una SNR mayor para mantener una BER determinada. Si la calidad del canal disminuye, el sistema puede necesitar una modulación más robusta, una tasa de codificación diferente o retransmisiones, lo que reduce la tasa útil.
+
+![](../assets/figuras/figura-2-05.svg)
 
 > **Amplificador y regenerador.** Un amplificador aumenta la amplitud de la señal, pero también amplifica el ruido que esta haya acumulado. Un regenerador digital, en cambio, busca recuperar y reconstruir la representación de los datos para retransmitirla limpia, siempre que las condiciones de la señal recibida lo permitan.
 
@@ -440,7 +439,7 @@ Donde:
 - $B$: ancho de banda, en Hz.
 - $\text{SNR}$: relación señal a ruido en escala lineal.
 
-![](../assets/figuras/1000B4DF00005F6A0000294B1997F0EA.svg)
+![](../assets/figuras/figura-2-06.svg)
 
 Si la SNR está expresada en decibelios, debe convertirse a escala lineal:
 
@@ -477,21 +476,27 @@ Por ello, dos enlaces con la misma capacidad nominal pueden ofrecer rendimientos
 
 Convertir la SNR: SNR = 10^(20/10) = 100.
 
-Aplicar Shannon-Hartley: C = B · log₂(1 + SNR) = 10 × 10⁶ · log₂(101) ≈ 66,6 Mb/s.
+Aplicar Shannon-Hartley: C = B · log₂(1 + SNR) = 10 × 10⁶ · log₂(101) ≈ 66.6 Mb/s.
 
 Interpretar: es un límite teórico para el canal; el rendimiento observado suele ser menor por codificación práctica, sobrecarga de protocolos, interferencia y otras condiciones.
 
-El teorema de Nyquist complementa a Shannon-Hartley: en un canal sin ruido de ancho de banda B, la máxima tasa de símbolos es de 2B baudios y, con L niveles de señal, la capacidad máxima es C = 2B · log₂(L). Nyquist limita, por tanto, la tasa de símbolos según el ancho de banda, mientras que Shannon limita la tasa de bits según la relación señal a ruido.
+### Criterio de Nyquist para la señalización digital
 
-El teorema de muestreo de Nyquist-Shannon establece además que una señal analógica debe muestrearse al menos al doble de su frecuencia máxima para poder reconstruirse sin pérdida. Por ello la voz telefónica, limitada a 4 kHz, se muestrea a 8 000 muestras por segundo y, con 8 bits por muestra, genera los 64 kb/s de un canal PCM.
+El criterio de Nyquist para un canal ideal limitado en banda y sin ruido establece que la tasa máxima de símbolos sin interferencia entre símbolos, bajo las condiciones del modelo, es 2B baudios, donde B es el ancho de banda en hertz. Si se utilizan L niveles de señal distinguibles, el límite ideal de tasa binaria puede expresarse como Rb ≤ 2B · log₂(L). Esta relación supone una señalización ideal y no incorpora ruido, redundancia de codificación, restricciones de implementación ni sobrecargas. No debe confundirse con una velocidad garantizada de una tecnología real.
+
+### Teorema de muestreo de Nyquist-Shannon
+
+El teorema de muestreo trata un problema distinto: la conversión de una señal analógica limitada en banda a una secuencia de muestras. Para reconstruir idealmente una señal cuya frecuencia máxima es fmax, la frecuencia de muestreo debe ser superior a 2fmax; en la práctica se utilizan filtros antialiasing y márgenes de implementación.
+
+En telefonía digital PCM tradicional, el canal de voz se limita aproximadamente a la banda de 300 a 3400 Hz y se muestrea a 8000 muestras por segundo. Con 8 bits por muestra se obtiene una tasa de 64 kbit/s: 8000 muestras/s × 8 bit/muestra = 64 000 bit/s. Los 8 kHz de muestreo no significan que la banda de voz llegue a 4 kHz; corresponden a una frecuencia de muestreo elegida para representar la banda telefónica filtrada.
+
+**Distinción esencial:** el criterio de Nyquist para señalización relaciona ancho de banda y tasa de símbolos; el teorema de muestreo relaciona el contenido frecuencial de una señal analógica y la frecuencia con la que se toman sus muestras. Shannon-Hartley, por su parte, establece un límite de capacidad para un canal con ruido y SNR determinados.
 
 ### Rendimiento
 
 El *throughput* es la tasa de datos transferidos efectivamente durante un intervalo de tiempo. Su valor depende del punto de medición y de qué información se contabilice. El *goodput* es la tasa de datos útiles entregados a la aplicación, excluyendo la sobrecarga de los protocolos y, normalmente, las retransmisiones. Ambos valores suelen ser inferiores a la tasa nominal del enlace.
 
 Por ejemplo, una interfaz Gigabit Ethernet tiene una velocidad nominal de 1 Gb/s, pero el rendimiento efectivo que observa una aplicación suele ser inferior debido a los encabezados, los mecanismos de control y otras condiciones de la red.
-
-El *throughput* depende de la métrica utilizada y del punto donde se mida. El *goodput* representa los datos útiles entregados a la aplicación, normalmente sin contar cabeceras, sobrecarga de protocolo ni retransmisiones. Por ello, en un mismo enlace el goodput suele ser menor que el throughput.
 
 ### Latencia
 
@@ -517,7 +522,7 @@ Es el tiempo necesario para que la señal recorra físicamente el medio de trans
 
 Es el tiempo requerido para colocar todos los bits de una trama o paquete sobre el medio de transmisión. Depende del tamaño de los datos y de la tasa de transmisión del enlace. Véase la Tabla 2.5.
 
-![](../assets/figuras/1000F40C00004650000021EA01CDCDB0.svg)
+![](../assets/figuras/tabla-2-05.svg)
 
 > **Aplicaciones interactivas. **En una videollamada, la latencia afecta la rapidez de respuesta entre los participantes, mientras que la variación de la latencia (jitter) afecta la continuidad del audio y el video. Ninguna métrica por sí sola determina la calidad percibida: deben interpretarse en conjunto con la pérdida de paquetes y el ancho de banda disponible.
 
@@ -546,7 +551,7 @@ Los medios de transmisión guiados, también denominados medios confinados, util
 
 La señal se propaga a través de un medio material, lo que permite controlar mejor sus condiciones de transmisión y reducir su exposición a determinadas interferencias externas.
 
-![](../assets/figuras/1000C02700005F6A00002A5B25FFA593.svg)
+![](../assets/figuras/figura-2-07.svg)
 
 Los principales medios guiados son:
 
@@ -568,7 +573,7 @@ Permite la propagación de un único modo de luz y se utiliza en enlaces de larg
 
 Puede alcanzar varias decenas de kilómetros, según el tipo de fibra, los transceptores, la longitud de onda y la potencia óptica disponible. Se emplea en redes de operadores, interconexión de edificios y redes metropolitanas.
 
-![](../assets/figuras/1000EA270000465000001CA40C61A511.svg)
+![](../assets/figuras/tabla-2-08.svg)
 
 Entre las principales ventajas de la fibra óptica se encuentran:
 
@@ -587,7 +592,7 @@ El alcance depende de la categoría de fibra, la longitud de onda, la velocidad 
 
 Como referencia, 10GBASE-SR alcanza hasta 300 m sobre fibra OM3 y 400 m sobre OM4.
 
-![](../assets/figuras/100109FC0000465000002DCEA6EDFE38.svg)
+![](../assets/figuras/tabla-2-07.svg)
 
 Las distancias de tecnologías anteriores, como 100BASE-FX, corresponden a especificaciones diferentes y no deben extrapolarse directamente a velocidades actuales. Véase la Tabla 2.8.
 
@@ -619,7 +624,7 @@ Entre las categorías más conocidas se encuentran:
 - **Cat7 y Cat7A:** pertenecen al marco ISO/IEC 11801 y utilizan cableado apantallado. No son categorías reconocidas por ANSI/TIA-568.
 - **Cat8:** está diseñado para canales de hasta 30 m y admite 25GBASE-T o 40GBASE-T, según la clase, el cableado y los equipos.
 
-![](../assets/figuras/1000E81800004650000018B60608F4BA.svg)
+![](../assets/figuras/tabla-2-06.svg)
 
 > **Sobre el apantallamiento.** El apantallamiento no garantiza por sí solo la eliminación de interferencias; su efectividad depende del cable, la instalación, las terminaciones, la puesta a tierra y las condiciones eléctricas del entorno.
 
@@ -633,6 +638,10 @@ El término STP se utiliza de manera variable y puede resultar ambiguo si no se 
 - **S/FTP:** combina una lámina de blindaje alrededor de cada par con una pantalla trenzada exterior.
 
 La eficacia del apantallamiento depende también de la continuidad, la terminación y la puesta a tierra del sistema. Véase la Tabla 2.6.
+
+### Parámetros de selección e instalación de medios guiados
+
+La comparación de medios no debe limitarse a su velocidad nominal. Para seleccionar e instalar un enlace se verifican, como mínimo, la categoría o tipo de medio, la longitud del canal, la atenuación, la pérdida de retorno, la diafonía, la inmunidad a interferencias, los conectores y la compatibilidad de los transceptores. En fibra también deben comprobarse el tipo de fibra (monomodo o multimodo), la longitud de onda, el presupuesto óptico y la compatibilidad entre los módulos de ambos extremos. En cobre deben respetarse la longitud máxima del canal y las prácticas de terminación y puesta a tierra aplicables. Los valores concretos dependen del estándar Ethernet, la categoría del cable, el tipo de fibra y el transceptor utilizado; no deben extrapolarse límites de una tecnología a otra.
 
 ## 2.7 MEDIOS DE TRANSMISIÓN NO GUIADOS
 
@@ -686,7 +695,7 @@ Algunas de estas bandas pueden utilizarse sin licencia individual, pero están s
 
 La disponibilidad y las condiciones de uso dependen de la regulación de cada país.
 
-![](../assets/figuras/1000EF3400004650000017C8BF24EEAD.svg)
+![](../assets/figuras/tabla-2-09.svg)
 
 ### Microondas
 
@@ -704,7 +713,7 @@ Existen bandas con licencia, como las utilizadas por numerosos sistemas de telef
 
 Las bandas de uso libre no están exentas de regulación: también están sujetas a límites de potencia, emisiones y condiciones técnicas. Las bandas infrarroja y visible se emplean en determinados sistemas de comunicación óptica.
 
-![](../assets/figuras/1000B08800005F5A00001AF4039078A3.svg)
+![](../assets/figuras/figura-2-08.svg)
 
 Otras regiones del espectro, como la ultravioleta, tienen aplicaciones específicas.
 
@@ -732,7 +741,7 @@ Ofrecen la posibilidad de utilizar anchos de banda muy elevados, pero suelen pre
 
 Se utilizan en tecnologías como 5G mmWave y WiGig, que opera alrededor de 60 GHz.
 
-![](../assets/figuras/1000E36B000046500000121834E3B2B1.svg)
+![](../assets/figuras/tabla-2-10.svg)
 
 En el contexto de 5G, el término *mmWave* también se aplica por extensión a bandas desde aproximadamente 24 GHz, como las de 28 y 39 GHz. La distribución del espectro electromagnético y sus principales rangos de frecuencia se representa en la Figura 2.8.
 
@@ -744,7 +753,7 @@ Las redes inalámbricas de área local (WLAN), basadas en los estándares IEEE 8
 
 Cada banda presenta ventajas, limitaciones y condiciones de uso diferentes. La selección depende de factores como el alcance requerido, la velocidad, la congestión, los obstáculos y la compatibilidad de los dispositivos. Las características de las bandas Wi-Fi de 2.4, 5 y 6 GHz se comparan en la Figura 2.9 y en la Tabla 2.11.
 
-![](../assets/figuras/1000B57100005F51000021B906C80E6A.svg)
+![](../assets/figuras/figura-2-09.svg)
 
 ### Banda de 2.4 GHz
 
@@ -758,7 +767,7 @@ Cada banda presenta ventajas, limitaciones y condiciones de uso diferentes. La s
 - **Ventajas:** puede ofrecer más canales y anchos de canal de 20, 40, 80 y 160 MHz, según la subbanda, el país y los equipos compatibles.
 - **Disponibilidad:** las subbandas y los canales disponibles pueden variar según la regulación vigente en cada país. Algunos canales están sujetos a mecanismos de selección dinámica de frecuencia (DFS).
 
-![](../assets/figuras/10011B3D0000465000003D51999B5A50.svg)
+![](../assets/figuras/tabla-2-11.svg)
 
 ### Banda de 6 GHz
 
@@ -795,9 +804,11 @@ $$
 \text{Tiempo de transmisión (s)}=\frac{\text{Tamaño de los datos (bits)}}{\text{Velocidad de transmisión (b/s)}}
 $$
 
-El cálculo representa el tiempo ideal necesario para colocar los bits sobre el enlace. No incluye necesariamente encabezados, pausas entre tramas, retransmisiones ni otras sobrecargas.
+El cálculo representa el **retardo de transmisión**: el tiempo necesario para colocar todos los bits de la unidad considerada sobre un enlace. No incluye necesariamente encabezados que no se hayan contabilizado, pausas entre tramas, retransmisiones ni otras sobrecargas.
 
-![](../assets/figuras/1000AC7D00005F6A000018103FE733E4.svg)
+Para estimar el retardo de extremo a extremo también deben considerarse el retardo de propagación, el procesamiento y la espera en cola de cada dispositivo. En una ruta con varios enlaces, los retardos se acumulan; además, el comportamiento depende de si se analiza un único paquete o una transferencia continua de paquetes. Por tanto, el tiempo de transmisión de un archivo calculado como tamaño/tasa no equivale por sí solo al tiempo total que percibe una aplicación.
+
+![](../assets/figuras/figura-2-10.svg)
 
 Tampoco equivale a la latencia total, que puede incluir retardos de transmisión, propagación, procesamiento y espera en cola. En la Figura 2.10 se representa este principio.
 
@@ -839,7 +850,7 @@ Conviene verificar el sistema de unidades antes de realizar cualquier cálculo o
 
 El cálculo del tiempo de transmisión permite estimar el rendimiento de un enlace, dimensionar redes de comunicación y evaluar el efecto de la velocidad disponible sobre la transferencia de información.
 
-![](../assets/figuras/1000E7C60000465000001218173DC1CA.svg)
+![](../assets/figuras/tabla-2-12.svg)
 
 Sin embargo, debe considerarse como una estimación ideal. El tiempo real puede aumentar debido a la latencia, la congestión, los encabezados, las retransmisiones y otras condiciones del sistema.
 

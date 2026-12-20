@@ -15,11 +15,11 @@ Operar las arquitecturas estudiadas en los temas anteriores exige comprobar que 
 
 Estas actividades contribuyen a mantener la disponibilidad, el rendimiento, la estabilidad y la seguridad de la red. Permiten detectar anomalías, identificar degradaciones del servicio e investigar incidencias antes de que afecten a los usuarios o a las aplicaciones. La Figura 13.1 presenta el mapa de los subtemas que se estudian.
 
-![](../assets/figuras/1000B54300005F8B000020D13A533EF9.svg)
+![](../assets/figuras/figura-13-01.svg)
 
 El monitoreo puede realizarse de forma pasiva, mediante la observación del tráfico, las métricas y los eventos que genera la infraestructura, o de forma activa, mediante la generación de tráfico de prueba para evaluar el comportamiento de enlaces y dispositivos.
 
-![](../assets/figuras/1000FFFE000046500000324185A62EFE.svg)
+![](../assets/figuras/tabla-13-01.svg)
 
 > **Nota:** *ping* permite comprobar la respuesta a mensajes ICMP y medir el tiempo de ida y vuelta (RTT), pero no demuestra por sí solo que una aplicación esté disponible. La disponibilidad debe verificarse mediante pruebas específicas del servicio correspondiente.
 
@@ -62,7 +62,7 @@ Sus resultados deben interpretarse considerando los filtros, las políticas de I
 
 En IPv4, su funcionamiento se basa en el envío de mensajes ICMP *Echo Request* (tipo 8) y la recepción de respuestas ICMP *Echo Reply* (tipo 0), como se muestra en la Figura 13.3. En IPv6 se utilizan los mensajes equivalentes de ICMPv6: *Echo Request* (tipo 128) y *Echo Reply* (tipo 129).
 
-![](../assets/figuras/1000BFF000005F8B000023427DC86F31.svg)
+![](../assets/figuras/figura-13-02.svg)
 
 #### Proceso de operación
 
@@ -84,7 +84,7 @@ Ejemplo:
 Networking@SecOpsMX:~$ ping 8.8.8.8
 ```
 
-![](../assets/figuras/1000B199000059A800001E60E63DF8BC.svg)
+![](../assets/figuras/figura-13-03.svg)
 
 #### Consideraciones importantes
 
@@ -107,9 +107,6 @@ El resultado muestra la secuencia de dispositivos intermedios que respondieron, 
 
 ```bash
 Networking@SecOpsMX:~$ traceroute 8.8.8.8 # Linux/macOS
-```
-
-```
 tracert 8.8.8.8 # Windows
 ```
 
@@ -121,7 +118,7 @@ Un salto marcado con *\** indica que no se recibió una respuesta dentro del tie
 
 Del mismo modo, una latencia elevada en un salto intermedio no demuestra congestión en ese punto. Debe compararse con las mediciones de los saltos posteriores y del destino final. También debe considerarse que las rutas pueden ser asimétricas y que algunas redes distribuyen las sondas entre caminos diferentes.
 
-![](../assets/figuras/1000BB2800005CB2000028F441E117FF.svg)
+![](../assets/figuras/figura-13-04.svg)
 
 #### Aplicaciones prácticas
 
@@ -153,7 +150,7 @@ Las consultas habituales son:
 - Validar los registros DNS publicados.
 - Comprobar la disponibilidad de los cambios DNS desde distintos servidores de consulta.
 
-![](../assets/figuras/1000F36200004650000024668CC2635A.svg)
+![](../assets/figuras/tabla-13-02.svg)
 
 > **Nota:** *iperf3* mide el rendimiento entre los extremos y bajo las condiciones de la prueba. No mide directamente la capacidad física nominal del enlace ni la utilización global de la red de producción.
 
@@ -178,7 +175,7 @@ A partir de las respuestas recibidas, calcula estadísticas como pérdida de res
 - Registra las respuestas recibidas y calcula estadísticas de latencia y pérdida.
 - Actualiza los resultados dinámicamente durante la prueba.
 
-![](../assets/figuras/1000B34000005F8B000021A1E8BD2642.svg)
+![](../assets/figuras/figura-13-05.svg)
 
 ### Interpretación
 
@@ -188,7 +185,7 @@ La Figura 13.5 contrasta dos patrones de pérdida: el que se limita a un salto y
 
 > **Lectura de la pérdida.** Si la pérdida aparece solo en un salto intermedio y no persiste en los saltos posteriores ni en el destino, suele reflejar una limitación de la tasa de respuestas ICMP (*rate limiting*) de ese equipo y no necesariamente una pérdida de tránsito.
 
-![](../assets/figuras/1000F4980000465000001FBE295D100B.svg)
+![](../assets/figuras/tabla-13-03.svg)
 
 ### Ventaja principal
 
@@ -241,7 +238,7 @@ Networking@SecOpsMX:~$ tcpdump -i any -n host 8.8.8.8
 Networking@SecOpsMX:~$ tcpdump -i eth0 tcp port 443
 ```
 
-![](../assets/figuras/1000E944000046500000193BFD2960DC.svg)
+![](../assets/figuras/tabla-13-04.svg)
 
 > **Reproducibilidad.** Las capturas requieren privilegios elevados. Debe identificarse la interfaz correcta; la interfaz *any* no está disponible en todas las plataformas y cambia el tipo de encabezado de enlace capturado.
 
@@ -263,7 +260,7 @@ La herramienta también admite expresiones de filtrado para seleccionar paquetes
 
 La herramienta permite realizar pruebas TCP, UDP y, según la versión y la compilación, SCTP. Las mediciones representan el rendimiento obtenido bajo las condiciones de la prueba, por lo que dependen de los extremos, la configuración, el protocolo y el estado de la red.
 
-![](../assets/figuras/1000B41500005890000020D179976BDA.svg)
+![](../assets/figuras/figura-13-06.svg)
 
 ### Aplicaciones
 
@@ -277,7 +274,7 @@ La herramienta permite realizar pruebas TCP, UDP y, según la versión y la comp
 
 Los parámetros de *iperf3* definen el rol de cada extremo y las condiciones de la prueba, como el protocolo utilizado, la tasa objetivo, la duración y el número de flujos paralelos. La Tabla 13.5 resume los principales.
 
-![](../assets/figuras/1000EF2E0000465000001FA4F8C38EFE.svg)
+![](../assets/figuras/tabla-13-05.svg)
 
 #### Métricas
 
@@ -286,7 +283,7 @@ Los parámetros de *iperf3* definen el rol de cada extremo y las condiciones de 
 
 ### Limitaciones
 
-El modo estándar realiza la transmisión en una sola dirección. La opción *-R* invierte el sentido de la prueba, mientras que *--bidir* permite realizar pruebas simultáneas en ambos sentidos, siempre que la versión instalada admita esta opción.
+El modo estándar realiza la transmisión en una sola dirección. La opción *-R* invierte el sentido de la prueba, mientras que *–bidir* permite realizar pruebas simultáneas en ambos sentidos, siempre que la versión instalada admita esta opción.
 
 Los resultados no representan necesariamente el rendimiento de todas las aplicaciones ni la capacidad física nominal del enlace. También pueden verse afectados por la capacidad de procesamiento de los equipos, la configuración de la prueba, el tráfico concurrente y otros factores de la infraestructura.
 
@@ -332,7 +329,7 @@ Un SIEM aporta valor cuando relaciona eventos que, por separado, podrían parece
 - La calidad de los resultados depende de la cobertura, integridad y calidad de los registros recibidos.
 - Una configuración inadecuada puede generar alertas excesivas, falsos positivos o eventos relevantes que no se detecten.
 
-![](../assets/figuras/1000EFF20000465000001C0680F1CA8E.svg)
+![](../assets/figuras/tabla-13-06.svg)
 
 La arquitectura de un SIEM y su integración con fuentes de red, servidores y aplicaciones se muestra en el **Anexo VIII**.
 

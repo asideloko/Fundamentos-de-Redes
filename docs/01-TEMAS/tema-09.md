@@ -15,7 +15,7 @@ Para conseguirlo, combina mecanismos de tunelización, encapsulación y protecci
 
 Para extender una red a través de otra, una VPN puede combinar los mecanismos de encapsulación estudiados en el Tema 1, el enrutamiento del Tema 6 y los controles criptográficos del Tema 8.
 
-![](../assets/figuras/1000BF3200005F8B000021A1DE5F7E69.svg)
+![](../assets/figuras/figura-9-01.svg)
 
 Las VPN se utilizan principalmente en tres escenarios:
 
@@ -52,7 +52,7 @@ El proceso de encapsulación se realiza en dos pasos:
 - **Encapsulación GRE:** el paquete original se introduce dentro de un encabezado GRE y se genera un paquete IP exterior dirigido al extremo remoto del túnel.
 - **Protección IPsec:** IPsec aplica ESP al paquete GRE para protegerlo durante su tránsito por la infraestructura pública.
 
-![](../assets/figuras/1000B7D30000608400001D4CD1480933.svg)
+![](../assets/figuras/figura-9-02.svg)
 
 En el caso habitual de GRE protegido mediante IPsec en modo transporte, la estructura lógica, de afuera hacia adentro, es la siguiente:
 
@@ -140,9 +140,6 @@ Nota: el número 1436 también aparece en el Tema 6 como MSS de un túnel GRE b�
 
 ```bash
 Networking@SecOpsMX:~$ ip tunnel show gre1
-```
-
-```
 gre1: gre/ip remote 198.51.100.1 local 203.0.113.1 ttl 255
 ```
 
@@ -150,9 +147,6 @@ gre1: gre/ip remote 198.51.100.1 local 203.0.113.1 ttl 255
 
 ```bash
 Networking@SecOpsMX:~$ ping -c 4 10.100.0.2
-```
-
-```
 PING 10.100.0.2 (10.100.0.2) 56(84) bytes of data.
 64 bytes from 10.100.0.2: icmp_seq=1 ttl=64 time=1.23 ms
 64 bytes from 10.100.0.2: icmp_seq=2 ttl=64 time=1.18 ms
@@ -188,7 +182,7 @@ La siguiente configuración utiliza strongSwan y el formato *swanctl.conf*.
 
 Se presenta como un ejemplo de laboratorio: la clave precompartida debe sustituirse por una clave aleatoria de alta entropía o por un mecanismo de autenticación basado en certificados para un despliegue real.
 
-```
+```text
 # /etc/swanctl/conf.d/gre-ipsec.conf
 
 connections {
@@ -288,7 +282,7 @@ AH no cifra el contenido, por lo que no proporciona confidencialidad.
 
 Actualmente se utiliza mucho menos que ESP. Una de sus limitaciones prácticas es su incompatibilidad con las modificaciones de determinados campos de la cabecera IP que pueden producirse durante la traducción de direcciones mediante NAT.
 
-![](../assets/figuras/1000B8B40000606C000020BAAE479CC6.svg)
+![](../assets/figuras/figura-9-03.svg)
 
 #### ESP (Encapsulating Security Payload)
 
@@ -313,7 +307,7 @@ Las asociaciones de seguridad IPsec son unidireccionales. Por ello, una comunica
 
 La Figura 9.3 sitúa AH, ESP e IKE dentro de la arquitectura IPsec: IKE negocia los parámetros y AH o ESP protegen el tráfico. La Tabla 9.1 detalla la función de cada componente.
 
-![](../assets/figuras/1000EE830000465000001D0E217A41E3.svg)
+![](../assets/figuras/tabla-9-01.svg)
 
 ### Modos de funcionamiento de IPsec
 
@@ -462,7 +456,7 @@ El uso del puerto TCP 443 ofrece una ventaja operativa porque suele estar permit
 
 Sin embargo, no garantiza que todas las redes permitan estas conexiones: las políticas de salida, los *proxies* y los mecanismos de inspección pueden restringirlas.
 
-![](../assets/figuras/1000BAEE00006086000021C09C7B8A81.svg)
+![](../assets/figuras/figura-9-04.svg)
 
 > **Nomenclatura.** «SSL VPN» es un término comercial e histórico. El protocolo actual es TLS; las versiones antiguas de SSL están obsoletas y no deben considerarse una base recomendada para nuevos despliegues.
 
@@ -549,7 +543,7 @@ Permite extender determinados segmentos de red y transportar tráfico de capa 2,
 
 Puede introducir mayor sobrecarga y generar más tráfico de difusión, por lo que debe utilizarse cuando exista una necesidad concreta de conectividad de capa 2.
 
-![](../assets/figuras/1000B6B20000606A00001DB1557C0EC7.svg)
+![](../assets/figuras/figura-9-05.svg)
 
 ### Protocolos de transporte
 
@@ -572,7 +566,7 @@ En determinadas configuraciones puede utilizarse TCP 443 para facilitar el trán
 
 Por esta razón, UDP suele ofrecer un comportamiento más eficiente para el transporte de tráfico IP en una VPN. Véase la Tabla 9.2.
 
-![](../assets/figuras/1000E37700004650000012186907ACA8.svg)
+![](../assets/figuras/tabla-9-02.svg)
 
 La elección depende del escenario y no constituye una recomendación universal.
 
@@ -621,7 +615,7 @@ WireGuard representa una generación moderna de tecnologías VPN, orientada a la
 
 Su base de código es considerablemente menor que la de algunas soluciones VPN tradicionales. Esto facilita su revisión y reduce la cantidad de componentes que deben mantenerse, aunque una implementación pequeña no constituye por sí sola una garantía de seguridad. WireGuard opera mediante interfaces virtuales de capa 3 y encapsula paquetes IP sobre UDP.
 
-![](../assets/figuras/1000B4C10000608600001A68C0CFB242.svg)
+![](../assets/figuras/figura-9-06.svg)
 
 Utiliza un conjunto fijo de algoritmos criptográficos, entre los que destacan:
 
@@ -685,7 +679,7 @@ Esto resulta especialmente útil en:
 
 La actualización del *endpoint* se basa en paquetes autenticados; no consiste en aceptar arbitrariamente una nueva dirección de origen.
 
-![](../assets/figuras/1000EEFE0000465000001DFC3EB292FE.svg)
+![](../assets/figuras/tabla-9-03.svg)
 
 ### Verificar el estado de WireGuard
 
@@ -697,7 +691,7 @@ Networking@SecOpsMX:~$ sudo wg show
 
 Una salida ilustrativa puede ser la siguiente:
 
-```
+```text
 interface: wg0
 public key: 8PvX9yZ5...=
 private key: (hidden)
@@ -798,7 +792,7 @@ Si existen dispositivos NAT en el trayecto, puede utilizarse NAT Traversal (NAT-
 
 IKE utiliza normalmente UDP 500 para iniciar la negociación y puede utilizar UDP 4500 cuando se detecta NAT. La configuración también debe permitir el tráfico necesario en los *firewalls* de ambos extremos.
 
-![](../assets/figuras/1000BABA0000606A000016BAECCBE933.svg)
+![](../assets/figuras/figura-9-07.svg)
 
 #### Ejemplo de conexión entre sedes
 
@@ -897,7 +891,7 @@ Puede utilizar:
 
 La Figura 9.8 presenta las etapas habituales de establecimiento de una VPN de acceso remoto.
 
-![](../assets/figuras/1000C5650000608600001CF9E15401FB.svg)
+![](../assets/figuras/figura-9-08.svg)
 
 El proceso general puede resumirse en cinco etapas:
 
@@ -926,7 +920,7 @@ Entre sus ventajas se encuentran:
 
 Como contrapartida, aumenta el consumo de ancho de banda de la infraestructura corporativa y puede incrementar la latencia, ya que el tráfico de Internet debe pasar primero por la organización.
 
-![](../assets/figuras/1000BD280000608400002118C99F1E8C.svg)
+![](../assets/figuras/figura-9-09.svg)
 
 #### Túnel dividido
 
@@ -945,7 +939,7 @@ Sin embargo, añade consideraciones de seguridad. Parte del tráfico no pasa por
 
 La elección entre túnel completo y dividido depende de los requisitos de seguridad, rendimiento, administración y acceso de cada organización.
 
-![](../assets/figuras/100106C900004650000031F187A4A6C6.svg)
+![](../assets/figuras/tabla-9-04.svg)
 
 #### Ventajas
 
@@ -992,7 +986,7 @@ Las VPN basadas en TLS utilizan mecanismos de protección de nivel superior. Seg
 
 La diferencia principal no consiste únicamente en la capa en la que opera cada tecnología, sino también en el alcance de la conexión y en la forma en que se aplica el control de acceso.
 
-![](../assets/figuras/1000FBD800004650000029FB8002026D.svg)
+![](../assets/figuras/tabla-9-05.svg)
 
 #### Facilidad de despliegue
 
