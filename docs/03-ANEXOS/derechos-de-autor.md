@@ -9,11 +9,11 @@ description: "Derechos de autor, licencia CC BY-NC-ND 4.0, materiales de tercero
 
 NETWORKING — Fundamentos, Arquitecturas y Despliegue Práctico Autor: Guillermo Castillo - Identidad editorial: SecOpsMX Edición: 1 - Año: 2026
 
-### Derechos de autor y licencia
+## 1. Derechos de autor y licencia
 
 Los contenidos originales de esta obra corresponden a su autor, sin perjuicio de los derechos que puedan corresponder a terceros sobre los materiales incorporados o mencionados en ella. Esta obra se distribuye bajo la licencia
 
-### Creative Commons Atribución-NoComercial-SinDerivadas 4.0 Internacional (CC BY-NC-ND 4.0).
+### Creative Commons Atribución-NoComercial-SinDerivadas 4.0 Internacional (CC BY-NC-ND 4.0)
 
 La licencia permite copiar y redistribuir la obra, en cualquier medio o formato, siempre que se cumplan sus condiciones:
 
@@ -23,7 +23,7 @@ La licencia permite copiar y redistribuir la obra, en cualquier medio o formato,
 
 - SinDerivadas (ND): no se permite distribuir material adaptado de la obra bajo esta licencia.
 
-### Texto oficial de la licencia:
+**Texto oficial de la licencia:**
 
 [*https://creativecommons.org/licenses/by-nc-nd/4.0/deed.es*](https://creativecommons.org/licenses/by-nc-nd/4.0/deed.es)
 
@@ -33,7 +33,7 @@ Tampoco concede automáticamente derechos sobre materiales de terceros, marcas, 
 
 Las condiciones jurídicas completas, incluidas sus definiciones, excepciones y limitaciones, son las establecidas en el texto oficial de la licencia.
 
-### Atribución
+## 2. Atribución
 
 Cuando la obra se comparta de conformidad con la licencia, deberá proporcionarse una atribución adecuada, sin sugerir que el autor respalda al reutilizador o el uso que este haga del material.
 
@@ -43,7 +43,7 @@ Castillo, Guillermo. NETWORKING — Fundamentos, Arquitecturas y Despliegue Prá
 
 La referencia podrá adaptarse al medio de publicación, siempre que se conserve la información necesaria para identificar razonablemente la obra, a su autor y la licencia aplicable.
 
-### Alcance de la licencia
+## 3. Alcance de la licencia
 
 La licencia se aplica a los elementos originales de esta obra sobre los que el autor posee los derechos correspondientes, incluidos, cuando proceda:
 
@@ -61,7 +61,7 @@ La inclusión de un elemento en el libro no implica necesariamente que dicho ele
 
 La aplicación de la licencia a esta obra no debe interpretarse como una autorización general para reutilizar elementos ajenos que estén protegidos por derechos independientes.
 
-### Contenido técnico y conocimientos generales
+## 4. Contenido técnico y conocimientos generales
 
 Esta obra aborda conceptos, métodos, protocolos, arquitecturas, estándares, especificaciones y procedimientos relacionados con las redes informáticas y la infraestructura tecnológica.
 
@@ -69,7 +69,7 @@ Su exposición en el libro no implica que dichos conocimientos, conceptos o mét
 
 La protección que pueda corresponder a los contenidos originales de la obra se determinará conforme a la legislación aplicable y podrá comprender, según las circunstancias, la expresión original, la selección, la disposición, la organización o la representación de los materiales. La utilización de conocimientos técnicos generales, información de dominio público y elementos cuya reutilización esté permitida deberá respetar, en su caso, los derechos y las condiciones aplicables a sus respectivas fuentes.
 
-### Materiales de terceros
+## 5. Materiales de terceros
 
 Algunos contenidos incluidos, reproducidos, adaptados o mencionados en esta obra pueden pertenecer a terceros o estar sujetos a licencias, derechos de autor, marcas registradas u otras condiciones de uso. Cuando se identifique expresamente un material de terceros, deberán respetarse las condiciones indicadas para ese material.
 
@@ -79,7 +79,7 @@ La referencia bibliográfica, la atribución de una fuente o la mención de su t
 
 Antes de reutilizar materiales de terceros fuera del contexto de esta obra, corresponde al reutilizador verificar las condiciones aplicables y obtener las autorizaciones que resulten necesarias.
 
-### Contenido gráfico y elementos visuales
+## 6. Contenido gráfico y elementos visuales
 
 Los diagramas, esquemas, ilustraciones y composiciones gráficas elaborados originalmente para esta obra se encuentran comprendidos en su contenido editorial, siempre que correspondan al autor y no se indique expresamente una condición diferente.
 
@@ -89,13 +89,13 @@ La inclusión de una marca, producto, tecnología, plataforma u organización ti
 
 No implica patrocinio, afiliación, autorización ni respaldo por parte de su titular, salvo indicación expresa en contrario. La utilización de elementos gráficos de terceros deberá ajustarse a las licencias, autorizaciones y disposiciones legales que correspondan.
 
-### Tipografías, software y herramientas
+## 7. Tipografías, software y herramientas
 
 Las tipografías, aplicaciones, bibliotecas, plataformas, herramientas de edición y demás recursos utilizados durante la elaboración o producción de esta obra pueden estar sujetos a sus propias licencias y condiciones de uso.
 
 La licencia Creative Commons aplicada al contenido editorial no concede derechos adicionales sobre dichos recursos ni modifica las condiciones establecidas por sus respectivos titulares o desarrolladores. Cuando corresponda, deberán consultarse y respetarse las licencias aplicables a las herramientas, recursos y componentes utilizados.
 
-### Inteligencia artificial y proceso de elaboración
+## 8. Inteligencia artificial y proceso de elaboración
 
 Durante la elaboración de determinados elementos de esta obra pudieron utilizarse herramientas de inteligencia artificial como apoyo en tareas de generación, exploración, organización, revisión o producción de contenidos.
 
@@ -105,7 +105,7 @@ La utilización de herramientas de inteligencia artificial no implica atribuirle
 
 Este apartado describe el proceso editorial y no constituye una garantía de que todos los elementos de la obra sean protegibles por derechos de autor ni una declaración sobre la titularidad de contenidos de terceros.
 
-### Código, comandos, configuraciones y ejemplos técnicos
+## 9. Código, comandos, configuraciones y ejemplos técnicos
 
 La licencia editorial no pretende atribuir al autor ni reservarle la titularidad de comandos, instrucciones funcionales, configuraciones técnicas, protocolos, sintaxis, métodos o procedimientos de uso general por el hecho de que aparezcan explicados en la obra. La protección y las condiciones de reutilización de código fuente, fragmentos de software y materiales técnicos concretos dependen de su autoría, procedencia, naturaleza y de las licencias o disposiciones que les resulten aplicables. La licencia CC BY-NC-ND 4.0 se refiere a la expresión editorial original y a los elementos cuya titularidad y protección correspondan al autor; no debe interpretarse como una licencia general sobre herramientas, código o configuraciones.
 
@@ -115,7 +115,7 @@ Cuando un fragmento de código, una configuración o un recurso técnico proceda
 
 La inclusión de un comando o ejemplo en el libro no implica que su funcionamiento, aplicación o reutilización esté garantizado en todos los entornos técnicos.
 
-### Estándares y especificaciones técnicas
+## 10. Estándares y especificaciones técnicas
 
 Las referencias a protocolos, estándares, RFC, especificaciones, arquitecturas, tecnologías y documentación técnica de terceros tienen una finalidad educativa, explicativa y de consulta.
 
@@ -125,7 +125,7 @@ Las denominaciones, marcas y demás elementos identificativos conservan los dere
 
 Cuando sea necesario consultar una especificación vigente, verificar una modificación técnica o comprobar los requisitos de implementación de una tecnología, se recomienda acudir a la documentación oficial de la organización responsable o a la fuente técnica correspondiente. Las referencias incluidas en la obra no sustituyen la consulta de la documentación oficial cuando esta resulte necesaria para una implementación concreta.
 
-### Autoría y procedencia de los contenidos
+## 11. Autoría y procedencia de los contenidos
 
 El autor asume la responsabilidad editorial sobre la selección, elaboración, organización e integración de los contenidos originales incorporados a esta obra. Los materiales procedentes de terceros deberán tratarse conforme a los derechos, las licencias y las condiciones de uso que les correspondan.
 
@@ -135,13 +135,13 @@ Del mismo modo, la publicación de un contenido bajo una licencia determinada no
 
 Cuando corresponda, la procedencia de los materiales deberá identificarse mediante referencias, atribuciones, avisos de licencia u otros medios adecuados al contexto de publicación.
 
-### Limitaciones y excepciones legales
+## 12. Limitaciones y excepciones legales
 
 Nada de lo dispuesto en este aviso pretende restringir derechos que no puedan limitarse válidamente mediante una licencia o acuerdo, ni excluir las excepciones y limitaciones reconocidas por la legislación aplicable.
 
 La licencia Creative Commons deberá interpretarse de acuerdo con sus términos jurídicos oficiales y con las disposiciones legales que resulten aplicables. En caso de duda sobre el alcance de una autorización, una excepción legal o una condición de uso, deberá consultarse el texto oficial de la licencia y, cuando sea necesario, obtenerse asesoramiento jurídico adecuado.
 
-### Responsabilidad sobre la información técnica
+## 13. Responsabilidad sobre la información técnica
 
 La información contenida en esta obra se proporciona con fines educativos, explicativos y de referencia técnica. Las configuraciones, los comandos, los procedimientos y las recomendaciones descritos deben evaluarse antes de aplicarse en sistemas reales, especialmente cuando puedan afectar a la disponibilidad, la integridad, la confidencialidad o la seguridad de una infraestructura.
 
@@ -167,7 +167,7 @@ El autor no garantiza que todos los procedimientos produzcan resultados idéntic
 
 Este aviso no pretende excluir responsabilidades que no puedan excluirse válidamente conforme a la legislación aplicable.
 
-### Sobre este aviso
+## 14. Sobre este aviso
 
 Este documento tiene una finalidad informativa, editorial y aclaratoria.
 
@@ -175,7 +175,7 @@ Su propósito es identificar la obra, señalar su autoría, informar sobre la li
 
 Este aviso no sustituye, modifica ni prevalece sobre el texto jurídico oficial de la licencia Creative Commons aplicable. Para consultar las condiciones completas de uso de la obra deberá acudirse a: <https://creativecommons.org/licenses/by-nc-nd/4.0/deed.es>
 
-### Identificación de la edición
+## 15. Identificación de la edición
 
 **Título:** NETWORKING — Fundamentos, Arquitecturas y Despliegue Práctico
 
@@ -187,6 +187,6 @@ Esta identificación corresponde a la edición indicada.
 
 Los datos editoriales y el contenido de la obra podrán actualizarse en ediciones posteriores.
 
-### © 2026 Guillermo Castillo — SecOpsMX.
+**© 2026 Guillermo Castillo — SecOpsMX.**
 
 Salvo indicación expresa en contrario para determinados materiales, el contenido original de esta obra se distribuye bajo la licencia Creative Commons Atribución-NoComercial-SinDerivadas 4.0 Internacional (CC BY-NC-ND 4.0).
